@@ -110,7 +110,7 @@ export function MandiPanel() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[540px] text-left text-xs">
             <thead>
               <tr className="border-b border-zinc-200 text-zinc-500">
                 <th className="pb-2.5 font-semibold">{t("Crop", "ফসল")}</th>

@@ -312,7 +312,7 @@ export function DualAiDock() {
   return (
     <>
       {/* Floating Bottom-Right Dual Pills */}
-      <div className="fixed bottom-20 right-4 z-40 flex flex-col sm:flex-row items-end gap-2 md:bottom-5 md:right-6">
+      <div className="fixed bottom-24 right-3 z-40 flex flex-col sm:flex-row items-end gap-2 md:bottom-5 md:right-6">
         <button
           type="button"
           onClick={() => setOpenAgent(openAgent === "sathi" ? null : "sathi")}

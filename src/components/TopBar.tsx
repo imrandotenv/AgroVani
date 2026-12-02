@@ -92,7 +92,7 @@ export function TopBar() {
           {/* Center Navigation (Desktop) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-1 rounded-full border border-zinc-200/70 bg-zinc-50/70 px-2 py-1"
+            className="hidden lg:flex items-center gap-1 rounded-full border border-zinc-200/70 bg-zinc-50/70 px-2 py-1"
           >
             {navLinks.map((item) => {
               const active =
@@ -243,10 +243,10 @@ export function TopBar() {
         <button
           type="button"
           onClick={() => setIsIdModalOpen(true)}
-          className="flex flex-col items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-medium text-[#047857] bg-emerald-50/70 cursor-pointer"
+          className="flex flex-col items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-medium text-[#047857] bg-emerald-50/70 whitespace-nowrap cursor-pointer"
         >
           <QrCode className="h-4 w-4 mb-0.5" />
-          <span>{t("ID QR", "আইডি")}</span>
+          <span className="whitespace-nowrap">{t("ID QR", "আইডি")}</span>
         </button>
       </nav>
     </>
