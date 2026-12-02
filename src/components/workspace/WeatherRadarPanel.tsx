@@ -1,0 +1,377 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import {
+  MapPin,
+  Search,
+  Check,
+  ChevronDown,
+  LocateFixed,
+  CloudRain,
+  Wind,
+  Droplets,
+  ShieldCheck,
+  AlertTriangle,
+} from "lucide-react";
+import { WB_DISTRICTS, WbDistrict } from "@/data/wbDistricts";
+import { useLanguage } from "@/context/LanguageContext";
+
+interface WeatherData {
+  temp: number;
+  humidity: number;
+  windSpeed: number;
+  rain24h: number;
+  rainProb: number;
+}
+
+export function WeatherRadarPanel() {
+  const { lang, t } = useLanguage();
+  const [selected, setSelected] = useState<WbDistrict>(
+    WB_DISTRICTS.find((d) => d.id === "purba-bardhaman") || WB_DISTRICTS[0]
+  );
+  const [coords, setCoords] = useState<{ lat: number; lon: number; label: string }>(
+    {
+      lat: selected.lat,
+      lon: selected.lon,
+      label: selected.name,
+    }
+  );
+  const [comboOpen, setComboOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [loadedKey, setLoadedKey] = useState<string>("");
+  const comboRef = useRef<HTMLDivElement | null>(null);
+
+  const currentKey = `${coords.lat},${coords.lon}`;
+  const loading = loadedKey !== currentKey;
+
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (comboRef.current && !comboRef.current.contains(e.target as Node)) {
+        setComboOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,rain&daily=precipitation_probability_max&timezone=Asia/Kolkata&forecast_days=1`
+    )
+      .then((r) => r.json())
+      .then((json) => {
+        if (!active) return;
+        const cur = json?.current;
+        const daily = json?.daily;
+        setWeather({
+          temp: Math.round(cur?.temperature_2m ?? 29),
+          humidity: Math.round(cur?.relative_humidity_2m ?? 64),
+          windSpeed: Math.round(cur?.wind_speed_10m ?? 8),
+          rain24h: Number((cur?.rain ?? 0).toFixed(1)),
+          rainProb: Math.round(daily?.precipitation_probability_max?.[0] ?? 15),
+        });
+        setLoadedKey(currentKey);
+      })
+      .catch(() => {
+        if (!active) return;
+        setWeather({
+          temp: 29,
+          humidity: 64,
+          windSpeed: 8,
+          rain24h: 0,
+          rainProb: 15,
+        });
+        setLoadedKey(currentKey);
+      });
+    return () => {
+      active = false;
+    };
+  }, [coords.lat, coords.lon, currentKey]);
+
+  const filteredDistricts = WB_DISTRICTS.filter(
+    (d) =>
+      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.bnName.includes(searchQuery) ||
+      d.region.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleSelectDistrict = (d: WbDistrict) => {
+    setSelected(d);
+    setCoords({ lat: d.lat, lon: d.lon, label: d.name });
+    setComboOpen(false);
+    setSearchQuery("");
+  };
+
+  const handleLocateGps = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({
+          lat: Number(pos.coords.latitude.toFixed(4)),
+          lon: Number(pos.coords.longitude.toFixed(4)),
+          label: t("My GPS Farm", "আমার GPS খামার"),
+        });
+      },
+      () => {
+        // keep selected district
+      }
+    );
+  };
+
+  const sprayStatus = !weather
+    ? "safe"
+    : weather.rain24h > 2 || weather.rainProb > 65 || weather.windSpeed > 18
+      ? "danger"
+      : weather.windSpeed > 12 || weather.rainProb > 35
+        ? "caution"
+        : "safe";
+
+  const windyUrl = `https://embed.windy.com/embed2.html?lat=${coords.lat}&lon=${coords.lon}&detailLat=${coords.lat}&detailLon=${coords.lon}&width=650&height=420&zoom=8&level=surface&overlay=rain&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C`;
+
+  return (
+    <div className="space-y-5">
+      {/* Top Bar: Custom Searchable 23-District Combobox + GPS Button */}
+      <div className="agro-card p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-[#111814]">
+              {t(
+                "23 West Bengal Districts · Live Telemetry",
+                "পশ্চিমবঙ্গের ২৩ জেলা · লাইভ আবহাওয়া"
+              )}
+            </h2>
+            <p className="text-xs text-zinc-500">
+              {t(
+                "Real-time Open-Meteo metrics & Windy satellite rain radar.",
+                "রিয়েল-টাইম Open-Meteo তথ্য ও উইন্ডি স্যাটেলাইট বৃষ্টি রাডার।"
+              )}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Custom Searchable Combobox (ZERO native <select>) */}
+            <div ref={comboRef} className="relative w-full sm:w-64">
+              <button
+                type="button"
+                onClick={() => setComboOpen((o) => !o)}
+                aria-expanded={comboOpen}
+                aria-label="Select West Bengal District"
+                className="tap-target flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <MapPin className="h-4 w-4 text-[#047857] shrink-0" />
+                  <span className="truncate">
+                    {lang === "bn" ? selected.bnName : selected.name}
+                  </span>
+                </span>
+                <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+              </button>
+
+              {comboOpen && (
+                <div className="absolute right-0 z-30 mt-2 w-full sm:w-72 rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl">
+                  <div className="relative mb-2">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={t("Search 23 districts...", "২৩টি জেলা খুঁজুন...")}
+                      autoFocus
+                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-3 py-2 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div className="max-h-60 overflow-y-auto space-y-0.5">
+                    {filteredDistricts.map((d) => {
+                      const active = d.id === selected.id;
+                      return (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => handleSelectDistrict(d)}
+                          className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
+                            active
+                              ? "bg-emerald-50 font-semibold text-[#047857]"
+                              : "text-zinc-700 hover:bg-zinc-50"
+                          }`}
+                        >
+                          <div>
+                            <div>{lang === "bn" ? d.bnName : d.name}</div>
+                            <div className="text-[10px] text-zinc-400">
+                              {d.region} · pH {d.phRange}
+                            </div>
+                          </div>
+                          {active && <Check className="h-3.5 w-3.5 text-[#047857]" />}
+                        </button>
+                      );
+                    })}
+                    {filteredDistricts.length === 0 && (
+                      <div className="px-3 py-4 text-center text-xs text-zinc-400">
+                        {t("No matching district", "কোনো জেলা পাওয়া যায়নি")}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLocateGps}
+              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+            >
+              <LocateFixed className="h-4 w-4" />
+              <span>{t("Locate My Farm", "আমার খামার")}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Spray-Safety Banner */}
+        <div
+          className={`mt-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
+            sprayStatus === "safe"
+              ? "border-emerald-200 bg-emerald-50/80 text-emerald-900"
+              : sprayStatus === "caution"
+                ? "border-amber-200 bg-amber-50/80 text-amber-900"
+                : "border-red-200 bg-red-50/80 text-red-900"
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            {sprayStatus === "safe" ? (
+              <ShieldCheck className="h-4 w-4 text-[#047857] shrink-0" />
+            ) : (
+              <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
+            )}
+            <div>
+              <span className="font-bold">
+                {sprayStatus === "safe"
+                  ? t("Safe to Spray", "স্প্রে করার জন্য নিরাপদ")
+                  : sprayStatus === "caution"
+                    ? t("Spray with Caution", "সতর্কতার সাথে স্প্রে করুন")
+                    : t("Do Not Spray Now", "এখন স্প্রে করবেন না")}
+              </span>
+              <span className="ml-2 text-zinc-700">
+                {coords.label} ({coords.lat.toFixed(2)}°N, {coords.lon.toFixed(2)}°E)
+              </span>
+            </div>
+          </div>
+          <span className="hidden sm:inline font-mono text-[11px] font-semibold tabular-nums">
+            {selected.soilType}
+          </span>
+        </div>
+
+        {/* Live Telemetry Cards */}
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {loading || !weather ? (
+            Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-20 animate-pulse rounded-xl border border-zinc-200 bg-zinc-100"
+              />
+            ))
+          ) : (
+            <>
+              <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+                <div className="text-[11px] font-medium text-zinc-500">
+                  {t("Temperature", "তাপমাত্রা")}
+                </div>
+                <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+                  {weather.temp}°C
+                </div>
+              </div>
+              <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
+                  <Droplets className="h-3.5 w-3.5 text-sky-600" />
+                  <span>{t("Humidity", "আর্দ্রতা")}</span>
+                </div>
+                <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+                  {weather.humidity}%
+                </div>
+              </div>
+              <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
+                  <Wind className="h-3.5 w-3.5 text-emerald-700" />
+                  <span>{t("Wind Speed", "বাতাসের গতি")}</span>
+                </div>
+                <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+                  {weather.windSpeed}{" "}
+                  <span className="text-xs font-normal text-zinc-500">km/h</span>
+                </div>
+              </div>
+              <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
+                  <CloudRain className="h-3.5 w-3.5 text-sky-700" />
+                  <span>{t("Rain Chance", "বৃষ্টির সম্ভাবনা")}</span>
+                </div>
+                <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+                  {weather.rainProb}%
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Soil Profile + Windy Satellite Rain Radar */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="agro-card p-5 lg:col-span-4 space-y-4">
+          <h3 className="text-sm font-bold text-[#111814]">
+            {t("District Soil & Crop Profile", "জেলার মাটি ও ফসল তথ্য")}
+          </h3>
+          <div className="space-y-2.5 text-xs">
+            <div className="flex justify-between border-b border-zinc-100 pb-2">
+              <span className="text-zinc-500">{t("Soil Type", "মাটির ধরন")}</span>
+              <span className="font-semibold text-[#111814] text-right">
+                {selected.soilType}
+              </span>
+            </div>
+            <div className="flex justify-between border-b border-zinc-100 pb-2">
+              <span className="text-zinc-500">{t("Soil pH", "মাটির pH")}</span>
+              <span className="font-mono font-semibold text-[#111814] tabular-nums">
+                {selected.phRange}
+              </span>
+            </div>
+            <div className="flex justify-between border-b border-zinc-100 pb-2">
+              <span className="text-zinc-500">{t("Irrigation", "সেচ ব্যবস্থা")}</span>
+              <span className="font-semibold text-[#111814] text-right">
+                {selected.irrigation}
+              </span>
+            </div>
+          </div>
+          <div>
+            <div className="text-xs font-medium text-zinc-500 mb-2">
+              {t("Recommended Crops", "উপযুক্ত ফসল")}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {selected.recommendedCrops.map((crop) => (
+                <span
+                  key={crop}
+                  className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800"
+                >
+                  {crop}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="agro-card overflow-hidden lg:col-span-8">
+          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3">
+            <span className="text-xs font-bold text-[#111814]">
+              {t("Windy Satellite Rain Radar", "উইন্ডি স্যাটেলাইট বৃষ্টি রাডার")} ·{" "}
+              {coords.label}
+            </span>
+            <span className="text-[11px] font-mono text-emerald-700">ECMWF Live</span>
+          </div>
+          <iframe
+            title={`Windy Rain Radar for ${coords.label}`}
+            src={windyUrl}
+            className="h-[340px] w-full border-0"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

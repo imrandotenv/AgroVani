@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f7f9f8;
+  --surface: #ffffff;
+  --ink: #111814;
+  --ink-muted: #4b5563;
+  --emerald-primary: #047857;
+  --sathi-sky: #0369a1;
+  --vai-amber: #b45309;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-bengali: var(--font-hind-siliguri), var(--font-inter), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--canvas);
+  background-image: radial-gradient(
+    ellipse 85% 45% at 50% -10%,
+    rgba(4, 120, 87, 0.09) 0%,
+    rgba(4, 120, 87, 0.02) 48%,
+    transparent 75%
+  );
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--font-inter), var(--font-hind-siliguri), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.agro-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(228, 228, 231, 0.85);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 30px -14px rgba(15, 23, 42, 0.08);
+}
+
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* =========================================================
+   Rain-to-Sunrise Opening Animation (Pure CSS)
+   ========================================================= */
+@keyframes an-cloud-drift {
+  0% {
+    transform: translateX(-24px) scale(0.96);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  65% {
+    transform: translateX(6px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(34px) scale(0.95);
+    opacity: 0.25;
+  }
+}
+
+@keyframes an-rain-drop {
+  0% {
+    transform: translateY(-10px) scaleY(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(72px) scaleY(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes an-soil-ripple {
+  0%, 15% {
+    transform: scaleX(0.3);
+    opacity: 0;
+  }
+  35% {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+  55% {
+    transform: scaleX(1.35);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes an-seed-pop {
+  0%, 30% {
+    transform: translateY(14px) scale(0.4);
+    opacity: 0;
+  }
+  48% {
+    transform: translateY(-2px) scale(1.15);
+    opacity: 1;
+  }
+  60%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes an-stem-grow {
+  0%, 42% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  65%, 100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes an-leaf-sway-left {
+  0%, 55% {
+    transform: rotate(-30deg) scale(0);
+    opacity: 0;
+  }
+  72% {
+    transform: rotate(4deg) scale(1);
+    opacity: 1;
+  }
+  86% {
+    transform: rotate(-4deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes an-leaf-sway-right {
+  0%, 58% {
+    transform: rotate(30deg) scale(0);
+    opacity: 0;
+  }
+  75% {
+    transform: rotate(-4deg) scale(1);
+    opacity: 1;
+  }
+  88% {
+    transform: rotate(4deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes an-sun-rise {
+  0%, 52% {
+    transform: translateY(48px) scale(0.7);
+    opacity: 0;
+  }
+  78% {
+    transform: translateY(-4px) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes an-sun-halo {
+  0%, 60% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  82% {
+    transform: scale(1.15);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+}
+
+.an-cloud {
+  animation: an-cloud-drift 3.4s ease-out forwards;
+}
+
+.an-rain-1 {
+  animation: an-rain-drop 1.05s 0.25s ease-in 2 forwards;
+}
+.an-rain-2 {
+  animation: an-rain-drop 1.05s 0.45s ease-in 2 forwards;
+}
+.an-rain-3 {
+  animation: an-rain-drop 1.05s 0.65s ease-in 2 forwards;
+}
+
+.an-ripple {
+  animation: an-soil-ripple 2.4s ease-out forwards;
+}
+
+.an-seed {
+  animation: an-seed-pop 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.an-stem {
+  transform-origin: bottom center;
+  animation: an-stem-grow 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.an-leaf-left {
+  transform-origin: right bottom;
+  animation: an-leaf-sway-left 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.an-leaf-right {
+  transform-origin: left bottom;
+  animation: an-leaf-sway-right 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.an-sun {
+  animation: an-sun-rise 3.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.an-halo {
+  animation: an-sun-halo 3.4s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .an-cloud,
+  .an-rain-1,
+  .an-rain-2,
+  .an-rain-3,
+  .an-ripple,
+  .an-seed,
+  .an-stem,
+  .an-leaf-left,
+  .an-leaf-right,
+  .an-sun,
+  .an-halo {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

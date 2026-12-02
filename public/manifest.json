@@ -1,0 +1,18 @@
+{
+  "name": "Agro Nova — Seed to Sale",
+  "short_name": "Agro Nova",
+  "description": "Rural-first precision agriculture, 23-district live weather & radar, crop health doctor, direct mandi, and verified Buyer/Seller QR IDs for West Bengal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F9F8",
+  "theme_color": "#047857",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/hero-paddy-field.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
