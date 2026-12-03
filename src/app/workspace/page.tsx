@@ -1,10 +1,11 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CloudSun, Calculator, Stethoscope, Store, Wallet } from "lucide-react";
+import { CloudSun, Calculator, Sparkles, Stethoscope, Store, Wallet } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { WeatherRadarPanel } from "@/components/workspace/WeatherRadarPanel";
+import { SmartCropAdvisor } from "@/components/workspace/SmartCropAdvisor";
 import { SeedNpkCalculator } from "@/components/SeedNpkCalculator";
 import { CropHealthDoctor } from "@/components/CropHealthDoctor";
 import { MandiDirectSell } from "@/components/workspace/MandiDirectSell";
@@ -18,6 +19,7 @@ function WorkspaceContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { tr } = useLanguage();
+  const [npkMode, setNpkMode] = useState<"advisor" | "calculator">("advisor");
 
   const paramTab = searchParams.get("tab") as TabKey | null;
   const activeTab: TabKey =
@@ -100,7 +102,60 @@ function WorkspaceContent() {
 
       {/* Active Panel */}
       {activeTab === "overview" && <WeatherRadarPanel />}
-      {activeTab === "npk" && <SeedNpkCalculator />}
+      {activeTab === "npk" && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Seed and NPK modes"
+              className="inline-flex w-full sm:w-auto rounded-2xl border border-zinc-200/80 bg-white p-1 shadow-xs"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={npkMode === "advisor"}
+                onClick={() => setNpkMode("advisor")}
+                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  npkMode === "advisor"
+                    ? "bg-[#047857] text-white shadow-xs"
+                    : "text-zinc-600 hover:bg-zinc-50 hover:text-[#111814]"
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {tr(
+                    "AI Weather-Smart Schedule",
+                    "AI मौसम-स्मार्ट अनुसूची",
+                    "AI আবহাওয়া-স্মার্ট সময়সূচি"
+                  )}
+                </span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={npkMode === "calculator"}
+                onClick={() => setNpkMode("calculator")}
+                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  npkMode === "calculator"
+                    ? "bg-[#111814] text-white shadow-xs"
+                    : "text-zinc-600 hover:bg-zinc-50 hover:text-[#111814]"
+                }`}
+              >
+                <Calculator className="h-3.5 w-3.5" />
+                <span>
+                  {tr(
+                    "Quick Bigha NPK Calculator",
+                    "त्वरित बीघा NPK कैलकुलेटर",
+                    "দ্রুত বিঘা NPK ক্যালকুলেটর"
+                  )}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {npkMode === "advisor" ? <SmartCropAdvisor /> : <SeedNpkCalculator />}
+        </div>
+      )}
       {activeTab === "doctor" && <CropHealthDoctor />}
       {activeTab === "mandi" && <MandiDirectSell />}
       {activeTab === "ledger" && <ProfitSpendTracker />}

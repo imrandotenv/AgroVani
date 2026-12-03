@@ -15,6 +15,11 @@ import {
 } from "lucide-react";
 import { AppLanguage, useLanguage } from "@/context/LanguageContext";
 import { WB_NPK_RATES } from "@/data/npkRates";
+import { CROP_SCHEDULES } from "@/data/cropSchedules";
+import {
+  runDeterministicCropAdvisor,
+  type CropProfileInput,
+} from "@/lib/cropAdvisorEngine";
 
 type AgentId = "sathi" | "vai";
 
@@ -25,6 +30,11 @@ interface ChatMessage {
 }
 
 const SATHI_PRESETS = [
+  {
+    en: "My Crop Schedule",
+    hi: "मेरी फसल अनुसूची",
+    bn: "আমার ফসলের সময়সূচি",
+  },
   {
     en: "NPK for 3 bigha potato",
     hi: "3 बीघा आलू NPK",
@@ -60,6 +70,49 @@ const VAI_PRESETS = [
   },
 ];
 
+function buildSavedCropAdvisorReply(lang: AppLanguage): string {
+  let profile: CropProfileInput = {
+    cropId: "paddy",
+    bigha: 3,
+    sowingDate: new Date(Date.now() - 24 * 86400000).toISOString().slice(0, 10),
+    districtId: "purba-bardhaman",
+    irrigationType: "canal",
+    soilStatus: "balanced",
+    weatherScenario: "live",
+  };
+  let hasSaved = false;
+
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.localStorage.getItem("agronova_crop_profile_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<CropProfileInput>;
+        if (parsed.cropId && CROP_SCHEDULES[parsed.cropId]) {
+          profile = { ...profile, ...parsed };
+          hasSaved = true;
+        }
+      }
+    } catch {
+      // use default profile
+    }
+  }
+
+  const out = runDeterministicCropAdvisor(profile);
+  const cropName = CROP_SCHEDULES[profile.cropId].cropName[lang];
+  const stageName = out.currentStage.stageName[lang];
+  const d = out.currentStage.doseForBigha;
+  const doseStr = `Urea ${d.ureaKg.toFixed(1)} kg · SSP ${d.sspKg.toFixed(1)} kg · MOP ${d.mopKg.toFixed(1)} kg`;
+  const headline = out.headlineI18n[lang];
+
+  if (lang === "hi") {
+    return `${hasSaved ? "आपकी सहेजी गई फसल" : "डिफ़ॉल्ट फसल"} (${cropName}, ${profile.bigha} बीघा, दिन ${out.cropAgeDays} · ${stageName}): ${headline}। खुराक: ${doseStr}। अनुशंसित तारीख: ${out.recommendedDate}।`;
+  }
+  if (lang === "bn") {
+    return `${hasSaved ? "আপনার সংরক্ষিত ফসল" : "ডিফল্ট ফসল"} (${cropName}, ${profile.bigha} বিঘা, দিন ${out.cropAgeDays} · ${stageName}): ${headline}। মাত্রা: ${doseStr}। নির্ধারিত তারিখ: ${out.recommendedDate}।`;
+  }
+  return `${hasSaved ? "Saved Crop Plan" : "Sample Crop Plan"} (${cropName}, ${profile.bigha} Bigha, Day ${out.cropAgeDays} · ${stageName}): ${headline}. Dose: ${doseStr}. Recommended Date: ${out.recommendedDate}.`;
+}
+
 function generateLocalReply(
   agent: AgentId,
   query: string,
@@ -70,6 +123,22 @@ function generateLocalReply(
   resolvedAgent: AgentId;
 } {
   const q = query.toLowerCase();
+
+  if (
+    q.includes("kya khad") ||
+    q.includes("kab urea") ||
+    q.includes("next fertilizer") ||
+    q.includes("my crop plan") ||
+    q.includes("my crop schedule") ||
+    q.includes("मेरी फसल") ||
+    q.includes("আমার ফসল")
+  ) {
+    return {
+      resolvedAgent: "sathi",
+      reply: buildSavedCropAdvisorReply(lang),
+      navigateTo: "/workspace?tab=npk",
+    };
+  }
 
   if (
     q.includes("weather") ||

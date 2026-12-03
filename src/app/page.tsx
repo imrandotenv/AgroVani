@@ -446,20 +446,24 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Medium Tile (col-span-4): Precision Seed & NPK Calculator */}
+              {/* Medium Tile (col-span-4): AI Weather-Smart Crop & NPK Advisor */}
               <div className="agro-card p-6 lg:col-span-4 flex flex-col justify-between gap-5">
                 <div className="space-y-2.5">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-[#047857]">
                     <Calculator className="h-5 w-5" />
                   </span>
                   <h3 className="text-base font-bold text-[#111814]">
-                    {tr("Precision Seed & NPK Calculator", "सटीक बीज और NPK कैलकुलेटर", "নিখুঁত বীজ ও NPK ক্যালকুলেটর")}
+                    {tr(
+                      "AI Crop & Weather-Smart NPK",
+                      "AI फसल और मौसम-स्मार्ट NPK",
+                      "AI ফসল ও আবহাওয়া-স্মার্ট NPK"
+                    )}
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">
                     {tr(
-                      "West Bengal Bigha-native seed, Urea, SSP & MOP calculations with copyable Agri-Shop slips.",
-                      "धान, आलू, सरसों, गेहूँ और जूट के लिए बीघा के अनुसार सटीक बीज और खाद की गणना।",
-                      "ধান, আলু, সরিষা, গম ও পাটের জন্য সঠিক বিঘা-ভিত্তিক বীজ ও সার হিসাব।"
+                      "Stage-wise Bigha Urea, SSP & MOP plans that auto-reschedule around 7-day rain, wind & heatwave forecasts.",
+                      "7-दिन के मौसम के अनुसार अपने-आप बदलने वाली बीघा खाद और सिंचाई अनुसूची।",
+                      "৭ দিনের বৃষ্টি ও তাপপ্রবাহের পূর্বাভাস অনুযায়ী বিঘা-ভিত্তিক সার ও সেচের স্মার্ট সময়সূচি।"
                     )}
                   </p>
                 </div>
@@ -467,7 +471,13 @@ export default function HomePage() {
                   href="/workspace?tab=npk"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:underline"
                 >
-                  <span>{tr("Calculate Bigha Dose", "बीघा खुराक निकालें", "হিসাব করুন")}</span>
+                  <span>
+                    {tr(
+                      "Open Weather-Smart Plan",
+                      "मौसम-स्मार्ट योजना खोलें",
+                      "স্মার্ট পরিকল্পনা দেখুন"
+                    )}
+                  </span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
