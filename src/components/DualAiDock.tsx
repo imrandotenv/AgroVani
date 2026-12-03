@@ -14,6 +14,7 @@ import {
   KeyRound,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { WB_NPK_RATES } from "@/data/npkRates";
 
 type AgentId = "sathi" | "vai";
 
@@ -69,12 +70,41 @@ function generateLocalReply(agent: AgentId, query: string, lang: "en" | "bn"): {
     };
   }
 
-  if (q.includes("npk") || q.includes("urea") || q.includes("bigha") || q.includes("সার") || q.includes("বিঘা")) {
+  if (
+    q.includes("npk") ||
+    q.includes("urea") ||
+    q.includes("ssp") ||
+    q.includes("mop") ||
+    q.includes("bigha") ||
+    q.includes("fertilizer") ||
+    q.includes("সার") ||
+    q.includes("বিঘা")
+  ) {
+    const bighaMatch = q.match(/(\d+(?:\.\d+)?)/);
+    const bigha = bighaMatch ? Math.max(0.5, Math.min(30, Number(bighaMatch[1]))) : 1;
+
+    const cropKey =
+      q.includes("potato") || q.includes("আলু")
+        ? "potato"
+        : q.includes("mustard") || q.includes("সরিষা")
+          ? "mustard"
+          : q.includes("wheat") || q.includes("গম")
+            ? "wheat"
+            : q.includes("jute") || q.includes("পাট")
+              ? "jute"
+              : "paddy";
+
+    const rate = WB_NPK_RATES.find((r) => r.id === cropKey) || WB_NPK_RATES[0];
+    const seedKg = (rate.seedKgPerBigha * bigha).toFixed(1);
+    const ureaKg = (rate.ureaKgPerBigha * bigha).toFixed(1);
+    const sspKg = (rate.sspKgPerBigha * bigha).toFixed(1);
+    const mopKg = (rate.mopKgPerBigha * bigha).toFixed(1);
+
     return {
       reply:
         lang === "bn"
-          ? "১ বিঘা আলুর জন্য ৪২ কেজি ইউরিয়া, ৩৫ কেজি DAP এবং ৩০ কেজি MOP প্রয়োজন। আমি বিঘা NPK প্ল্যানার খুলছি।"
-          : "For 1 bigha Potato: 42 kg Urea, 35 kg DAP, 30 kg MOP. For Paddy: 26 kg Urea, 18 kg DAP, 11 kg MOP. Opening Bigha NPK Planner.",
+          ? `${bigha} বিঘা ${rate.bnName}-এর জন্য: বীজ ${seedKg} kg, ইউরিয়া ${ureaKg} kg, SSP ${sspKg} kg এবং MOP ${mopKg} kg প্রয়োজন। বিঘা NPK প্ল্যানার খুলছি।`
+          : `For ${bigha} Bigha ${rate.name}: Seed ${seedKg} kg | Urea ${ureaKg} kg | SSP ${sspKg} kg | MOP ${mopKg} kg. Opening Precision Seed & NPK Calculator.`,
       navigateTo: "/workspace?tab=npk",
     };
   }

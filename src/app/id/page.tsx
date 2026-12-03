@@ -33,7 +33,7 @@ function VerifiedIdContent() {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <h1 className="text-lg font-bold text-[#111814]">
-            {t("Invalid or Corrupted QR Pass", "অবৈধ বা ত্রুটিপূর্ণ QR পাস")}
+            {t("Invalid or Unverified User QR", "অবৈধ বা যাচাইবিহীন QR পাস")}
           </h1>
           <p className="text-xs text-zinc-600 leading-relaxed">
             {t(

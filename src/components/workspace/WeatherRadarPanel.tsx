@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   MapPin,
   Search,
@@ -26,6 +26,7 @@ interface WeatherData {
 }
 
 export function WeatherRadarPanel() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { lang, t } = useLanguage();
   const paramDistrictId = searchParams.get("district");
@@ -54,13 +55,13 @@ export function WeatherRadarPanel() {
   useEffect(() => {
     if (!paramDistrictId) return;
     const match = WB_DISTRICTS.find((d) => d.id === paramDistrictId);
-    if (!match || match.id === selected.id) return;
+    if (!match) return;
     const id = requestAnimationFrame(() => {
       setSelected(match);
       setCoords({ lat: match.lat, lon: match.lon, label: match.name });
     });
     return () => cancelAnimationFrame(id);
-  }, [paramDistrictId, selected.id]);
+  }, [paramDistrictId]);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
@@ -119,6 +120,7 @@ export function WeatherRadarPanel() {
     setCoords({ lat: d.lat, lon: d.lon, label: d.name });
     setComboOpen(false);
     setSearchQuery("");
+    router.replace(`/workspace?tab=overview&district=${d.id}`, { scroll: false });
   };
 
   const handleLocateGps = () => {

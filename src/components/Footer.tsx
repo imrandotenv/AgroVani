@@ -3,10 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
-import { MapPin, Mic, ShieldCheck, ExternalLink } from "lucide-react";
+import { useIdentity } from "@/context/IdentityContext";
+import { MapPin, Mic, ShieldCheck, ExternalLink, RotateCcw } from "lucide-react";
 
 export function Footer() {
   const { t } = useLanguage();
+  const { triggerReplayIntro } = useIdentity();
 
   return (
     <footer className="border-t border-zinc-200/80 bg-white pb-24 md:pb-10 safe-bottom">
@@ -153,6 +155,16 @@ export function Footer() {
                   <span>GitHub Repository</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={triggerReplayIntro}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>{t("Replay Intro", "ইন্ট্রো দেখুন")}</span>
+                </button>
               </li>
             </ul>
           </div>

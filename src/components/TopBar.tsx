@@ -153,7 +153,7 @@ export function TopBar() {
               onClick={triggerReplayIntro}
               title={t("Replay Intro", "ইন্ট্রো দেখুন")}
               aria-label={t("Replay Intro", "ইন্ট্রো দেখুন")}
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-[#047857] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-[#047857] transition-colors cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -194,14 +194,14 @@ export function TopBar() {
                 <button
                   type="button"
                   onClick={() => openAuthModal("login")}
-                  className="inline-flex h-9 sm:h-10 items-center justify-center rounded-full border border-zinc-300 bg-white px-2.5 sm:px-4 text-xs font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[44px] h-11 items-center justify-center rounded-full border border-zinc-300 bg-white px-2.5 sm:px-4 text-xs sm:text-sm font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {t("Log In", "লগ ইন")}
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("signup")}
-                  className="inline-flex h-9 sm:h-10 items-center justify-center rounded-full bg-emerald-700 px-3 sm:px-4 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[44px] h-11 items-center justify-center rounded-full bg-emerald-700 px-2.5 sm:px-4 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {t("Sign Up", "সাইন আপ")}
                 </button>
