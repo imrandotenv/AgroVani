@@ -4,10 +4,11 @@ import React, { useEffect, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { useIdentity } from "@/context/IdentityContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { AgroNovaLogo } from "@/components/AgroNovaLogo";
 
 export function IntroOverlay() {
   const { replayTrigger } = useIdentity();
-  const { t } = useLanguage();
+  const { tr } = useLanguage();
   const [visible, setVisible] = useState(false);
   const [animKey, setAnimKey] = useState(0);
 
@@ -50,7 +51,7 @@ export function IntroOverlay() {
         onClick={handleDismiss}
         className="tap-target fixed top-5 right-5 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-4 py-2 text-xs font-medium text-zinc-700 shadow-sm hover:bg-zinc-50 transition-colors cursor-pointer"
       >
-        <span>{t("Skip intro", "বাদ দিন")}</span>
+        <span>{tr("Skip intro", "छोड़ें", "বাদ দিন")}</span>
         <X className="h-3.5 w-3.5" />
       </button>
 
@@ -101,17 +102,19 @@ export function IntroOverlay() {
         </div>
 
         {/* Brand Reveal */}
-        <div className="mt-6 text-center">
+        <div className="mt-6 text-center flex flex-col items-center">
+          <AgroNovaLogo size={48} className="mb-3" />
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
-            {t("West Bengal · 23 Districts", "পশ্চিমবঙ্গ · ২৩ জেলা")}
+            {tr("West Bengal · 23 Districts", "पश्चिम बंगाल · 23 जिले", "পশ্চিমবঙ্গ · ২৩ জেলা")}
           </span>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#111814]">
             Agro Nova <span className="font-normal text-zinc-400">·</span>{" "}
             <span className="text-[#047857]">Seed to Sale</span>
           </h1>
-          <p className="mt-1.5 text-sm text-zinc-600 max-w-xs mx-auto">
-            {t(
+          <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 max-w-xs mx-auto">
+            {tr(
               "From first monsoon drop to direct mandi sale — built for Bengal's farmers.",
+              "पहली बारिश की बूंद से सीधी मंडी बिक्री तक — किसानों का भरोसेमंद साथी।",
               "প্রথম বৃষ্টির ফোঁটা থেকে সরাসরি মান্ডি বিক্রয় — বাংলার কৃষকদের জন্য।"
             )}
           </p>
@@ -122,7 +125,7 @@ export function IntroOverlay() {
           onClick={handleDismiss}
           className="tap-target mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#047857] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition-colors cursor-pointer"
         >
-          <span>{t("Enter Platform", "প্ল্যাটফর্মে প্রবেশ করুন")}</span>
+          <span>{tr("Enter Platform", "प्लेटफ़ॉर्म खोलें", "প্ল্যাটফর্মে প্রবেশ করুন")}</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>

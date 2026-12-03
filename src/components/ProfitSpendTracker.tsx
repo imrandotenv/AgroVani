@@ -223,12 +223,13 @@ export function ProfitSpendTracker() {
           <div>
             <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
               <Wallet className="h-4 w-4 text-[#047857]" />
-              <span>{t("Profit & Spend Tracker", "লাভ ও খরচের খাতা")}</span>
+              <span>{t("Profit & Spend Tracker", "লাভ ও খরচের খাতা", "मुनाफा और खर्च खाता")}</span>
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
               {t(
                 "Track season harvest income, fertilizer & labour spend offline with instant margin math.",
-                "ফসল বিক্রয় ও চাষের খরচ হিসাব রাখুন এবং তাৎক্ষণিক নিট লাভ দেখুন।"
+                "ফসল বিক্রয় ও চাষের খরচ হিসাব রাখুন এবং তাৎক্ষণিক নিট লাভ দেখুন।",
+                "फसल आय, खाद और मजदूरी का खर्च ऑफ़लाइन ट्रैक करें।"
               )}
             </p>
           </div>
@@ -256,7 +257,7 @@ export function ProfitSpendTracker() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/55 p-4">
             <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-800">
-              <span>{t("Total Harvest Income", "মোট ফসল আয়")}</span>
+              <span>{t("Total Harvest Income", "মোট ফসল আয়", "कुल फसल आय")}</span>
               <TrendingUp className="h-3.5 w-3.5" />
             </div>
             <div className="mt-1.5 font-mono text-2xl font-bold text-[#047857] tabular-nums">
@@ -266,7 +267,7 @@ export function ProfitSpendTracker() {
 
           <div className="rounded-2xl border border-amber-200 bg-amber-50/55 p-4">
             <div className="flex items-center justify-between text-[11px] font-semibold text-amber-900">
-              <span>{t("Total Spend / Input Cost", "মোট খরচ")}</span>
+              <span>{t("Total Spend / Input Cost", "মোট খরচ", "कुल लागत / खर्च")}</span>
               <TrendingDown className="h-3.5 w-3.5 text-[#B45309]" />
             </div>
             <div className="mt-1.5 font-mono text-2xl font-bold text-[#B45309] tabular-nums">
@@ -276,7 +277,7 @@ export function ProfitSpendTracker() {
 
           <div className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600">
-              <span>{t("Net Farm Profit", "নিট লাভ")}</span>
+              <span>{t("Net Farm Profit", "নিট লাভ", "शुद्ध मुनाफा")}</span>
               <span
                 className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
                   netProfit >= 0

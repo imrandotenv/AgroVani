@@ -2,18 +2,20 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type AppLanguage = "en" | "bn";
+export type AppLanguage = "en" | "hi" | "bn";
 
 interface LanguageContextValue {
   lang: AppLanguage;
   setLang: (lang: AppLanguage) => void;
-  t: (en: string, bn: string) => string;
+  t: (en: string, bn: string, hi?: string) => string;
+  tr: (en: string, hi: string, bn: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
   lang: "en",
   setLang: () => {},
   t: (en) => en,
+  tr: (en) => en,
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
@@ -23,7 +25,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const id = requestAnimationFrame(() => {
       try {
         const saved = window.localStorage.getItem("agronova_lang");
-        if (saved === "en" || saved === "bn") {
+        if (saved === "en" || saved === "hi" || saved === "bn") {
           setLangState(saved);
         }
       } catch {
@@ -42,10 +44,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const t = (en: string, bn: string) => (lang === "bn" ? bn : en);
+  const t = (en: string, bn: string, hi?: string) =>
+    lang === "bn" ? bn : lang === "hi" ? (hi ?? en) : en;
+
+  const tr = (en: string, hi: string, bn: string) =>
+    lang === "hi" ? hi : lang === "bn" ? bn : en;
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t }}>
+    <LanguageContext.Provider value={{ lang, setLang, t, tr }}>
       {children}
     </LanguageContext.Provider>
   );

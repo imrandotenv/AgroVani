@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { useIdentity } from "@/context/IdentityContext";
 import { MapPin, Mic, ShieldCheck, ExternalLink, RotateCcw } from "lucide-react";
+import { AgroNovaLogo } from "@/components/AgroNovaLogo";
 
 export function Footer() {
-  const { t } = useLanguage();
+  const { tr } = useLanguage();
   const { triggerReplayIntro } = useIdentity();
 
   return (
@@ -17,28 +18,7 @@ export function Footer() {
           {/* Column 1: Brand & Mission */}
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#047857] text-white">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12 3C7.5 3 4 6.8 4 11.5C4 16.2 7.5 20 12 20C16.5 20 20 16.2 20 11.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M12 20V9M12 14L16.5 9.5M12 12L8.5 8.5"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
+              <AgroNovaLogo size={34} />
               <div>
                 <div className="text-sm font-bold text-[#111814]">
                   Agro Nova
@@ -49,8 +29,9 @@ export function Footer() {
               </div>
             </div>
             <p className="text-xs leading-relaxed text-zinc-600 max-w-xs">
-              {t(
+              {tr(
                 "Precision weather, Bigha-native planning, live crop diagnostics, and zero-commission mandi trade for rural West Bengal.",
+                "ग्रामीण किसानों के लिए सटीक मौसम, बीघा-आधारित योजना, लाइव फसल डॉक्टर और शून्य कमीशन मंडी व्यापार।",
                 "গ্রামীণ পশ্চিমবঙ্গের কৃষকদের জন্য নিখুঁত আবহাওয়া, বিঘা-ভিত্তিক পরিকল্পনা, ফসল ডাক্তার এবং সরাসরি মান্ডি বাণিজ্য।"
               )}
             </p>
@@ -59,7 +40,7 @@ export function Footer() {
           {/* Column 2: Farmer Tools */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111814]">
-              {t("Farmer Tools", "কৃষক টুলস")}
+              {tr("Farmer Tools", "किसान टूल्स", "কৃষক টুলস")}
             </h3>
             <ul className="mt-3 space-y-2 text-xs text-zinc-600">
               <li>
@@ -67,7 +48,7 @@ export function Footer() {
                   href="/workspace?tab=overview"
                   className="hover:text-[#047857] transition-colors"
                 >
-                  {t("Weather & Rain Radar", "আবহাওয়া ও বৃষ্টি রাডার")}
+                  {tr("Weather & Rain Radar", "मौसम और बारिश रडार", "আবহাওয়া ও বৃষ্টি রাডার")}
                 </Link>
               </li>
               <li>
@@ -75,7 +56,7 @@ export function Footer() {
                   href="/workspace?tab=npk"
                   className="hover:text-[#047857] transition-colors"
                 >
-                  {t("Bigha Seed & NPK Planner", "বিঘা বীজ ও সার ক্যালকুলেটর")}
+                  {tr("Bigha Seed & NPK Planner", "बीघा बीज और खाद कैलकुलेटर", "বিঘা বীজ ও সার ক্যালকুলেটর")}
                 </Link>
               </li>
               <li>
@@ -83,15 +64,15 @@ export function Footer() {
                   href="/workspace?tab=doctor"
                   className="hover:text-[#047857] transition-colors"
                 >
-                  {t("Live Camera Crop Doctor", "লাইভ ক্যামেরা ফসল ডাক্তার")}
+                  {tr("Live Camera Crop Doctor", "लाइव कैमरा फसल डॉक्टर", "লাইভ ক্যামেরা ফসল ডাক্তার")}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/workspace?tab=mandi"
+                  href="/workspace?tab=ledger"
                   className="hover:text-[#047857] transition-colors"
                 >
-                  {t("Mandi Rates & Profit Ledger", "মান্ডি দর ও লাভের খাতা")}
+                  {tr("Mandi Rates & Profit Tracker", "मंडी भाव और मुनाफा खाता", "মান্ডি দর ও লাভের খাতা")}
                 </Link>
               </li>
             </ul>
@@ -100,7 +81,7 @@ export function Footer() {
           {/* Column 3: Identity & Trust */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111814]">
-              {t("Identity & Trust", "পরিচয় ও বিশ্বাস")}
+              {tr("Identity & Trust", "पहचान और विश्वास", "পরিচয় ও বিশ্বাস")}
             </h3>
             <ul className="mt-3 space-y-2 text-xs text-zinc-600">
               <li>
@@ -109,7 +90,7 @@ export function Footer() {
                   className="hover:text-[#047857] transition-colors inline-flex items-center gap-1"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
-                  <span>{t("Buyer / Seller QR Verify", "ক্রেতা/বিক্রেতা QR যাচাই")}</span>
+                  <span>{tr("Buyer / Seller QR Verify", "खरीदार / विक्रेता QR जांच", "ক্রেতা/বিক্রেতা QR যাচাই")}</span>
                 </Link>
               </li>
               <li>
@@ -117,7 +98,7 @@ export function Footer() {
                   href="/workspace?tab=mandi"
                   className="hover:text-[#047857] transition-colors"
                 >
-                  {t("Direct FPO Network (0% Fee)", "সরাসরি FPO নেটওয়ার্ক (০% ফি)")}
+                  {tr("Direct FPO Network (0% Fee)", "सीधा FPO नेटवर्क (0% शुल्क)", "সরাসরি FPO নেটওয়ার্ক (০% ফি)")}
                 </Link>
               </li>
               <li>
@@ -125,7 +106,7 @@ export function Footer() {
                   href="/admin"
                   className="hover:text-[#047857] transition-colors"
                 >
-                  {t("Admin & FPO Portal", "অ্যাডমিন ও FPO পোর্টাল")}
+                  {tr("Admin & FPO Portal", "एडमिन और FPO पोर्टल", "অ্যাডমিন ও FPO পোর্টাল")}
                 </Link>
               </li>
             </ul>
@@ -134,16 +115,16 @@ export function Footer() {
           {/* Column 4: Support & Region */}
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111814]">
-              {t("Support & Region", "সহায়তা ও অঞ্চল")}
+              {tr("Support & Region", "सहायता और क्षेत्र", "সহায়তা ও অঞ্চল")}
             </h3>
             <ul className="mt-3 space-y-2 text-xs text-zinc-600">
               <li className="flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
-                <span>{t("West Bengal · 23 Districts", "পশ্চিমবঙ্গ · ২৩ জেলা")}</span>
+                <span>{tr("West Bengal · 23 Districts", "पश्चिम बंगाल · 23 जिले", "পশ্চিমবঙ্গ · ২৩ জেলা")}</span>
               </li>
               <li className="flex items-center gap-1.5">
                 <Mic className="h-3.5 w-3.5 text-sky-700 shrink-0" />
-                <span>{t("EN / বাংলা Voice Support", "ইংরেজি ও বাংলা ভয়েস সহায়তা")}</span>
+                <span>{tr("EN / हिन्दी / বাংলা Voice", "EN / हिन्दी / বাংলা आवाज़", "EN / हिन्दी / বাংলা ভয়েস")}</span>
               </li>
               <li>
                 <a
@@ -163,7 +144,7 @@ export function Footer() {
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>{t("Replay Intro", "ইন্ট্রো দেখুন")}</span>
+                  <span>{tr("Replay Intro", "इंट्रो फिर से देखें", "ইন্ট্রো দেখুন")}</span>
                 </button>
               </li>
             </ul>
@@ -173,14 +154,14 @@ export function Footer() {
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-zinc-200/70 pt-6 text-xs text-zinc-500 sm:flex-row">
           <p>
             © 2026 Agro Nova · Seed to Sale.{" "}
-            {t("Built for Rural West Bengal.", "গ্রামীণ পশ্চিমবঙ্গের জন্য নির্মিত।")}
+            {tr("Built for Rural India.", "ग्रामीण किसानों के लिए निर्मित।", "গ্রামীণ পশ্চিমবঙ্গের জন্য নির্মিত।")}
           </p>
           <div className="flex items-center gap-4">
             <Link href="/workspace" className="hover:text-zinc-800">
-              {t("Workspace", "ওয়ার্কস্পেস")}
+              {tr("Workspace", "वर्कस्पेস", "ওয়ার্কস্পেস")}
             </Link>
             <Link href="/id" className="hover:text-zinc-800">
-              {t("Verify Pass", "পাস যাচাই")}
+              {tr("Verify Pass", "पास जांचें", "পাস যাচাই")}
             </Link>
           </div>
         </div>

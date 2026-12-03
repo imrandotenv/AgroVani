@@ -15,6 +15,7 @@ import {
 import { decodeUserPayload } from "@/lib/userIdentity";
 import { useIdentity } from "@/context/IdentityContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { AgroNovaLogo } from "@/components/AgroNovaLogo";
 
 function VerifiedIdContent() {
   const searchParams = useSearchParams();
@@ -76,11 +77,12 @@ function VerifiedIdContent() {
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
+              <AgroNovaLogo size={20} className="rounded-md border-0" />
               <ShieldCheck className="h-3.5 w-3.5" />
               {decoded
-                ? t("QR Verified Trade Pass", "QR যাচাইকৃত ট্রেড পাস")
-                : t("Active Local Identity", "সক্রিয় স্থানীয় পরিচয়")}
+                ? t("QR Verified Trade Pass", "QR যাচাইকৃত ট্রেড পাস", "QR सत्यापित ट्रेड पास")
+                : t("Active Local Identity", "সক্রিয় স্থানীয় পরিচয়", "सक्रिय स्थानीय पहचान")}
             </span>
             <span className="font-mono text-xs font-semibold opacity-90">
               {isSeller ? "SELLER" : "BUYER"}

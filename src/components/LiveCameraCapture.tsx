@@ -161,7 +161,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
     const utter = new SpeechSynthesisUtterance(
       `${analysis.condition}. Chemical remedy: ${analysis.chemicalRemedy}. Organic remedy: ${analysis.organicRemedy}`
     );
-    utter.lang = lang === "bn" ? "bn-IN" : "en-IN";
+    utter.lang = lang === "hi" ? "hi-IN" : lang === "bn" ? "bn-IN" : "en-IN";
     window.speechSynthesis.speak(utter);
   };
 

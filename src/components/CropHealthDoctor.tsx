@@ -176,7 +176,7 @@ export function CropHealthDoctor() {
     const utter = new SpeechSynthesisUtterance(
       `${diagnosed.issue}. Chemical dosage: ${diagnosed.chemical}. Organic remedy: ${diagnosed.organic}`
     );
-    utter.lang = lang === "bn" ? "bn-IN" : "en-IN";
+    utter.lang = lang === "hi" ? "hi-IN" : lang === "bn" ? "bn-IN" : "en-IN";
     window.speechSynthesis.speak(utter);
   };
 

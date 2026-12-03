@@ -15,7 +15,7 @@ import { WB_NPK_RATES, NpkCropRate } from "@/data/npkRates";
 import { useLanguage } from "@/context/LanguageContext";
 
 export function SeedNpkCalculator() {
-  const { lang, t } = useLanguage();
+  const { lang, tr } = useLanguage();
 
   const [cropId, setCropId] = useState<NpkCropRate["id"]>("paddy");
   const [bighaInput, setBighaInput] = useState<number>(3);
@@ -96,15 +96,17 @@ export function SeedNpkCalculator() {
             <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
               <Calculator className="h-4 w-4 text-[#047857]" />
               <span>
-                {t(
+                {tr(
                   "Precision Seed & Fertilizer (NPK) Calculator",
+                  "सटीक बीज और उर्वरक (NPK) कैलकुलेटर",
                   "নিখুঁত বীজ ও সার (NPK) ক্যালকুলেটর"
                 )}
               </span>
             </h2>
             <p className="mt-1 text-xs text-zinc-500">
-              {t(
+              {tr(
                 "Exact seed weight, Urea, SSP, and MOP dosage per Bigha (1 Acre ≈ 3 Bigha)",
+                "प्रति बीघा सटीक बीज, यूरिया, SSP और MOP मात्रा (1 एकड़ ≈ 3 बीघा)",
                 "প্রতি বিঘা অনুযায়ী সঠিক বীজ, ইউরিয়া, SSP এবং MOP ডোজ (১ একর ≈ ৩ বিঘা)"
               )}
             </p>
@@ -113,7 +115,7 @@ export function SeedNpkCalculator() {
           {/* Custom Accessible Crop Dropdown (NO native <select>) */}
           <div ref={dropdownRef} className="relative space-y-1.5">
             <label className="text-xs font-semibold text-zinc-700">
-              {t("Select Crop", "ফসল নির্বাচন করুন")}
+              {tr("Select Crop", "फसल चुनें", "ফসল নির্বাচন করুন")}
             </label>
             <button
               type="button"
@@ -125,7 +127,11 @@ export function SeedNpkCalculator() {
               <span className="flex items-center gap-2 truncate">
                 <Sprout className="h-4 w-4 text-[#047857] shrink-0" />
                 <span className="truncate">
-                  {lang === "bn" ? selectedCrop.bnName : selectedCrop.name}
+                  {lang === "hi"
+                    ? selectedCrop.hiName
+                    : lang === "bn"
+                      ? selectedCrop.bnName
+                      : selectedCrop.name}
                 </span>
               </span>
               <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
@@ -146,7 +152,13 @@ export function SeedNpkCalculator() {
                           : "text-zinc-700 hover:bg-zinc-50"
                       }`}
                     >
-                      <span>{lang === "bn" ? crop.bnName : crop.name}</span>
+                      <span>
+                        {lang === "hi"
+                          ? crop.hiName
+                          : lang === "bn"
+                            ? crop.bnName
+                            : crop.name}
+                      </span>
                       {active && <Check className="h-3.5 w-3.5" />}
                     </button>
                   );
@@ -162,7 +174,7 @@ export function SeedNpkCalculator() {
                 htmlFor="bigha-input"
                 className="text-xs font-semibold text-zinc-700"
               >
-                {t("Land Area (in Bigha)", "জমির পরিমাণ (বিঘা)")}
+                {tr("Land Area (in Bigha)", "भूमि क्षेत्रफल (बीघा में)", "জমির পরিমাণ (বিঘা)")}
               </label>
               <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#047857] tabular-nums">
                 {safeBigha.toFixed(1)} Bigha ≈ {acreEquivalent} Acre
@@ -198,7 +210,7 @@ export function SeedNpkCalculator() {
           type="submit"
           className="tap-target w-full rounded-xl bg-[#047857] px-5 py-3 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors cursor-pointer"
         >
-          {t("Calculate Requirements", "প্রয়োজনীয় পরিমাণ হিসাব করুন")}
+          {tr("Calculate Requirements", "मात्रा की गणना करें", "প্রয়োজনীয় পরিমাণ হিসাব করুন")}
         </button>
       </form>
 
@@ -207,14 +219,18 @@ export function SeedNpkCalculator() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-              {lang === "bn" ? activeCrop.bnName : activeCrop.name}
+              {lang === "hi"
+                ? activeCrop.hiName
+                : lang === "bn"
+                  ? activeCrop.bnName
+                  : activeCrop.name}
             </span>
             <h3 className="text-base font-bold text-[#111814]">
-              {t("Exact Dosage Breakdown", "সঠিক বীজ ও সারের হিসাব")}
+              {tr("Exact Dosage Breakdown", "सटीक बीज और खाद विवरण", "সঠিক বীজ ও সারের হিসাব")}
             </h3>
           </div>
           <span className="rounded-full border border-zinc-200 bg-[#F7F9F8] px-3 py-1 font-mono text-xs font-semibold text-[#111814] tabular-nums">
-            {safeBigha.toFixed(1)} {t("Bigha", "বিঘা")}
+            {safeBigha.toFixed(1)} {tr("Bigha", "बीघा", "বিঘা")}
           </span>
         </div>
 
@@ -222,7 +238,7 @@ export function SeedNpkCalculator() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/55 p-4">
             <div className="text-[11px] font-semibold text-emerald-800">
-              {t("Seed Weight", "বীজের ওজন")}
+              {tr("Seed Weight", "बीज का वजन", "বীজের ওজন")}
             </div>
             <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
               {seedKg} <span className="text-xs font-normal text-zinc-600">kg</span>
@@ -231,7 +247,7 @@ export function SeedNpkCalculator() {
 
           <div className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="text-[11px] font-semibold text-zinc-500">
-              {t("Urea — Nitrogen", "ইউরিয়া (N)")}
+              {tr("Urea — Nitrogen", "यूरिया (N)", "ইউরিয়া (N)")}
             </div>
             <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
               {ureaKg} <span className="text-xs font-normal text-zinc-500">kg</span>
@@ -240,7 +256,7 @@ export function SeedNpkCalculator() {
 
           <div className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="text-[11px] font-semibold text-zinc-500">
-              {t("SSP — Phosphorus", "এসএসপি (P)")}
+              {tr("SSP — Phosphorus", "एसएसपी (P)", "এসএসপি (P)")}
             </div>
             <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
               {sspKg} <span className="text-xs font-normal text-zinc-500">kg</span>
@@ -249,7 +265,7 @@ export function SeedNpkCalculator() {
 
           <div className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="text-[11px] font-semibold text-zinc-500">
-              {t("MOP — Potash", "এমওপি (K)")}
+              {tr("MOP — Potash", "एमओपी (K)", "এমওপি (K)")}
             </div>
             <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
               {mopKg} <span className="text-xs font-normal text-zinc-500">kg</span>
@@ -261,10 +277,20 @@ export function SeedNpkCalculator() {
         <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 text-xs text-sky-950">
           <div className="flex items-center gap-1.5 font-bold text-[#0369A1]">
             <CalendarClock className="h-4 w-4" />
-            <span>{t("Split Application Schedule", "ধাপে ধাপে সার প্রয়োগ সূচি")}</span>
+            <span>
+              {tr(
+                "Split Application Schedule",
+                "खाद डालने का समय (किश्त)",
+                "ধাপে ধাপে সার প্রয়োগ সূচি"
+              )}
+            </span>
           </div>
           <p className="mt-1.5 leading-relaxed">
-            {lang === "bn" ? activeCrop.bnSplitSchedule : activeCrop.splitSchedule}
+            {lang === "hi"
+              ? activeCrop.hiSplitSchedule
+              : lang === "bn"
+                ? activeCrop.bnSplitSchedule
+                : activeCrop.splitSchedule}
           </p>
         </div>
 
@@ -273,10 +299,14 @@ export function SeedNpkCalculator() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
-                Dukaan Par Dikhao (Agri-Shop Slip)
+                {tr(
+                  "Dukaan Par Dikhao (Agri-Shop Slip)",
+                  "दुकान पर दिखाएं (खाद पर्ची)",
+                  "দোকানে দেখান (সার স্লিপ)"
+                )}
               </div>
               <div className="mt-0.5 text-xs font-semibold">
-                {activeCrop.name} · {safeBigha.toFixed(1)} Bigha
+                {lang === "hi" ? activeCrop.hiName : activeCrop.name} · {safeBigha.toFixed(1)} Bigha
               </div>
             </div>
             <button
@@ -287,12 +317,12 @@ export function SeedNpkCalculator() {
               {copied ? (
                 <>
                   <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>{t("Copied", "কপি হয়েছে")}</span>
+                  <span>{tr("Copied", "कॉपी हुआ", "কপি হয়েছে")}</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>{t("Copy Dosage Slip", "স্লিপ কপি করুন")}</span>
+                  <span>{tr("Copy Dosage Slip", "पर्ची कॉपी करें", "স্লিপ কপি করুন")}</span>
                 </>
               )}
             </button>
@@ -324,8 +354,9 @@ export function SeedNpkCalculator() {
             className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 transition-colors"
           >
             <span>
-              {t(
+              {tr(
                 "Log Fertilizer Cost in Spend Tracker",
+                "खर्च खाते में खाद की लागत जोड़ें",
                 "খরচের খাতায় সারের দাম যোগ করুন"
               )}
             </span>

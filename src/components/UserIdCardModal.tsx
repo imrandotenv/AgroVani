@@ -10,7 +10,6 @@ import {
   Check,
   Download,
   ScanLine,
-  ShieldCheck,
   MapPin,
   Phone,
   ExternalLink,
@@ -21,6 +20,7 @@ import { useIdentity } from "@/context/IdentityContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { encodeUserPayload } from "@/lib/userIdentity";
 import { QrCameraScanner } from "./QrCameraScanner";
+import { AgroNovaLogo } from "@/components/AgroNovaLogo";
 
 export function UserIdCardModal() {
   const {
@@ -89,11 +89,11 @@ export function UserIdCardModal() {
         <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-zinc-100 pb-3.5">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[#047857]" />
+            <div className="flex items-center gap-2.5">
+              <AgroNovaLogo size={34} />
               <div>
                 <h2 className="text-sm font-bold text-[#111814]">
-                  {t("Agro Nova Digital ID", "অ্যাগ্রো নোভা ডিজিটাল আইডি")}
+                  {t("Agro Nova Digital ID", "অ্যাগ্রো নোভা ডিজিটাল আইডি", "एग्रो नोवा डिजिटल ID")}
                 </h2>
                 <p className="text-[11px] text-zinc-500">
                   {t("Verified Mandi & FPO Trade Pass", "যাচাইকৃত মান্ডি ও FPO ট্রেড পাস")}

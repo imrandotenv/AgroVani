@@ -17,7 +17,7 @@ const VALID_TABS: TabKey[] = ["overview", "npk", "doctor", "mandi", "ledger"];
 function WorkspaceContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { t } = useLanguage();
+  const { tr } = useLanguage();
 
   const paramTab = searchParams.get("tab") as TabKey | null;
   const activeTab: TabKey =
@@ -30,27 +30,27 @@ function WorkspaceContent() {
   const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
     {
       key: "overview",
-      label: t("Weather & Radar", "আবহাওয়া ও রাডার"),
+      label: tr("Weather & District", "मौसम और जिला", "আবহাওয়া ও জেলা"),
       icon: <CloudSun className="h-4 w-4" />,
     },
     {
       key: "npk",
-      label: t("NPK Planner", "বীজ ও সার"),
+      label: tr("Seed & NPK", "बीज और खाद", "বীজ ও সার"),
       icon: <Calculator className="h-4 w-4" />,
     },
     {
       key: "doctor",
-      label: t("Crop Doctor", "ফসল ডাক্তার"),
+      label: tr("Crop Doctor & Camera", "फसल डॉक्टर", "ফসল ডাক্তার"),
       icon: <Stethoscope className="h-4 w-4" />,
     },
     {
       key: "mandi",
-      label: t("Direct Mandi", "সরাসরি মান্ডি"),
+      label: tr("Mandi & Sell", "मंडी और बिक्री", "মান্ডি ও বিক্রয়"),
       icon: <Store className="h-4 w-4" />,
     },
     {
       key: "ledger",
-      label: t("Profit Ledger", "লাভের খাতা"),
+      label: tr("Profit & Spend", "मुनाफा और खर्च", "লাভ ও খরচ"),
       icon: <Wallet className="h-4 w-4" />,
     },
   ];
@@ -61,10 +61,10 @@ function WorkspaceContent() {
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800">
-            {t("Farmer & Buyer Workspace", "কৃষক ও ক্রেতা ওয়ার্কস্পেস")}
+            {tr("Farmer & Buyer Workspace", "किसान और खरीदार वर्कस्पेस", "কৃষক ও ক্রেতা ওয়ার্কস্পেস")}
           </span>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#111814]">
-            {t("Seed to Sale Command Center", "বীজ থেকে বিক্রয় নিয়ন্ত্রণ কেন্দ্র")}
+            {tr("Seed to Sale Command Center", "बीज से बिक्री नियंत्रण केंद्र", "বীজ থেকে বিক্রয় নিয়ন্ত্রণ কেন্দ্র")}
           </h1>
         </div>
 

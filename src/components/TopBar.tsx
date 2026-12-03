@@ -14,10 +14,11 @@ import {
 import { useIdentity } from "@/context/IdentityContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getShortUid } from "@/lib/userIdentity";
+import { AgroNovaLogo } from "@/components/AgroNovaLogo";
 
 export function TopBar() {
   const pathname = usePathname();
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang, tr } = useLanguage();
   const {
     identity,
     isAuthenticated,
@@ -28,18 +29,18 @@ export function TopBar() {
   } = useIdentity();
 
   const navLinks = [
-    { href: "/", label: t("Overview", "হোম") },
-    { href: "/#tools", label: t("Tools", "টুলস") },
-    { href: "/#rural-impact", label: t("Rural Impact", "গ্রামীণ প্রভাব") },
-    { href: "/workspace", label: t("Workspace", "ওয়ার্কস্পেস") },
-    { href: "/id", label: t("Verify ID", "আইডি যাচাই") },
+    { href: "/", label: tr("Overview", "होम", "হোম") },
+    { href: "/#tools", label: tr("Tools", "टूल्स", "টুলস") },
+    { href: "/#rural-impact", label: tr("Rural Impact", "ग्रामीण प्रभाव", "গ্রামীণ প্রভাব") },
+    { href: "/workspace", label: tr("Workspace", "वर्कस्पेस", "ওয়ার্কস্পেস") },
+    { href: "/id", label: tr("Verify ID", "ID जांचें", "আইডি যাচাই") },
   ];
 
   const shortId = getShortUid(identity.uid);
   const roleLabel =
     identity.role === "seller"
-      ? t("Seller", "বিক্রেতা")
-      : t("Buyer", "ক্রেতা");
+      ? tr("Seller", "विक्रेता", "বিক্রেতা")
+      : tr("Buyer", "खरीदार", "ক্রেতা");
 
   const initials = identity.name
     .split(" ")
@@ -51,39 +52,18 @@ export function TopBar() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-zinc-200/80 bg-white/90 backdrop-blur-md safe-top">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
-          {/* Top-Left: Custom Geometric SVG Leaf Emblem + Brand */}
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-6 lg:px-8">
+          {/* Top-Left: Custom Agro Nova SVG Logo + Brand */}
           <Link
             href="/"
             className="flex items-center gap-2 shrink-0 focus:outline-none"
           >
-            <span className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-[#047857] text-white shadow-xs">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-4 w-4 sm:h-5 sm:w-5"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 3C7.5 3 4 6.8 4 11.5C4 16.2 7.5 20 12 20C16.5 20 20 16.2 20 11.5C20 8.5 18.6 5.8 16.2 4.2"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M12 20V9M12 14L16.5 9.5M12 12L8.5 8.5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
+            <AgroNovaLogo size={38} className="h-8 w-8 sm:h-9 sm:w-9" />
             <div className="flex flex-col leading-none">
-              <span className="text-sm sm:text-base font-bold tracking-tight text-[#111814] whitespace-nowrap">
+              <span className="text-xs sm:text-base font-bold tracking-tight text-[#111814] whitespace-nowrap">
                 Agro Nova
               </span>
-              <span className="text-[9px] sm:text-[10px] font-medium uppercase tracking-wider text-emerald-700 whitespace-nowrap">
+              <span className="hidden xs:inline sm:inline text-[9px] sm:text-[10px] font-medium uppercase tracking-wider text-emerald-700 whitespace-nowrap">
                 Seed to Sale
               </span>
             </div>
@@ -115,18 +95,18 @@ export function TopBar() {
             })}
           </nav>
 
-          {/* Top-Right: EN | বাংলা Pill, Replay Intro, Always-Visible Log In / Sign Up OR Account Identity Pill */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Language Toggle */}
+          {/* Top-Right: EN | हिन्दी | বাংলা Pill, Replay Intro, Always-Visible Log In / Sign Up OR Account Pill */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* Trilingual Language Toggle */}
             <div
               role="group"
               aria-label="Language Selector"
-              className="flex items-center rounded-full border border-zinc-200 bg-zinc-100/80 p-0.5 text-[11px] sm:text-xs"
+              className="flex items-center rounded-full border border-zinc-200 bg-zinc-100/80 p-0.5 text-[10px] sm:text-xs"
             >
               <button
                 type="button"
                 onClick={() => setLang("en")}
-                className={`rounded-full px-2 sm:px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                className={`rounded-full px-1.5 sm:px-2.5 py-1 font-medium transition-colors cursor-pointer ${
                   lang === "en"
                     ? "bg-white text-[#111814] shadow-xs"
                     : "text-zinc-500 hover:text-zinc-800"
@@ -136,8 +116,19 @@ export function TopBar() {
               </button>
               <button
                 type="button"
+                onClick={() => setLang("hi")}
+                className={`rounded-full px-1.5 sm:px-2.5 py-1 font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  lang === "hi"
+                    ? "bg-white text-[#111814] shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-800"
+                }`}
+              >
+                हिन्दी
+              </button>
+              <button
+                type="button"
                 onClick={() => setLang("bn")}
-                className={`rounded-full px-2 sm:px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                className={`rounded-full px-1.5 sm:px-2.5 py-1 font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   lang === "bn"
                     ? "bg-white text-[#111814] shadow-xs"
                     : "text-zinc-500 hover:text-zinc-800"
@@ -151,8 +142,8 @@ export function TopBar() {
             <button
               type="button"
               onClick={triggerReplayIntro}
-              title={t("Replay Intro", "ইন্ট্রো দেখুন")}
-              aria-label={t("Replay Intro", "ইন্ট্রো দেখুন")}
+              title={tr("Replay Intro", "इंट्रो देखें", "ইন্ট্রো দেখুন")}
+              aria-label={tr("Replay Intro", "इंट्रो देखें", "ইন্ট্রো দেখুন")}
               className="hidden sm:inline-flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-[#047857] transition-colors cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
@@ -163,13 +154,13 @@ export function TopBar() {
               <button
                 type="button"
                 onClick={() => setIsIdModalOpen(true)}
-                className="flex items-center gap-2 rounded-full border border-zinc-200 bg-white pl-1.5 pr-2.5 sm:pr-3 py-1 shadow-xs hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-zinc-200 bg-white pl-1.5 pr-2 sm:pr-3 py-1 shadow-xs hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors cursor-pointer"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-[11px] font-bold text-white shrink-0">
                   {initials}
                 </span>
                 <span className="flex flex-col items-start leading-tight text-left">
-                  <span className="text-[11px] sm:text-xs font-semibold text-[#111814] max-w-[78px] sm:max-w-[120px] truncate">
+                  <span className="text-[11px] sm:text-xs font-semibold text-[#111814] max-w-[68px] sm:max-w-[120px] truncate">
                     {identity.name}
                   </span>
                   <span className="flex items-center gap-1 text-[9px] sm:text-[10px] font-mono text-zinc-500 tabular-nums">
@@ -190,20 +181,20 @@ export function TopBar() {
               </button>
             ) : (
               /* Always-Visible Log In & Sign Up Buttons (Desktop & Mobile) */
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 sm:gap-1.5">
                 <button
                   type="button"
                   onClick={() => openAuthModal("login")}
-                  className="inline-flex min-h-[44px] h-11 items-center justify-center rounded-full border border-zinc-300 bg-white px-2.5 sm:px-4 text-xs sm:text-sm font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[44px] h-11 items-center justify-center rounded-full border border-zinc-300 bg-white px-2 sm:px-4 text-[11px] sm:text-sm font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  {t("Log In", "লগ ইন")}
+                  {tr("Log In", "लॉग इन", "লগ ইন")}
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("signup")}
-                  className="inline-flex min-h-[44px] h-11 items-center justify-center rounded-full bg-emerald-700 px-2.5 sm:px-4 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[44px] h-11 items-center justify-center rounded-full bg-emerald-700 px-2.5 sm:px-4 text-[11px] sm:text-sm font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  {t("Sign Up", "সাইন আপ")}
+                  {tr("Sign Up", "साइन अप", "সাইন আপ")}
                 </button>
               </div>
             )}
@@ -225,28 +216,28 @@ export function TopBar() {
           }`}
         >
           <Home className="h-4 w-4 mb-0.5" />
-          <span>{t("Home", "হোম")}</span>
+          <span className="whitespace-nowrap">{tr("Home", "होम", "হোম")}</span>
         </Link>
         <Link
           href="/workspace?tab=overview"
           className="flex flex-col items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-medium text-zinc-600 hover:text-[#047857]"
         >
           <CloudSun className="h-4 w-4 mb-0.5" />
-          <span>{t("Weather", "আবহাওয়া")}</span>
+          <span className="whitespace-nowrap">{tr("Weather", "मौसम", "আবহাওয়া")}</span>
         </Link>
         <Link
           href="/workspace?tab=doctor"
           className="flex flex-col items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-medium text-zinc-600 hover:text-[#047857]"
         >
           <Camera className="h-4 w-4 mb-0.5" />
-          <span>{t("Doctor", "ডাক্তার")}</span>
+          <span className="whitespace-nowrap">{tr("Doctor", "डॉक्टर", "ডাক্তার")}</span>
         </Link>
         <Link
           href="/workspace?tab=mandi"
           className="flex flex-col items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-medium text-zinc-600 hover:text-[#047857]"
         >
           <Store className="h-4 w-4 mb-0.5" />
-          <span>{t("Mandi", "মান্ডি")}</span>
+          <span className="whitespace-nowrap">{tr("Mandi", "मंडी", "মান্ডি")}</span>
         </Link>
         <button
           type="button"
@@ -254,7 +245,7 @@ export function TopBar() {
           className="flex flex-col items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-medium text-[#047857] bg-emerald-50/70 whitespace-nowrap cursor-pointer"
         >
           <QrCode className="h-4 w-4 mb-0.5" />
-          <span className="whitespace-nowrap">{t("ID QR", "আইডি")}</span>
+          <span className="whitespace-nowrap">{tr("ID QR", "ID QR", "আইডি")}</span>
         </button>
       </nav>
     </>

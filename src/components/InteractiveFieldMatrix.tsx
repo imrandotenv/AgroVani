@@ -121,7 +121,7 @@ type FactorKey = "soil" | "spray" | "mandi";
 
 export function InteractiveFieldMatrix() {
   const router = useRouter();
-  const { lang, t } = useLanguage();
+  const { lang, tr } = useLanguage();
 
   const [factors, setFactors] = useState<Record<FactorKey, boolean>>({
     soil: true,
@@ -200,19 +200,19 @@ export function InteractiveFieldMatrix() {
   }[] = [
     {
       key: "soil",
-      label: t("Soil & Moisture", "মাটি ও আর্দ্রতা"),
+      label: tr("Soil & Moisture", "मिट्टी और नमी", "মাটি ও আর্দ্রতা"),
       meta: "23 WB DISTRICTS",
       icon: <Droplets className="h-3.5 w-3.5" />,
     },
     {
       key: "spray",
-      label: t("Spray Safety", "স্প্রে নিরাপত্তা"),
+      label: tr("Spray Safety", "छिड़काव सुरक्षा", "স্প্রে নিরাপত্তা"),
       meta: "OPEN-METEO LIVE",
       icon: <ShieldCheck className="h-3.5 w-3.5" />,
     },
     {
       key: "mandi",
-      label: t("Mandi Rate", "মান্ডি দর"),
+      label: tr("Mandi Rate", "मंडी भाव", "মান্ডি দর"),
       meta: "₹ / QUINTAL",
       icon: <Store className="h-3.5 w-3.5" />,
     },
@@ -225,9 +225,9 @@ export function InteractiveFieldMatrix() {
         <div>
           <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
           <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111814]">
-            {t("Compare district readiness", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
-            <span className="font-editorial">{t("before", "আগে")}</span>{" "}
-            {t("you sow or sell", "বীজ বপন বা বিক্রির")}
+            {tr("Compare district readiness", "जिलों की तैयारी की तुलना करें", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
+            <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
+            {tr("you sow or sell", "बुवाई या बिक्री से", "বীজ বপন বা বিক্রির")}
           </h2>
         </div>
 
@@ -263,8 +263,9 @@ export function InteractiveFieldMatrix() {
 
       {activeCount === 0 && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
-          {t(
+          {tr(
             "Select at least one scoring factor above (Soil & Moisture, Spray Safety, or Mandi Rate) to rank West Bengal districts.",
+            "जिलों की रैंकिंग देखने के लिए ऊपर कम से कम एक विकल्प चुनें।",
             "জেলাগুলোর র‍্যাংকিং দেখতে উপরে অন্তত একটি ফ্যাক্টর চালু করুন।"
           )}
         </div>
@@ -275,15 +276,15 @@ export function InteractiveFieldMatrix() {
         <table className="w-full min-w-[680px] text-left text-xs">
           <thead>
             <tr className="border-b border-zinc-200 text-zinc-500">
-              <th className="pb-3 font-semibold">{t("District", "জেলা")}</th>
-              <th className="pb-3 font-semibold">{t("Primary Crop", "প্রধান ফসল")}</th>
-              <th className="pb-3 font-semibold">{t("Soil pH", "মাটির pH")}</th>
-              <th className="pb-3 font-semibold">{t("Rain Risk", "বৃষ্টির ঝুঁকি")}</th>
+              <th className="pb-3 font-semibold">{tr("District", "जिला", "জেলা")}</th>
+              <th className="pb-3 font-semibold">{tr("Primary Crop", "मुख्य फसल", "প্রধান ফসল")}</th>
+              <th className="pb-3 font-semibold">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</th>
+              <th className="pb-3 font-semibold">{tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}</th>
               <th className="pb-3 font-semibold text-right">
-                {t("Mandi (₹/Qtl)", "মান্ডি (₹/কুই.)")}
+                {tr("Mandi (₹/Qtl)", "मंडी (₹/क्विं.)", "মান্ডি (₹/কুই.)")}
               </th>
               <th className="pb-3 pl-6 font-semibold w-48">
-                {t("Field Readiness", "মাঠের প্রস্তুতি")}
+                {tr("Field Readiness", "खेत की तैयारी", "মাঠের প্রস্তুতি")}
               </th>
             </tr>
           </thead>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <defs>
+    <linearGradient id="ringGrad" x1="620" y1="360" x2="350" y2="830" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A7826" />
+      <stop offset="48%" stop-color="#3E6B23" />
+      <stop offset="82%" stop-color="#764C20" />
+      <stop offset="100%" stop-color="#7C5021" />
+    </linearGradient>
+    <linearGradient id="sunGrad" x1="500" y1="306" x2="500" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F49A1F" />
+      <stop offset="100%" stop-color="#EA8717" />
+    </linearGradient>
+    <linearGradient id="grainGrad" x1="540" y1="460" x2="750" y2="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2AD1A" />
+      <stop offset="100%" stop-color="#E29612" />
+    </linearGradient>
+    <clipPath id="innerCircle">
+      <circle cx="500" cy="498" r="304" />
+    </clipPath>
+    <path id="grain" d="M 0,-26 C 13,-15 14,10 0,26 C -14,10 -13,-15 0,-26 Z" />
+    <path id="seedBody" d="M 0,-74 C 46,-46 56,28 24,62 C 8,78 -8,78 -24,62 C -56,28 -46,-46 0,-74 Z" />
+    <g id="paddyLeaves">
+      <path d="M 488,798 C 454,724 418,668 380,632 C 446,646 478,696 500,762 Z" />
+      <path d="M 496,798 C 494,704 504,634 518,586 C 538,652 532,724 510,798 Z" />
+      <path d="M 510,798 C 562,724 624,664 688,602 C 614,618 554,668 512,756 Z" />
+    </g>
+    <g id="paddyGrains">
+      <path d="M 538,658 C 548,606 574,548 618,512" fill="none" stroke-width="10" stroke-linecap="round" />
+      <use href="#grain" transform="translate(542, 560) rotate(14) scale(0.95)" />
+      <use href="#grain" transform="translate(566, 512) rotate(30) scale(1.0)" />
+      <use href="#grain" transform="translate(604, 476) rotate(48) scale(1.0)" />
+      <use href="#grain" transform="translate(652, 464) rotate(72) scale(1.0)" />
+      <use href="#grain" transform="translate(696, 484) rotate(104) scale(1.0)" />
+      <use href="#grain" transform="translate(728, 522) rotate(132) scale(1.0)" />
+      <use href="#grain" transform="translate(746, 570) rotate(154) scale(0.98)" />
+      <use href="#grain" transform="translate(742, 622) rotate(168) scale(0.94)" />
+      <use href="#grain" transform="translate(564, 622) rotate(58) scale(0.86)" />
+      <use href="#grain" transform="translate(580, 574) rotate(46) scale(0.94)" />
+      <use href="#grain" transform="translate(614, 534) rotate(64) scale(0.98)" />
+      <use href="#grain" transform="translate(654, 514) rotate(88) scale(0.96)" />
+      <use href="#grain" transform="translate(690, 544) rotate(122) scale(0.95)" />
+      <use href="#grain" transform="translate(706, 594) rotate(148) scale(0.88)" />
+      <use href="#grain" transform="translate(616, 588) rotate(78) scale(0.86)" />
+      <use href="#grain" transform="translate(648, 560) rotate(98) scale(0.88)" />
+    </g>
+  </defs>
+  <rect x="16" y="16" width="968" height="968" rx="242" fill="#FDF7E7" />
+  <g id="cycleRing">
+    <path d="M 804.6,336.0 A 345,345 0 1,1 678.0,202.0" fill="none" stroke="url(#ringGrad)" stroke-width="40" stroke-linecap="butt" />
+    <path d="M 701,159 L 723,237 L 647,230 Z" fill="url(#ringGrad)" stroke="url(#ringGrad)" stroke-width="6" stroke-linejoin="round" />
+  </g>
+  <g clip-path="url(#innerCircle)">
+    <g id="sunRays" fill="#F28E1C">
+      <path d="M 365,394 L 267,401 L 266,412 L 362,412 Z" />
+      <path d="M 381.7,349.9 L 302.2,318.5 L 296.8,329.1 L 368.9,374.9 Z" />
+      <path d="M 416.7,312.6 L 353.9,254.8 L 344.9,262.8 L 395.9,331.4 Z" />
+      <path d="M 462.9,290.3 L 425.0,213.7 L 413.8,218.1 L 436.7,300.3 Z" />
+      <path d="M 486,286 L 494,201 L 506,201 L 514,286 Z" />
+      <path d="M 537.1,290.3 L 575.0,213.7 L 586.2,218.1 L 563.3,300.3 Z" />
+      <path d="M 583.3,312.6 L 646.1,254.8 L 655.1,262.8 L 604.1,331.4 Z" />
+      <path d="M 618.3,349.9 L 697.8,318.5 L 703.2,329.1 L 631.1,374.9 Z" />
+      <path d="M 635,394 L 733,401 L 734,412 L 638,412 Z" />
+    </g>
+    <circle cx="500" cy="426" r="120" fill="url(#sunGrad)" />
+    <path d="M 180,434 Q 335,408 492,452 Q 650,406 820,438 L 820,820 L 180,820 Z" fill="#FDF7E7" stroke="#FDF7E7" stroke-width="26" stroke-linejoin="round" />
+    <g id="fields" fill="#447324">
+      <path d="M 185,436 Q 330,412 478,454 Q 340,444 185,468 Z" />
+      <path d="M 185,482 Q 305,456 410,468 Q 300,488 185,544 Z" />
+      <path d="M 185,562 Q 290,504 422,478 Q 318,548 228,658 L 185,620 Z" />
+      <path d="M 244,678 C 350,534 504,420 676,420 C 728,420 774,428 820,444 L 820,474 C 760,460 704,452 648,456 C 516,464 396,554 312,724 Z" />
+      <path d="M 396,626 C 448,554 514,498 584,476 C 538,538 496,598 468,660 Z" />
+      <path d="M 684,468 C 734,468 776,476 820,488 L 786,612 C 746,568 712,516 684,468 Z" />
+    </g>
+    <g fill="#FDF7E7" stroke="#FDF7E7" stroke-width="24" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#paddyLeaves" />
+      <use href="#paddyGrains" />
+    </g>
+    <use href="#paddyLeaves" fill="#467525" />
+    <use href="#paddyGrains" fill="url(#grainGrad)" stroke="#FDF7E7" stroke-width="4" stroke-linejoin="round" />
+  </g>
+  <g id="seedIcon" transform="translate(244, 722) rotate(-34)">
+    <use href="#seedBody" fill="#FDF7E7" stroke="#FDF7E7" stroke-width="34" stroke-linejoin="round" />
+    <use href="#seedBody" fill="#7A4E20" />
+    <path d="M -2,-50 C 10,-16 10,20 -2,52 C -1,18 -1,-16 -2,-50 Z" fill="#FDF7E7" stroke="#FDF7E7" stroke-width="6" stroke-linejoin="round" />
+  </g>
+  <g id="coinIcon">
+    <circle cx="804" cy="252" r="96" fill="#FDF7E7" />
+    <circle cx="804" cy="252" r="81" fill="#CF8C13" />
+    <circle cx="804" cy="252" r="69" fill="#F8CD4A" />
+    <circle cx="804" cy="252" r="59" fill="#CF8C13" />
+    <g transform="translate(804, 252) rotate(32)">
+      <path d="M 0,-43 C 24,-24 25,18 0,43 C -25,18 -24,-24 0,-43 Z" fill="#F8CD4A" />
+      <path d="M 0,-28 C 4,-8 4,10 0,30 C -4,10 -4,-8 0,-28 Z" fill="#CF8C13" />
+    </g>
+    <g stroke="#E29E16" stroke-width="13" stroke-linecap="round">
+      <line x1="734" y1="142" x2="751" y2="165" />
+      <line x1="804" y1="122" x2="804" y2="151" />
+      <line x1="874" y1="142" x2="857" y2="165" />
+    </g>
+  </g>
+</svg>

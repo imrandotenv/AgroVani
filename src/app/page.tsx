@@ -22,7 +22,7 @@ import { InteractiveFieldMatrix } from "@/components/InteractiveFieldMatrix";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { tr } = useLanguage();
   const { identity, setIsIdModalOpen } = useIdentity();
 
   const [telemetry, setTelemetry] = useState({
@@ -65,22 +65,24 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#047857] shadow-xs backdrop-blur-xs">
                 <span className="h-2 w-2 rounded-full bg-[#047857]" />
                 <span>
-                  {t(
+                  {tr(
                     "West Bengal · 23 Districts · Rabi 2026",
+                    "पश्चिम बंगाल · 23 जिले · रबी 2026",
                     "পশ্চিমবঙ্গ · ২৩ জেলা · রবি ২০২৬"
                   )}
                 </span>
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-[#111814] sm:text-4xl lg:text-5xl leading-[1.12]">
-                {t("See your whole field", "আপনার পুরো মাঠ দেখুন")}{" "}
-                <span className="font-editorial">{t("before", "আগে")}</span>{" "}
-                {t("you spray or sell.", "স্প্রে বা বিক্রির।")}
+              <h1 className="text-3xl font-bold tracking-tight text-[#111814] sm:text-4xl lg:text-5xl leading-[1.15]">
+                {tr("See your whole field", "अपना पूरा खेत देखें", "আপনার পুরো মাঠ দেখুন")}{" "}
+                <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
+                {tr("you spray or sell.", "छिड़काव या बिक्री से।", "স্প্রে বা বিক্রির।")}
               </h1>
 
               <p className="text-base text-zinc-700 leading-relaxed max-w-xl">
-                {t(
+                {tr(
                   "Live 23-district weather & rain radar, Bigha-native NPK planning, and instant QR-verified buyer trade with zero middleman fees.",
+                  "23 जिलों का लाइव मौसम और बारिश रडार, बीघा-आधारित खाद योजना, और बिना बिचौलिया शुल्क के QR-सत्यापित मंडी व्यापार।",
                   "২৩ জেলার লাইভ আবহাওয়া ও রাডার, বিঘা-ভিত্তিক সার হিসাব এবং শূন্য দালাল ফিতে QR-যাচাইকৃত সরাসরি মান্ডি বাণিজ্য।"
                 )}
               </p>
@@ -91,7 +93,7 @@ export default function HomePage() {
                   className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition-colors"
                 >
                   <span>
-                    {t("Launch Farmer Workspace", "কৃষক ওয়ার্কস্পেস খুলুন")}
+                    {tr("Launch Farmer Workspace", "किसान वर्कस्पेस खोलें", "কৃষক ওয়ার্কস্পেস খুলুন")}
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -102,7 +104,7 @@ export default function HomePage() {
                   className="tap-target inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white/95 px-5 py-3 text-sm font-semibold text-[#111814] shadow-xs hover:bg-zinc-50 transition-colors cursor-pointer"
                 >
                   <QrCode className="h-4 w-4 text-[#047857]" />
-                  <span>{t("Verify User QR", "QR আইডি যাচাই")}</span>
+                  <span>{tr("Verify User QR", "QR ID जांचें", "QR আইডি যাচাই")}</span>
                 </button>
               </div>
 
@@ -113,7 +115,7 @@ export default function HomePage() {
                     23
                   </div>
                   <div className="text-xs text-zinc-600">
-                    {t("WB Districts", "পশ্চিমবঙ্গ জেলা")}
+                    {tr("WB Districts", "बंगाल के जिले", "পশ্চিমবঙ্গ জেলা")}
                   </div>
                 </div>
                 <div>
@@ -121,15 +123,15 @@ export default function HomePage() {
                     0%
                   </div>
                   <div className="text-xs text-zinc-600">
-                    {t("FPO Commission", "FPO কমিশন")}
+                    {tr("FPO Commission", "FPO कमीशन", "FPO কমিশন")}
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-xl font-bold text-[#0369A1]">
-                    EN + বাংলা
+                  <div className="font-mono text-base sm:text-xl font-bold text-[#0369A1]">
+                    EN · हिं · বাং
                   </div>
                   <div className="text-xs text-zinc-600">
-                    {t("Voice AI Support", "ভয়েস AI সহায়তা")}
+                    {tr("Voice AI Support", "वॉइस AI सहायता", "ভয়েস AI সহায়তা")}
                   </div>
                 </div>
               </div>
@@ -173,16 +175,16 @@ export default function HomePage() {
               <div>
                 <div className="kicker-mono">01 / FIVE FARMER TOOLS</div>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111814]">
-                  {t("Five precision tools,", "পাঁচটি আধুনিক টুল,")}{" "}
-                  <span className="font-editorial">{t("one", "একই")}</span>{" "}
-                  {t("light workspace", "হালকা ওয়ার্কস্পেসে")}
+                  {tr("Five precision tools,", "पांच सटीक टूल्स,", "পাঁচটি আধুনিক টুল,")}{" "}
+                  <span className="font-editorial">{tr("one", "एक", "একই")}</span>{" "}
+                  {tr("light workspace", "आसान वर्कस्पेस में", "হালকা ওয়ার্কস্পেসে")}
                 </h2>
               </div>
               <Link
                 href="/workspace"
                 className="text-xs font-semibold text-[#047857] hover:underline inline-flex items-center gap-1"
               >
-                <span>{t("Open full workspace", "সম্পূর্ণ ওয়ার্কস্পেস খুলুন")}</span>
+                <span>{tr("Open full workspace", "पूरा वर्कस्पेस खोलें", "সম্পূর্ণ ওয়ার্কস্পেস খুলুন")}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -196,18 +198,20 @@ export default function HomePage() {
                       <CloudSun className="h-5 w-5" />
                     </span>
                     <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-[#047857]">
-                      {t("Open-Meteo + Windy Radar", "Open-Meteo + উইন্ডি রাডার")}
+                      {tr("Open-Meteo + Windy Radar", "Open-Meteo + विंडी रडार", "Open-Meteo + উইন্ডি রাডার")}
                     </span>
                   </div>
                   <h3 className="text-lg font-bold text-[#111814]">
-                    {t(
+                    {tr(
                       "23-District Live Weather & Satellite Rain Radar",
+                      "23 जिलों का लाइव मौसम और सैटेलाइट बारिश रडार",
                       "২৩ জেলার লাইভ আবহাওয়া ও স্যাটেলাইট বৃষ্টি রাডার"
                     )}
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">
-                    {t(
+                    {tr(
                       "Search any West Bengal district or lock GPS coordinates for real-time spray-safety alerts and live rain clouds.",
+                      "किसी भी जिले या GPS लोकेशन के लिए छिड़काव सुरक्षा और बारिश का रीयल-टाइम अलर्ट देखें।",
                       "পশ্চিমবঙ্গের যেকোনো জেলা বা GPS লোকেশনে স্প্রে-নিরাপত্তা ও সরাসরি বৃষ্টির পূর্বাভাস দেখুন।"
                     )}
                   </p>
@@ -215,19 +219,19 @@ export default function HomePage() {
 
                 <div className="grid grid-cols-3 gap-3 rounded-2xl border border-zinc-200/80 bg-[#F7F9F8] p-4">
                   <div>
-                    <div className="text-[11px] text-zinc-500">{t("Temp", "তাপমাত্রা")}</div>
+                    <div className="text-[11px] text-zinc-500">{tr("Temp", "तापमान", "তাপমাত্রা")}</div>
                     <div className="font-mono text-lg font-bold text-[#111814] tabular-nums">
                       {telemetry.temp}°C
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-zinc-500">{t("Wind", "বাতাস")}</div>
+                    <div className="text-[11px] text-zinc-500">{tr("Wind", "हवा", "বাতাস")}</div>
                     <div className="font-mono text-lg font-bold text-[#111814] tabular-nums">
                       {telemetry.wind} km/h
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-zinc-500">{t("Districts", "জেলা")}</div>
+                    <div className="text-[11px] text-zinc-500">{tr("Districts", "जिले", "জেলা")}</div>
                     <div className="font-mono text-lg font-bold text-[#047857] tabular-nums">
                       23/23
                     </div>
@@ -238,7 +242,7 @@ export default function HomePage() {
                   href="/workspace?tab=overview"
                   className="tap-target inline-flex w-fit items-center gap-2 rounded-xl bg-[#111814] px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 transition-colors"
                 >
-                  <span>{t("Open Weather & Radar", "আবহাওয়া ও রাডার খুলুন")}</span>
+                  <span>{tr("Open Weather & Radar", "मौसम और रडार खोलें", "আবহাওয়া ও রাডার খুলুন")}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -255,18 +259,19 @@ export default function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#111814] backdrop-blur-xs">
                     <Camera className="h-3.5 w-3.5 text-[#047857]" />
-                    <span>{t("Live Camera + Leaf Guard", "লাইভ ক্যামেরা")}</span>
+                    <span>{tr("Live Camera + Leaf Guard", "लाइव कैमरा + लीफ गार्ड", "লাইভ ক্যামেরা")}</span>
                   </span>
                 </div>
 
                 <div className="p-6 space-y-4">
                   <div>
                     <h3 className="text-lg font-bold text-[#111814]">
-                      {t("Crop Health Doctor & Live Camera", "ফসল স্বাস্থ্য ডাক্তার ও ক্যামেরা")}
+                      {tr("Crop Health Doctor & Live Camera", "फसल स्वास्थ्य डॉक्टर और कैमरा", "ফসল স্বাস্থ্য ডাক্তার ও ক্যামেরা")}
                     </h3>
                     <p className="mt-1 text-xs text-zinc-600 leading-relaxed line-clamp-2">
-                      {t(
+                      {tr(
                         "Scan leaves with front/rear camera validation or select 7 verified symptoms for instant chemical & organic dosages.",
+                        "कैमरे से पत्ती स्कैन करें या 7 लक्षणों से तुरंत जैविक व रासायनिक उपचार पाएं।",
                         "পাতা স্ক্যান করে বা ৭টি লক্ষণ থেকে তাৎক্ষণিক জৈব ও রাসায়নিক প্রতিকার পান।"
                       )}
                     </p>
@@ -275,7 +280,7 @@ export default function HomePage() {
                     href="/workspace?tab=doctor"
                     className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors"
                   >
-                    <span>{t("Open Crop Doctor", "ফসল ডাক্তার খুলুন")}</span>
+                    <span>{tr("Open Crop Doctor", "फसल डॉक्टर खोलें", "ফসল ডাক্তার খুলুন")}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -288,11 +293,12 @@ export default function HomePage() {
                     <Calculator className="h-5 w-5" />
                   </span>
                   <h3 className="text-base font-bold text-[#111814]">
-                    {t("Precision Seed & NPK Calculator", "নিখুঁত বীজ ও NPK ক্যালকুলেটর")}
+                    {tr("Precision Seed & NPK Calculator", "सटीक बीज और NPK कैलकुलेटर", "নিখুঁত বীজ ও NPK ক্যালকুলেটর")}
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">
-                    {t(
+                    {tr(
                       "West Bengal Bigha-native seed, Urea, SSP & MOP calculations with copyable Agri-Shop slips.",
+                      "धान, आलू, सरसों, गेहूँ और जूट के लिए बीघा के अनुसार सटीक बीज और खाद की गणना।",
                       "ধান, আলু, সরিষা, গম ও পাটের জন্য সঠিক বিঘা-ভিত্তিক বীজ ও সার হিসাব।"
                     )}
                   </p>
@@ -301,7 +307,7 @@ export default function HomePage() {
                   href="/workspace?tab=npk"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:underline"
                 >
-                  <span>{t("Calculate Bigha Dose", "হিসাব করুন")}</span>
+                  <span>{tr("Calculate Bigha Dose", "बीघा खुराक निकालें", "হিসাব করুন")}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -313,11 +319,12 @@ export default function HomePage() {
                     <Store className="h-5 w-5" />
                   </span>
                   <h3 className="text-base font-bold text-[#111814]">
-                    {t("Direct Mandi & Profit Tracker", "সরাসরি মান্ডি ও লাভের খাতা")}
+                    {tr("Direct Mandi & Profit Tracker", "सीधी मंडी और मुनाफा खाता", "সরাসরি মান্ডি ও লাভের খাতা")}
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">
-                    {t(
+                    {tr(
                       "Compare Bengal mandi rates, publish zero-commission FPO lots, and track season profit & spend.",
+                      "मंडी भाव देखें, बिना कमीशन FPO लॉट डालें और अपनी कमाई-खर्च ट्रैक करें।",
                       "বাংলার মান্ডি দর দেখুন, সরাসরি FPO লট দিন এবং লাভ-খরচের হিসাব রাখুন।"
                     )}
                   </p>
@@ -327,14 +334,14 @@ export default function HomePage() {
                     href="/workspace?tab=mandi"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B45309] hover:underline"
                   >
-                    <span>{t("Live Mandi", "লাইভ মান্ডি")}</span>
+                    <span>{tr("Live Mandi", "लाइव मंडी", "লাইভ মান্ডি")}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                   <Link
                     href="/workspace?tab=ledger"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:underline"
                   >
-                    <span>{t("Profit & Spend Tracker", "লাভ ও খরচের খাতা")}</span>
+                    <span>{tr("Profit & Spend Tracker", "मुनाफा और खर्च खाता", "লাভ ও খরচের খাতা")}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -347,12 +354,13 @@ export default function HomePage() {
                     <Mic className="h-5 w-5" />
                   </span>
                   <h3 className="text-base font-bold text-[#111814]">
-                    {t("Dual Voice AI: Sathi & Vai", "দ্বৈত ভয়েস AI: সাথী ও ভাই")}
+                    {tr("Dual Voice AI: Sathi & Vai", "दोहरा वॉइस AI: साथी और भाई", "দ্বৈত ভয়েস AI: সাথী ও ভাই")}
                   </h3>
                   <p className="text-xs text-zinc-600 leading-relaxed line-clamp-2">
-                    {t(
-                      "Speak in Bengali or English. Agro Sathi handles crops & weather; Agro Vai handles mandi & Krishak Bandhu.",
-                      "বাংলা বা ইংরেজিতে কথা বলুন। অ্যাগ্রো সাথী ফসল ও আবহাওয়া এবং অ্যাগ্রো ভাই মান্ডি ও প্রকল্প সামলায়।"
+                    {tr(
+                      "Speak in English, Hindi, or Bengali. Agro Sathi handles crops & weather; Agro Vai handles mandi & schemes.",
+                      "हिन्दी, बांग्ला या अंग्रेजी में बोलें। एग्रो साथी फसल और एग्रो भाई मंडी व योजनाएं संभालता है।",
+                      "বাংলা, हिन्दी বা ইংরেজিতে কথা বলুন। অ্যাগ্রো সাথী ফসল ও অ্যাগ্রো ভাই মান্ডি সামলায়।"
                     )}
                   </p>
                 </div>
@@ -410,14 +418,15 @@ export default function HomePage() {
                   <div className="kicker-mono">03 / DIGITAL TRUST AT MANDIS</div>
 
                   <h2 className="text-2xl font-bold tracking-tight text-[#111814] sm:text-3xl">
-                    {t("Verified Buyer & Seller", "যাচাইকৃত ক্রেতা ও বিক্রেতা")}{" "}
-                    <span className="font-editorial">{t("QR Pass", "QR পাস")}</span>{" "}
-                    {t("for every trade.", "প্রতিটি কেনাবেচায়।")}
+                    {tr("Verified Buyer & Seller", "सत्यापित खरीदार और विक्रेता", "যাচাইকৃত ক্রেতা ও বিক্রেতা")}{" "}
+                    <span className="font-editorial">{tr("QR Pass", "QR पास", "QR পাস")}</span>{" "}
+                    {tr("for every trade.", "हर सौदे के लिए।", "প্রতিটি কেনাবেচায়।")}
                   </h2>
 
                   <p className="text-sm text-zinc-600 leading-relaxed">
-                    {t(
+                    {tr(
                       "Every farmer and FPO buyer receives a tamper-evident digital ID (AN-SLR-WB or AN-BYR-WB). Scan at the mandi gate to verify district, role, and registration in one second.",
+                      "हर किसान और FPO खरीदार को एक सुरक्षित डिजिटल ID (AN-SLR-WB या AN-BYR-WB) मिलती है। मंडी गेट पर 1 सेकंड में पहचान जांचें।",
                       "প্রতিটি কৃষক ও FPO ক্রেতা একটি ইউনিক ডিজিটাল আইডি পান। মান্ডির গেটে ১ সেকেন্ডে স্ক্যান করে পরিচয় যাচাই করুন।"
                     )}
                   </p>
@@ -446,13 +455,13 @@ export default function HomePage() {
                         className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
                       >
                         <QrCode className="h-4 w-4" />
-                        <span>{t("Open My QR Pass", "আমার QR পাস")}</span>
+                        <span>{tr("Open My QR Pass", "मेरा QR पास खोलें", "আমার QR পাস")}</span>
                       </button>
                       <Link
                         href="/id"
                         className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50"
                       >
-                        <span>{t("Verify Pass", "পাস যাচাই")}</span>
+                        <span>{tr("Verify Pass", "पास जांचें", "পাস যাচাই")}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
@@ -469,8 +478,8 @@ export default function HomePage() {
             <div>
               <div className="kicker-mono">04 / SEED TO SALE</div>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111814]">
-                {t("Plan → Protect →", "পরিকল্পনা → সুরক্ষা →")}{" "}
-                <span className="font-editorial">{t("Sell", "বিক্রয়")}</span>
+                {tr("Plan → Protect →", "योजना → सुरक्षा →", "পরিকল্পনা → সুরক্ষা →")}{" "}
+                <span className="font-editorial">{tr("Sell", "बिक्री", "বিক্রয়")}</span>
               </h2>
             </div>
 
@@ -478,27 +487,30 @@ export default function HomePage() {
               {[
                 {
                   step: "01 · Plan",
-                  title: t("Check Soil, Weather & NPK", "মাটি, আবহাওয়া ও সার পরিকল্পনা"),
-                  desc: t(
+                  title: tr("Check Soil, Weather & NPK", "मिट्टी, मौसम और खाद जांचें", "মাটি, আবহাওয়া ও সার পরিকল্পনা"),
+                  desc: tr(
                     "Select your Bengal district for live rain radar and exact Bigha seed & fertilizer math.",
+                    "अपना जिला चुनें और बीघा के अनुसार बीज व खाद का सटीक हिसाब पाएं।",
                     "আপনার জেলা বেছে নিন এবং বিঘা অনুযায়ী বীজ ও সারের হিসাব পান।"
                   ),
                   icon: <Sprout className="h-4 w-4 text-[#047857]" />,
                 },
                 {
                   step: "02 · Protect",
-                  title: t("Scan Leaves Before Spraying", "স্প্রে করার আগে পাতা পরীক্ষা"),
-                  desc: t(
+                  title: tr("Scan Leaves Before Spraying", "छिड़काव से पहले पत्ती जांचें", "স্প্রে করার আগে পাতা পরীক্ষা"),
+                  desc: tr(
                     "Use the live camera Crop Doctor and spray-safety wind index to prevent crop loss.",
+                    "लाइव कैमरा फसल डॉक्टर और हवा की गति देखकर सुरक्षित छिड़काव करें।",
                     "লাইভ ক্যামেরা ও বাতাসের গতি দেখে নিরাপদে ফসল রক্ষা করুন।"
                   ),
                   icon: <Camera className="h-4 w-4 text-[#0369A1]" />,
                 },
                 {
                   step: "03 · Sell",
-                  title: t("Trade Direct with QR Trust", "QR বিশ্বাসে সরাসরি বিক্রয়"),
-                  desc: t(
+                  title: tr("Trade Direct with QR Trust", "QR भरोसे के साथ सीधी बिक्री", "QR বিশ্বাসে সরাসরি বিক্রয়"),
+                  desc: tr(
                     "Publish FPO lots at 0% commission and verify buyers on the spot with your QR pass.",
+                    "0% कमीशन पर सीधे लॉट डालें और QR पास से खरीदार की जांच करें।",
                     "০% কমিশনে সরাসরি লট দিন এবং QR পাসে ক্রেতা যাচাই করুন।"
                   ),
                   icon: <Store className="h-4 w-4 text-[#B45309]" />,
@@ -522,14 +534,16 @@ export default function HomePage() {
             <div className="rounded-3xl bg-[#111814] px-6 py-8 sm:px-10 sm:py-10 text-white flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                  {t(
+                  {tr(
                     "Ready for your next harvest in West Bengal?",
+                    "क्या आप अपनी अगली फसल के लिए तैयार हैं?",
                     "পশ্চিমবঙ্গে আপনার পরবর্তী ফসলের জন্য প্রস্তুত?"
                   )}
                 </h2>
                 <p className="mt-1 text-xs text-zinc-300">
-                  {t(
+                  {tr(
                     "No login wall. Open the 5-tool farmer workspace or verify a mandi pass right now.",
+                    "बिना किसी लॉगिन रुकावट के अभी 5-टूल किसान वर्कस्पेस या मंडी QR पास खोलें।",
                     "কোনো লগইন বাধা নেই। এখনই ৫-টুল ওয়ার্কস্পেস বা QR পাস খুলুন।"
                   )}
                 </p>
@@ -539,7 +553,7 @@ export default function HomePage() {
                   href="/workspace"
                   className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
                 >
-                  <span>{t("Launch Workspace", "ওয়ার্কস্পেস খুলুন")}</span>
+                  <span>{tr("Launch Workspace", "वर्कस्पेस खोलें", "ওয়ার্কস্পেস খুলুন")}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
