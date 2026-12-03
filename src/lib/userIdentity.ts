@@ -11,7 +11,13 @@ export interface AgroUserIdentity {
   authProvider?: "guest" | "msg91" | "clerk";
 }
 
-const STORAGE_KEY = "agronova_user_identity_v1";
+interface RegisteredUserRecord {
+  phone10: string;
+  user: AgroUserIdentity;
+}
+
+const AUTH_USER_KEY = "agronova_user";
+const USERS_DB_KEY = "agronova_users_db";
 
 function randomSixDigitAlphaNum(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -33,7 +39,7 @@ export const INITIAL_SSR_IDENTITY: AgroUserIdentity = {
   role: "seller",
   district: "Purba Bardhaman",
   phoneMasked: "+91 98••• ••410",
-  verified: true,
+  verified: false,
   joinedAt: "2026-03-14",
   authProvider: "guest",
 };
@@ -45,18 +51,16 @@ export function createDefaultGuestIdentity(role: AgroRole = "seller"): AgroUserI
     role,
     district: role === "seller" ? "Purba Bardhaman" : "Hooghly",
     phoneMasked: "+91 98••• ••410",
-    verified: true,
+    verified: false,
     joinedAt: "2026-03-14",
     authProvider: "guest",
   };
 }
 
-export function loadStoredIdentity(): AgroUserIdentity {
-  if (typeof window === "undefined") {
-    return createDefaultGuestIdentity("seller");
-  }
+export function loadAuthUser(): AgroUserIdentity | null {
+  if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(AUTH_USER_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AgroUserIdentity;
       if (parsed && parsed.uid && parsed.name && parsed.role) {
@@ -64,19 +68,52 @@ export function loadStoredIdentity(): AgroUserIdentity {
       }
     }
   } catch {
-    // ignore storage errors
+    // ignore
   }
-  const initial = createDefaultGuestIdentity("seller");
-  saveStoredIdentity(initial);
-  return initial;
+  return null;
 }
 
-export function saveStoredIdentity(identity: AgroUserIdentity): void {
+export function saveAuthUser(user: AgroUserIdentity | null): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(identity));
+    if (user) {
+      window.localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+    } else {
+      window.localStorage.removeItem(AUTH_USER_KEY);
+    }
   } catch {
-    // ignore storage errors
+    // ignore
+  }
+}
+
+export function loadUsersDb(): RegisteredUserRecord[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(USERS_DB_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as RegisteredUserRecord[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function findRegisteredUserByPhone(phone10: string): AgroUserIdentity | null {
+  const db = loadUsersDb();
+  const match = db.find((r) => r.phone10 === phone10);
+  return match ? match.user : null;
+}
+
+export function registerUserInDb(user: AgroUserIdentity, phone10: string): void {
+  if (typeof window === "undefined" || !phone10) return;
+  try {
+    const db = loadUsersDb().filter((r) => r.phone10 !== phone10);
+    db.push({ phone10, user });
+    window.localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+  } catch {
+    // ignore
   }
 }
 

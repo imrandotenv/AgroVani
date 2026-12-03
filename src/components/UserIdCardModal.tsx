@@ -14,7 +14,7 @@ import {
   MapPin,
   Phone,
   ExternalLink,
-  RefreshCw,
+  LogOut,
   LogIn,
 } from "lucide-react";
 import { useIdentity } from "@/context/IdentityContext";
@@ -25,10 +25,12 @@ import { QrCameraScanner } from "./QrCameraScanner";
 export function UserIdCardModal() {
   const {
     identity,
+    isAuthenticated,
     switchRole,
+    signOut,
     isIdModalOpen,
     setIsIdModalOpen,
-    setIsAuthModalOpen,
+    openAuthModal,
   } = useIdentity();
   const { t } = useLanguage();
 
@@ -241,26 +243,28 @@ export function UserIdCardModal() {
               <ExternalLink className="h-3.5 w-3.5" />
               <span>{t("Open Public Pass", "পাস দেখুন")}</span>
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                setIsIdModalOpen(false);
-                setIsAuthModalOpen(true);
-              }}
-              className="tap-target inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 cursor-pointer"
-            >
-              {identity.authProvider === "guest" ? (
-                <>
-                  <LogIn className="h-3.5 w-3.5" />
-                  <span>{t("Sign In / Verify", "সাইন ইন")}</span>
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  <span>{t("Update Profile", "প্রোফাইল আপডেট")}</span>
-                </>
-              )}
-            </button>
+            {isAuthenticated ? (
+              <button
+                type="button"
+                onClick={signOut}
+                className="tap-target inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>{t("Sign Out", "সাইন আউট")}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsIdModalOpen(false);
+                  openAuthModal("login");
+                }}
+                className="tap-target inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>{t("Log In / Sign Up", "লগ ইন / সাইন আপ")}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

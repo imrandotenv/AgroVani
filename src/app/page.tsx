@@ -335,13 +335,22 @@ export default function HomePage() {
                 )}
               </p>
             </div>
-            <Link
-              href="/workspace?tab=mandi"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B45309] hover:underline"
-            >
-              <span>{t("View Mandi & Ledger", "মান্ডি ও খাতা দেখুন")}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/workspace?tab=mandi"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B45309] hover:underline"
+              >
+                <span>{t("Live Mandi", "লাইভ মান্ডি")}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/workspace?tab=ledger"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#047857] hover:underline"
+              >
+                <span>{t("Profit & Spend Tracker", "লাভ ও খরচের খাতা")}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
 
           {/* Medium Tile (col-span-4): Dual Voice AI Agents */}

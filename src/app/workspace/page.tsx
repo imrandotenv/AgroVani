@@ -5,10 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CloudSun, Calculator, Stethoscope, Store, Wallet } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { WeatherRadarPanel } from "@/components/workspace/WeatherRadarPanel";
-import { NpkPlannerPanel } from "@/components/workspace/NpkPlannerPanel";
-import { CropDoctorPanel } from "@/components/workspace/CropDoctorPanel";
+import { SeedNpkCalculator } from "@/components/SeedNpkCalculator";
+import { CropHealthDoctor } from "@/components/CropHealthDoctor";
 import { MandiPanel } from "@/components/workspace/MandiPanel";
-import { ProfitLedgerPanel } from "@/components/workspace/ProfitLedgerPanel";
+import { ProfitSpendTracker } from "@/components/ProfitSpendTracker";
 
 type TabKey = "overview" | "npk" | "doctor" | "mandi" | "ledger";
 
@@ -98,10 +98,10 @@ function WorkspaceContent() {
 
       {/* Active Panel */}
       {activeTab === "overview" && <WeatherRadarPanel />}
-      {activeTab === "npk" && <NpkPlannerPanel />}
-      {activeTab === "doctor" && <CropDoctorPanel />}
+      {activeTab === "npk" && <SeedNpkCalculator />}
+      {activeTab === "doctor" && <CropHealthDoctor />}
       {activeTab === "mandi" && <MandiPanel />}
-      {activeTab === "ledger" && <ProfitLedgerPanel />}
+      {activeTab === "ledger" && <ProfitSpendTracker />}
     </div>
   );
 }

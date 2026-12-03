@@ -1,132 +1,257 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, Phone, ShieldCheck, CheckCircle2, Smartphone } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import {
+  X,
+  Phone,
+  ShieldCheck,
+  CheckCircle2,
+  Smartphone,
+  ChevronDown,
+  Check,
+} from "lucide-react";
 import { useIdentity } from "@/context/IdentityContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { WB_DISTRICTS } from "@/data/wbDistricts";
-import { AgroRole, generateAgroUid } from "@/lib/userIdentity";
+import {
+  AgroRole,
+  AgroUserIdentity,
+  findRegisteredUserByPhone,
+  generateAgroUid,
+  registerUserInDb,
+} from "@/lib/userIdentity";
+
+const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 
 export function AuthModal() {
-  const { identity, updateIdentity, isAuthModalOpen, setIsAuthModalOpen } =
-    useIdentity();
+  const {
+    loginWithIdentity,
+    isAuthModalOpen,
+    setIsAuthModalOpen,
+    authModalTab,
+    setAuthModalTab,
+  } = useIdentity();
   const { t } = useLanguage();
 
-  const [role, setRole] = useState<AgroRole>(identity.role);
-  const [name, setName] = useState(identity.name);
-  const [district, setDistrict] = useState(identity.district);
+  const [role, setRole] = useState<AgroRole>("seller");
+  const [name, setName] = useState("");
+  const [district, setDistrict] = useState("Purba Bardhaman");
+  const [districtMenuOpen, setDistrictMenuOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState("");
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [resendTimer, setResendTimer] = useState(0);
+  const [statusMsg, setStatusMsg] = useState<{
+    type: "info" | "error";
+    text: string;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (resendTimer <= 0) return;
+    const timer = setInterval(() => {
+      setResendTimer((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendTimer]);
 
   if (!isAuthModalOpen) return null;
 
-  const maskPhone = (raw: string) => {
-    const clean = raw.replace(/\D/g, "").slice(-10);
-    if (clean.length < 4) return "+91 98••• ••410";
-    return `+91 ${clean.slice(0, 2)}••• ••${clean.slice(-3)}`;
+  const maskPhone = (clean10: string) => {
+    if (clean10.length !== 10) return "+91 98••• ••410";
+    return `+91 ${clean10.slice(0, 2)}••• ••${clean10.slice(-3)}`;
+  };
+
+  const resetOtpState = () => {
+    setOtpSent(false);
+    setOtpCode("");
+    setStatusMsg(null);
   };
 
   const handleSendOtp = () => {
-    const clean = phone.replace(/\D/g, "");
-    if (clean.length !== 10) {
-      setStatusMsg(
-        t("Enter a valid 10-digit Indian mobile number.", "একটি সঠিক ১০-সংখ্যার মোবাইল নম্বর দিন।")
-      );
+    const clean = phone.replace(/\D/g, "").slice(-10);
+    if (!INDIAN_MOBILE_REGEX.test(clean)) {
+      setStatusMsg({
+        type: "error",
+        text: t(
+          "Enter a valid 10-digit Indian mobile starting with 6–9.",
+          "৬–৯ দিয়ে শুরু হওয়া সঠিক ১০-সংখ্যার মোবাইল নম্বর দিন।"
+        ),
+      });
       return;
     }
+
+    if (authModalTab === "signup") {
+      if (!name.trim()) {
+        setStatusMsg({
+          type: "error",
+          text: t("Please enter your full name.", "অনুগ্রহ করে আপনার পুরো নাম লিখুন।"),
+        });
+        return;
+      }
+      const existing = findRegisteredUserByPhone(clean);
+      if (existing) {
+        setStatusMsg({
+          type: "error",
+          text: t(
+            "An account with this +91 number already exists. Switching to Log In...",
+            "এই +৯১ নম্বরে অ্যাকাউন্ট আছে। লগ ইনে যাচ্ছি..."
+          ),
+        });
+        setAuthModalTab("login");
+        return;
+      }
+    }
+
     setOtpSent(true);
-    setStatusMsg(
-      t(
-        "OTP dispatched via MSG91 (+91). For local demo without keys, enter 123456.",
-        "MSG91 (+91) এর মাধ্যমে OTP পাঠানো হয়েছে। ডেমোর জন্য 123456 লিখুন।"
-      )
-    );
+    setResendTimer(60);
+    setStatusMsg({
+      type: "info",
+      text: t(
+        "OTP sent via MSG91 (+91). Local Demo OTP: 123456",
+        "MSG91 (+91) এর মাধ্যমে OTP পাঠানো হয়েছে। লোকাল ডেমো OTP: 123456"
+      ),
+    });
   };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    const clean = phone.replace(/\D/g, "").slice(-10);
+    if (!INDIAN_MOBILE_REGEX.test(clean)) {
+      setStatusMsg({
+        type: "error",
+        text: t("Invalid 10-digit Indian mobile number.", "অবৈধ ১০-সংখ্যার মোবাইল নম্বর।"),
+      });
+      return;
+    }
+
+    if (otpCode.trim().length < 4) {
+      setStatusMsg({
+        type: "error",
+        text: t("Enter the 6-digit OTP (demo: 123456).", "৬-সংখ্যার OTP লিখুন (ডেমো: 123456)।"),
+      });
+      return;
+    }
+
     setLoading(true);
     setStatusMsg(null);
     try {
-      // Attempt real MSG91-Clerk bridge if configured
       const res = await fetch("/api/auth/msg91-clerk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          accessToken: otpCode,
+          accessToken: otpCode.trim(),
           role,
           name: name.trim() || "Krishak Partner",
           district,
-          phone,
+          phone: clean,
         }),
       });
       const data = await res.json();
+
       if (res.ok && data.ok) {
-        updateIdentity({
+        const verifiedUser: AgroUserIdentity = {
           uid: data.agroUid || generateAgroUid(role),
-          name: name.trim() || "Krishak Partner",
+          name:
+            authModalTab === "signup"
+              ? name.trim()
+              : findRegisteredUserByPhone(clean)?.name ||
+                name.trim() ||
+                "Krishak Partner",
           role,
           district,
-          phoneMasked: maskPhone(phone),
+          phoneMasked: maskPhone(clean),
           verified: true,
+          joinedAt: new Date().toISOString().slice(0, 10),
           authProvider: "msg91",
-        });
+        };
+        registerUserInDb(verifiedUser, clean);
+        loginWithIdentity(verifiedUser);
         setIsAuthModalOpen(false);
+        resetOtpState();
         return;
       }
 
-      // Demo fallback when env keys aren't set
-      if (data.demoFallbackAvailable && otpCode.trim().length >= 4) {
-        updateIdentity({
+      // Local Demo Fallback when MSG91/Clerk keys are absent
+      if (data.demoFallbackAvailable) {
+        const existing = findRegisteredUserByPhone(clean);
+        if (authModalTab === "login" && existing) {
+          loginWithIdentity(existing);
+          setIsAuthModalOpen(false);
+          resetOtpState();
+          return;
+        }
+
+        const newUser: AgroUserIdentity = {
           uid: generateAgroUid(role),
-          name: name.trim() || (role === "seller" ? "Subhashis Mondal" : "Arjun Chatterjee"),
+          name:
+            name.trim() ||
+            (role === "seller" ? "Subhashis Mondal" : "Arjun Chatterjee"),
           role,
           district,
-          phoneMasked: maskPhone(phone),
+          phoneMasked: maskPhone(clean),
           verified: true,
+          joinedAt: new Date().toISOString().slice(0, 10),
           authProvider: "msg91",
-        });
+        };
+        registerUserInDb(newUser, clean);
+        loginWithIdentity(newUser);
         setIsAuthModalOpen(false);
-      } else {
-        setStatusMsg(data.error || t("Invalid OTP", "ভুল OTP"));
+        resetOtpState();
+        return;
       }
+
+      setStatusMsg({
+        type: "error",
+        text: data.error || t("Invalid OTP", "ভুল OTP"),
+      });
     } catch {
-      setStatusMsg(t("Verification failed. Try again.", "যাচাই ব্যর্থ হয়েছে।"));
+      setStatusMsg({
+        type: "error",
+        text: t("Verification failed. Try again.", "যাচাই ব্যর্থ হয়েছে।"),
+      });
     } finally {
       setLoading(false);
     }
   };
 
   const handleGoogleContinue = () => {
-    updateIdentity({
+    const clean = phone.replace(/\D/g, "").slice(-10);
+    const user: AgroUserIdentity = {
       uid: generateAgroUid(role),
-      name: name.trim() || (role === "seller" ? "Subhashis Mondal" : "Arjun Chatterjee"),
+      name:
+        name.trim() ||
+        (role === "seller" ? "Subhashis Mondal" : "Arjun Chatterjee"),
       role,
       district,
-      phoneMasked: phone ? maskPhone(phone) : "+91 98••• ••410",
+      phoneMasked: clean.length === 10 ? maskPhone(clean) : "+91 98••• ••410",
       verified: true,
+      joinedAt: new Date().toISOString().slice(0, 10),
       authProvider: "clerk",
-    });
+    };
+    if (clean.length === 10) {
+      registerUserInDb(user, clean);
+    }
+    loginWithIdentity(user);
     setIsAuthModalOpen(false);
+    resetOtpState();
   };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Sign in to Agro Nova"
+      aria-label="Agro Nova Authentication"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4"
     >
       <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+        {/* Header */}
         <div className="flex items-center justify-between border-b border-zinc-100 pb-3.5">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-[#047857]" />
             <div>
               <h2 className="text-sm font-bold text-[#111814]">
-                {t("Sign In & Activate Digital ID", "সাইন ইন ও ডিজিটাল আইডি সক্রিয় করুন")}
+                {t("Agro Nova Account", "অ্যাগ্রো নোভা অ্যাকাউন্ট")}
               </h2>
               <p className="text-[11px] text-zinc-500">
                 {t("MSG91 +91 OTP · Clerk Google Auth", "MSG91 +91 OTP · Google সাইন ইন")}
@@ -143,73 +268,132 @@ export function AuthModal() {
           </button>
         </div>
 
-        {/* Role Selector */}
-        <div className="mt-4">
-          <label className="text-xs font-semibold text-zinc-700">
-            {t("Select Your Role", "আপনার ভূমিকা নির্বাচন করুন")}
-          </label>
-          <div className="mt-1.5 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setRole("seller")}
-              className={`tap-target rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                role === "seller"
-                  ? "border-[#047857] bg-emerald-50 text-[#047857]"
-                  : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
-              }`}
-            >
-              {t("Seller / Farmer", "বিক্রেতা / কৃষক")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole("buyer")}
-              className={`tap-target rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
-                role === "buyer"
-                  ? "border-[#0369A1] bg-sky-50 text-[#0369A1]"
-                  : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
-              }`}
-            >
-              {t("Buyer / FPO", "ক্রেতা / FPO")}
-            </button>
-          </div>
+        {/* Dual-Tab Switch: Log In | Sign Up */}
+        <div
+          role="tablist"
+          aria-label="Authentication Mode"
+          className="mt-4 grid grid-cols-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={authModalTab === "login"}
+            onClick={() => {
+              setAuthModalTab("login");
+              resetOtpState();
+            }}
+            className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              authModalTab === "login"
+                ? "bg-white text-[#111814] shadow-xs"
+                : "text-zinc-500 hover:text-zinc-800"
+            }`}
+          >
+            {t("Log In", "লগ ইন")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={authModalTab === "signup"}
+            onClick={() => {
+              setAuthModalTab("signup");
+              resetOtpState();
+            }}
+            className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              authModalTab === "signup"
+                ? "bg-white text-[#047857] shadow-xs"
+                : "text-zinc-500 hover:text-zinc-800"
+            }`}
+          >
+            {t("Sign Up", "সাইন আপ")}
+          </button>
         </div>
 
-        {/* Name & District */}
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="text-xs font-medium text-zinc-600">
-              {t("Full Name", "পুরো নাম")}
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Subhashis Mondal"
-              className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-zinc-600">
-              {t("District", "জেলা")}
-            </label>
-            <div className="mt-1 flex flex-wrap gap-1 max-h-24 overflow-y-auto rounded-xl border border-zinc-200 bg-zinc-50 p-1.5">
-              {WB_DISTRICTS.slice(0, 8).map((d) => (
+        {/* Sign Up Extra Fields */}
+        {authModalTab === "signup" && (
+          <div className="mt-4 space-y-3">
+            <div>
+              <label className="text-xs font-semibold text-zinc-700">
+                {t("Select Your Role", "আপনার ভূমিকা নির্বাচন করুন")}
+              </label>
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
                 <button
-                  key={d.id}
                   type="button"
-                  onClick={() => setDistrict(d.name)}
-                  className={`rounded-lg px-2 py-1 text-[10px] font-medium cursor-pointer ${
-                    district === d.name
-                      ? "bg-[#047857] text-white"
-                      : "bg-white text-zinc-600 hover:bg-zinc-100"
+                  onClick={() => setRole("seller")}
+                  className={`tap-target rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    role === "seller"
+                      ? "border-[#047857] bg-emerald-50 text-[#047857]"
+                      : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
                   }`}
                 >
-                  {d.name}
+                  {t("Seller / Farmer", "বিক্রেতা / কৃষক")}
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setRole("buyer")}
+                  className={`tap-target rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    role === "buyer"
+                      ? "border-[#0369A1] bg-sky-50 text-[#0369A1]"
+                      : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                  }`}
+                >
+                  {t("Buyer / FPO", "ক্রেতা / FPO")}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-xs font-medium text-zinc-600">
+                  {t("Full Name", "পুরো নাম")}
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Subhashis Mondal"
+                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              {/* Custom Light-Mode District Dropdown (NO native <select>) */}
+              <div className="relative">
+                <label className="text-xs font-medium text-zinc-600">
+                  {t("WB District", "জেলা")}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setDistrictMenuOpen((v) => !v)}
+                  className="mt-1 flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs font-medium text-[#111814] hover:bg-white cursor-pointer"
+                >
+                  <span className="truncate">{district}</span>
+                  <ChevronDown className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                </button>
+                {districtMenuOpen && (
+                  <div className="absolute right-0 z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1 shadow-lg">
+                    {WB_DISTRICTS.map((d) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => {
+                          setDistrict(d.name);
+                          setDistrictMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs cursor-pointer ${
+                          district === d.name
+                            ? "bg-emerald-50 font-semibold text-[#047857]"
+                            : "text-zinc-700 hover:bg-zinc-50"
+                        }`}
+                      >
+                        <span>{d.name}</span>
+                        {district === d.name && <Check className="h-3 w-3" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Google Auth (Clerk) */}
         <button
@@ -235,7 +419,7 @@ export function AuthModal() {
               d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
             />
           </svg>
-          <span>{t("Continue with Google (Clerk)", "Google দিয়ে চালিয়ে যান")}</span>
+          <span>{t("Continue with Google", "Google দিয়ে চালিয়ে যান")}</span>
         </button>
 
         <div className="my-4 flex items-center gap-3 text-[11px] text-zinc-400">
@@ -260,9 +444,12 @@ export function AuthModal() {
             <button
               type="button"
               onClick={handleSendOtp}
-              className="tap-target rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+              disabled={resendTimer > 0}
+              className="tap-target rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 disabled:opacity-60 whitespace-nowrap cursor-pointer"
             >
-              {t("Send OTP", "OTP পাঠান")}
+              {resendTimer > 0
+                ? `${resendTimer}s`
+                : t("Send OTP (+91)", "OTP পাঠান (+91)")}
             </button>
           </div>
 
@@ -274,7 +461,7 @@ export function AuthModal() {
                   type="text"
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder={t("Enter 6-digit OTP (123456)", "৬-সংখ্যার OTP (123456)")}
+                  placeholder={t("Enter OTP (123456)", "OTP দিন (123456)")}
                   className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
                 />
               </div>
@@ -290,8 +477,14 @@ export function AuthModal() {
           )}
 
           {statusMsg && (
-            <p className="rounded-xl bg-emerald-50/70 px-3 py-2 text-[11px] text-emerald-900">
-              {statusMsg}
+            <p
+              className={`rounded-xl px-3 py-2 text-[11px] ${
+                statusMsg.type === "error"
+                  ? "bg-red-50 text-red-800 border border-red-200"
+                  : "bg-emerald-50/80 text-emerald-900 border border-emerald-200"
+              }`}
+            >
+              {statusMsg.text}
             </p>
           )}
         </form>

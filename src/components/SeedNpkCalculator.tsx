@@ -1,0 +1,338 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  Calculator,
+  ChevronDown,
+  Check,
+  Copy,
+  ArrowRight,
+  Sprout,
+  CalendarClock,
+} from "lucide-react";
+import { WB_NPK_RATES, NpkCropRate } from "@/data/npkRates";
+import { useLanguage } from "@/context/LanguageContext";
+
+export function SeedNpkCalculator() {
+  const { lang, t } = useLanguage();
+
+  const [cropId, setCropId] = useState<NpkCropRate["id"]>("paddy");
+  const [bighaInput, setBighaInput] = useState<number>(3);
+  const [calcBigha, setCalcBigha] = useState<number>(3);
+  const [calcCropId, setCalcCropId] = useState<NpkCropRate["id"]>("paddy");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, []);
+
+  const selectedCrop =
+    WB_NPK_RATES.find((c) => c.id === cropId) || WB_NPK_RATES[0];
+  const activeCrop =
+    WB_NPK_RATES.find((c) => c.id === calcCropId) || WB_NPK_RATES[0];
+
+  const safeBigha = Math.max(0.5, Math.min(30, calcBigha || 0.5));
+  const acreEquivalent = (safeBigha / 3).toFixed(2);
+
+  const seedKg = (activeCrop.seedKgPerBigha * safeBigha).toFixed(1);
+  const ureaKg = (activeCrop.ureaKgPerBigha * safeBigha).toFixed(1);
+  const sspKg = (activeCrop.sspKgPerBigha * safeBigha).toFixed(1);
+  const mopKg = (activeCrop.mopKgPerBigha * safeBigha).toFixed(1);
+
+  const handleSelectCrop = (id: NpkCropRate["id"]) => {
+    setCropId(id);
+    setCalcCropId(id);
+    setDropdownOpen(false);
+  };
+
+  const handleBighaChange = (val: number) => {
+    const clamped = Number.isNaN(val) ? 0.5 : Math.max(0.5, Math.min(30, val));
+    setBighaInput(clamped);
+    setCalcBigha(clamped);
+  };
+
+  const handleCalculate = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCalcCropId(cropId);
+    setCalcBigha(Math.max(0.5, Math.min(30, bighaInput || 0.5)));
+  };
+
+  const slipText = `Agro Nova Agri-Shop Slip | ${activeCrop.name} (${safeBigha.toFixed(
+    1
+  )} Bigha): Seed ${seedKg} kg | Urea ${ureaKg} kg | SSP ${sspKg} kg | MOP ${mopKg} kg`;
+
+  const handleCopySlip = async () => {
+    try {
+      await navigator.clipboard.writeText(slipText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
+  const prefillText = encodeURIComponent(
+    `${activeCrop.name} NPK (${safeBigha.toFixed(1)} Bigha): Urea ${ureaKg}kg, SSP ${sspKg}kg, MOP ${mopKg}kg`
+  );
+
+  return (
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      {/* Left Bento Card: Input Controls */}
+      <form
+        onSubmit={handleCalculate}
+        className="agro-card p-6 lg:col-span-5 flex flex-col justify-between space-y-6"
+      >
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
+              <Calculator className="h-4 w-4 text-[#047857]" />
+              <span>
+                {t(
+                  "Precision Seed & Fertilizer (NPK) Calculator",
+                  "নিখুঁত বীজ ও সার (NPK) ক্যালকুলেটর"
+                )}
+              </span>
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              {t(
+                "Exact seed weight, Urea, SSP, and MOP dosage per Bigha (1 Acre ≈ 3 Bigha)",
+                "প্রতি বিঘা অনুযায়ী সঠিক বীজ, ইউরিয়া, SSP এবং MOP ডোজ (১ একর ≈ ৩ বিঘা)"
+              )}
+            </p>
+          </div>
+
+          {/* Custom Accessible Crop Dropdown (NO native <select>) */}
+          <div ref={dropdownRef} className="relative space-y-1.5">
+            <label className="text-xs font-semibold text-zinc-700">
+              {t("Select Crop", "ফসল নির্বাচন করুন")}
+            </label>
+            <button
+              type="button"
+              onClick={() => setDropdownOpen((o) => !o)}
+              aria-expanded={dropdownOpen}
+              aria-label="Select Crop"
+              className="tap-target flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Sprout className="h-4 w-4 text-[#047857] shrink-0" />
+                <span className="truncate">
+                  {lang === "bn" ? selectedCrop.bnName : selectedCrop.name}
+                </span>
+              </span>
+              <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+            </button>
+
+            {dropdownOpen && (
+              <div className="absolute left-0 z-30 mt-1.5 w-full rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+                {WB_NPK_RATES.map((crop) => {
+                  const active = crop.id === cropId;
+                  return (
+                    <button
+                      key={crop.id}
+                      type="button"
+                      onClick={() => handleSelectCrop(crop.id)}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs transition-colors cursor-pointer ${
+                        active
+                          ? "bg-emerald-50 font-semibold text-[#047857]"
+                          : "text-zinc-700 hover:bg-zinc-50"
+                      }`}
+                    >
+                      <span>{lang === "bn" ? crop.bnName : crop.name}</span>
+                      {active && <Check className="h-3.5 w-3.5" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Land Area (in Bigha) */}
+          <div className="space-y-2 rounded-2xl border border-zinc-200/80 bg-[#F7F9F8] p-4">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="bigha-input"
+                className="text-xs font-semibold text-zinc-700"
+              >
+                {t("Land Area (in Bigha)", "জমির পরিমাণ (বিঘা)")}
+              </label>
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#047857] tabular-nums">
+                {safeBigha.toFixed(1)} Bigha ≈ {acreEquivalent} Acre
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 pt-1">
+              <input
+                type="range"
+                min={0.5}
+                max={30}
+                step={0.5}
+                value={bighaInput}
+                onChange={(e) => handleBighaChange(Number(e.target.value))}
+                aria-label="Land Area Slider in Bigha"
+                className="flex-1 accent-[#047857] cursor-pointer"
+              />
+              <input
+                id="bigha-input"
+                type="number"
+                min={0.5}
+                max={30}
+                step={0.5}
+                value={bighaInput}
+                onChange={(e) => handleBighaChange(Number(e.target.value))}
+                className="w-20 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-center font-mono text-sm font-bold text-[#111814] tabular-nums focus:border-[#047857] focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="tap-target w-full rounded-xl bg-[#047857] px-5 py-3 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors cursor-pointer"
+        >
+          {t("Calculate Requirements", "প্রয়োজনীয় পরিমাণ হিসাব করুন")}
+        </button>
+      </form>
+
+      {/* Right Bento Card: Deterministic Output & Agri-Shop Slip */}
+      <div className="agro-card p-6 lg:col-span-7 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+              {lang === "bn" ? activeCrop.bnName : activeCrop.name}
+            </span>
+            <h3 className="text-base font-bold text-[#111814]">
+              {t("Exact Dosage Breakdown", "সঠিক বীজ ও সারের হিসাব")}
+            </h3>
+          </div>
+          <span className="rounded-full border border-zinc-200 bg-[#F7F9F8] px-3 py-1 font-mono text-xs font-semibold text-[#111814] tabular-nums">
+            {safeBigha.toFixed(1)} {t("Bigha", "বিঘা")}
+          </span>
+        </div>
+
+        {/* 4 Metric Tiles */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/55 p-4">
+            <div className="text-[11px] font-semibold text-emerald-800">
+              {t("Seed Weight", "বীজের ওজন")}
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+              {seedKg} <span className="text-xs font-normal text-zinc-600">kg</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
+            <div className="text-[11px] font-semibold text-zinc-500">
+              {t("Urea — Nitrogen", "ইউরিয়া (N)")}
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+              {ureaKg} <span className="text-xs font-normal text-zinc-500">kg</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
+            <div className="text-[11px] font-semibold text-zinc-500">
+              {t("SSP — Phosphorus", "এসএসপি (P)")}
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+              {sspKg} <span className="text-xs font-normal text-zinc-500">kg</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
+            <div className="text-[11px] font-semibold text-zinc-500">
+              {t("MOP — Potash", "এমওপি (K)")}
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+              {mopKg} <span className="text-xs font-normal text-zinc-500">kg</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Split Application Schedule */}
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 text-xs text-sky-950">
+          <div className="flex items-center gap-1.5 font-bold text-[#0369A1]">
+            <CalendarClock className="h-4 w-4" />
+            <span>{t("Split Application Schedule", "ধাপে ধাপে সার প্রয়োগ সূচি")}</span>
+          </div>
+          <p className="mt-1.5 leading-relaxed">
+            {lang === "bn" ? activeCrop.bnSplitSchedule : activeCrop.splitSchedule}
+          </p>
+        </div>
+
+        {/* Dukaan Par Dikhao (Agri-Shop Slip) */}
+        <div className="rounded-2xl border border-zinc-800 bg-[#111814] p-4 text-white space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                Dukaan Par Dikhao (Agri-Shop Slip)
+              </div>
+              <div className="mt-0.5 text-xs font-semibold">
+                {activeCrop.name} · {safeBigha.toFixed(1)} Bigha
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopySlip}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>{t("Copied", "কপি হয়েছে")}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>{t("Copy Dosage Slip", "স্লিপ কপি করুন")}</span>
+                </>
+              )}
+            </button>
+          </div>
+          <div className="grid grid-cols-4 gap-2 rounded-xl bg-white/5 p-2.5 font-mono text-xs tabular-nums">
+            <div>
+              <span className="text-zinc-400 block text-[10px]">Seed</span>
+              <strong>{seedKg} kg</strong>
+            </div>
+            <div>
+              <span className="text-zinc-400 block text-[10px]">Urea</span>
+              <strong>{ureaKg} kg</strong>
+            </div>
+            <div>
+              <span className="text-zinc-400 block text-[10px]">SSP</span>
+              <strong>{sspKg} kg</strong>
+            </div>
+            <div>
+              <span className="text-zinc-400 block text-[10px]">MOP</span>
+              <strong>{mopKg} kg</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* Link to Spend Tracker */}
+        <div className="flex justify-end">
+          <Link
+            href={`/workspace?tab=ledger&prefill=${prefillText}`}
+            className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 transition-colors"
+          >
+            <span>
+              {t(
+                "Log Fertilizer Cost in Spend Tracker",
+                "খরচের খাতায় সারের দাম যোগ করুন"
+              )}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
