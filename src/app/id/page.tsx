@@ -1,8 +1,8 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ShieldCheck,
   MapPin,
@@ -11,141 +11,349 @@ import {
   AlertTriangle,
   ArrowLeft,
   QrCode,
+  ScanLine,
+  Link2,
+  Copy,
+  Check,
+  UserCheck,
 } from "lucide-react";
-import { decodeUserPayload } from "@/lib/userIdentity";
+import {
+  AgroUserIdentity,
+  decodeUserPayload,
+  encodeUserPayload,
+} from "@/lib/userIdentity";
 import { useIdentity } from "@/context/IdentityContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { AgroNovaLogo } from "@/components/AgroNovaLogo";
+import { QrCameraScanner } from "@/components/QrCameraScanner";
+
+const DEMO_SELLER: AgroUserIdentity = {
+  uid: "AN-SLR-WB-74B2K9",
+  name: "Ramesh Mondal",
+  role: "seller",
+  district: "Birbhum",
+  phoneMasked: "+91 98••• ••345",
+  verified: true,
+  joinedAt: "2026-02-18",
+};
+
+const DEMO_BUYER: AgroUserIdentity = {
+  uid: "AN-BYR-WB-91H5M4",
+  name: "Hooghly FPO Agro Traders",
+  role: "buyer",
+  district: "Hooghly",
+  phoneMasked: "+91 97••• ••812",
+  verified: true,
+  joinedAt: "2026-01-11",
+};
 
 function VerifiedIdContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { identity: localIdentity, setIsIdModalOpen } = useIdentity();
-  const { t } = useLanguage();
+  const { tr } = useLanguage();
+
+  const [showScanner, setShowScanner] = useState(false);
+  const [pasteValue, setPasteValue] = useState("");
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const rawData = searchParams.get("data");
   const decoded = rawData ? decodeUserPayload(rawData) : null;
-
-  // If ?data= is provided but invalid, show graceful error state
-  if (rawData && !decoded) {
-    return (
-      <div className="mx-auto max-w-lg px-4 py-16">
-        <div className="agro-card p-8 text-center space-y-4">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
-            <AlertTriangle className="h-6 w-6" />
-          </div>
-          <h1 className="text-lg font-bold text-[#111814]">
-            {t("Invalid or Unverified User QR", "অবৈধ বা যাচাইবিহীন QR পাস")}
-          </h1>
-          <p className="text-xs text-zinc-600 leading-relaxed">
-            {t(
-              "This verification link could not be decoded. Ask the buyer or seller to show a fresh Agro Nova QR code.",
-              "এই যাচাইকরণ লিংকটি পড়া যায়নি। ক্রেতা বা বিক্রেতাকে নতুন Agro Nova QR কোড দেখাতে বলুন।"
-            )}
-          </p>
-          <div className="flex justify-center gap-3 pt-2">
-            <Link
-              href="/"
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{t("Back Home", "হোমে ফিরুন")}</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setIsIdModalOpen(true)}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
-            >
-              <QrCode className="h-3.5 w-3.5" />
-              <span>{t("My Digital ID", "আমার ডিজিটাল আইডি")}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const isInvalid = Boolean(rawData && !decoded);
 
   const user = decoded || localIdentity;
   const isSeller = user.role === "seller";
 
+  const handleVerifyPaste = (e: React.FormEvent) => {
+    e.preventDefault();
+    const val = pasteValue.trim();
+    if (!val) return;
+    if (val.includes("/id?data=")) {
+      try {
+        const u = new URL(val);
+        router.push(`/id${u.search}`);
+        return;
+      } catch {
+        // fallback below
+      }
+    }
+    const cleanToken = val.startsWith("data=") ? val.slice(5) : val;
+    router.push(`/id?data=${encodeURIComponent(cleanToken)}`);
+  };
+
+  const handleLoadDemo = (demoUser: AgroUserIdentity) => {
+    const token = encodeUserPayload(demoUser);
+    router.push(`/id?data=${token}`);
+  };
+
+  const handleCopyLink = async () => {
+    const token = encodeUserPayload(user);
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://agronova.in";
+    try {
+      await navigator.clipboard.writeText(`${origin}/id?data=${token}`);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-xl px-4 py-12 pb-24">
-      <div className="agro-card overflow-hidden">
-        {/* Top Verified Banner */}
-        <div
-          className={`px-6 py-5 text-white ${
-            isSeller ? "bg-[#047857]" : "bg-[#0369A1]"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
-              <AgroNovaLogo size={20} className="rounded-md border-0" />
-              <ShieldCheck className="h-3.5 w-3.5" />
-              {decoded
-                ? t("QR Verified Trade Pass", "QR যাচাইকৃত ট্রেড পাস", "QR सत्यापित ट्रेड पास")
-                : t("Active Local Identity", "সক্রিয় স্থানীয় পরিচয়", "सक्रिय स्थानीय पहचान")}
-            </span>
-            <span className="font-mono text-xs font-semibold opacity-90">
-              {isSeller ? "SELLER" : "BUYER"}
-            </span>
-          </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">{user.name}</h1>
-          <p className="mt-1 font-mono text-sm text-white/90 tabular-nums">
-            {user.uid}
-          </p>
+    <>
+      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 pb-28">
+        <div className="mb-6">
+          <div className="kicker-mono">AGRO NOVA · MANDI GATE VERIFICATION</div>
+          <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#111814]">
+            {tr("Verify Buyer & Seller", "खरीदार और विक्रेता जांचें", "ক্রেতা ও বিক্রেতা যাচাই")}{" "}
+            <span className="font-editorial">QR Pass</span>
+          </h1>
         </div>
 
-        {/* Details */}
-        <div className="p-6 space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
-              <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
-                <MapPin className="h-3.5 w-3.5 text-emerald-700" />
-                <span>{t("District", "জেলা")}</span>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+          {/* Left Column (lg:col-span-7): Active Verified Identity Card or Invalid QR Card */}
+          <div className="lg:col-span-7">
+            {isInvalid ? (
+              <div className="agro-card p-8 text-center space-y-4">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+                  <AlertTriangle className="h-6 w-6" />
+                </div>
+                <h2 className="text-lg font-bold text-[#111814]">
+                  {tr(
+                    "Invalid or Unverified User QR",
+                    "अमान्य या असत्यापित QR पास",
+                    "অবৈধ বা যাচাইবিহীন QR পাস"
+                  )}
+                </h2>
+                <p className="text-xs text-zinc-600 leading-relaxed max-w-md mx-auto">
+                  {tr(
+                    "This verification link could not be decoded. Ask the buyer or seller to show a fresh Agro Nova QR code or test a demo pass on the right.",
+                    "यह सत्यापन लिंक पढ़ा नहीं जा सका। कृपया नया Agro Nova QR कोड स्कैन करें।",
+                    "এই যাচাইকরণ লিংকটি পড়া যায়নি। নতুন Agro Nova QR কোড স্ক্যান করুন।"
+                  )}
+                </p>
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                  <Link
+                    href="/id"
+                    className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>{tr("Reset View", "रीसेट करें", "রিসেট করুন")}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setIsIdModalOpen(true)}
+                    className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                  >
+                    <QrCode className="h-3.5 w-3.5" />
+                    <span>{tr("My Digital ID", "मेरी डिजिटल ID", "আমার ডিজিটাল আইডি")}</span>
+                  </button>
+                </div>
               </div>
-              <div className="mt-1 text-sm font-bold text-[#111814]">
-                {user.district}, West Bengal
+            ) : (
+              <div className="agro-card overflow-hidden">
+                {/* Top Verified Banner */}
+                <div
+                  className={`px-6 py-5 text-white ${
+                    isSeller ? "bg-[#047857]" : "bg-[#B45309]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
+                      <AgroNovaLogo size={20} className="rounded-md border-0" />
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>
+                        {decoded
+                          ? tr("QR Verified Trade Pass", "QR सत्यापित ट्रेड पास", "QR যাচাইকৃত ট্রেড পাস")
+                          : tr("Active Local Identity", "सक्रिय स्थानीय पहचान", "সক্রিয় স্থানীয় পরিচয়")}
+                      </span>
+                    </span>
+                    <span className="font-mono text-xs font-bold tracking-wider">
+                      {isSeller ? "SELLER" : "BUYER"}
+                    </span>
+                  </div>
+                  <h2 className="mt-4 text-2xl font-bold tracking-tight">
+                    {user.name}
+                  </h2>
+                  <p className="mt-1 font-mono text-sm text-white/90 tabular-nums">
+                    {user.uid}
+                  </p>
+                </div>
+
+                {/* Identity Details */}
+                <div className="p-6 space-y-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+                      <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
+                        <MapPin className="h-3.5 w-3.5 text-emerald-700" />
+                        <span>{tr("District", "जिला", "জেলা")}</span>
+                      </div>
+                      <div className="mt-1 text-sm font-bold text-[#111814]">
+                        {user.district}, West Bengal
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+                      <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
+                        <Phone className="h-3.5 w-3.5 text-emerald-700" />
+                        <span>{tr("Registered Phone", "पंजीकृत फ़ोन", "নিবন্ধিত ফোন")}</span>
+                      </div>
+                      <div className="mt-1 font-mono text-sm font-bold text-[#111814] tabular-nums">
+                        {user.phoneMasked}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-4 py-3 text-xs">
+                    <span className="flex items-center gap-1.5 text-zinc-500">
+                      <Calendar className="h-3.5 w-3.5" />
+                      <span>{tr("Member Since", "सदस्य तिथि", "সদস্য হয়েছেন")}</span>
+                    </span>
+                    <span className="font-mono font-semibold text-[#111814] tabular-nums">
+                      {user.joinedAt}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsIdModalOpen(true)}
+                      className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                    >
+                      <QrCode className="h-3.5 w-3.5" />
+                      <span>{tr("Show / Download QR", "QR देखें / डाउनलोड", "QR দেখুন / ডাউনলোড")}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50 cursor-pointer"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#047857]" />
+                          <span>{tr("Link Copied", "लिंक कॉपी हुआ", "লিংক কপি হয়েছে")}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5 text-zinc-500" />
+                          <span>{tr("Copy Verification Link", "लिंक कॉपी करें", "লিংক কপি করুন")}</span>
+                        </>
+                      )}
+                    </button>
+
+                    <Link
+                      href="/workspace"
+                      className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#111814] px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800"
+                    >
+                      <span>{tr("Open Workspace", "वर्कस्पेस खोलें", "ওয়ার্কস্পেস খুলুন")}</span>
+                    </Link>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
-              <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
-                <Phone className="h-3.5 w-3.5 text-emerald-700" />
-                <span>{t("Registered Phone", "নিবন্ধিত ফোন")}</span>
-              </div>
-              <div className="mt-1 font-mono text-sm font-bold text-[#111814] tabular-nums">
-                {user.phoneMasked}
-              </div>
-            </div>
+            )}
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-4 py-3 text-xs">
-            <span className="flex items-center gap-1.5 text-zinc-500">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>{t("Member Since", "সদস্য হয়েছেন")}</span>
-            </span>
-            <span className="font-mono font-semibold text-[#111814] tabular-nums">
-              {user.joinedAt}
-            </span>
-          </div>
+          {/* Right Column (lg:col-span-5): Verify Any Buyer or Seller QR Panel */}
+          <div className="agro-card p-6 lg:col-span-5 space-y-5">
+            <div>
+              <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
+                <ScanLine className="h-4 w-4 text-[#047857]" />
+                <span>
+                  {tr(
+                    "Verify Any Buyer or Seller QR",
+                    "किसी भी खरीदार/विक्रेता का QR जांचें",
+                    "যেকোনো ক্রেতা বা বিক্রেতার QR যাচাই"
+                  )}
+                </span>
+              </h2>
+              <p className="mt-1 text-xs text-zinc-500">
+                {tr(
+                  "Scan at the mandi gate or paste an Agro Nova verification URL below.",
+                  "मंडी गेट पर स्कैन करें या नीचे Agro Nova सत्यापन लिंक पेस्ट करें।",
+                  "মান্ডির গেটে স্ক্যান করুন বা নিচে Agro Nova লিংক পেস্ট করুন।"
+                )}
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <Link
-              href="/workspace"
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#111814] px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800"
-            >
-              <span>{t("Open Workspace", "ওয়ার্কস্পেস খুলুন")}</span>
-            </Link>
             <button
               type="button"
-              onClick={() => setIsIdModalOpen(true)}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50 cursor-pointer"
+              onClick={() => setShowScanner(true)}
+              className="tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-[#047857] px-4 py-3 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 cursor-pointer"
             >
-              <QrCode className="h-3.5 w-3.5 text-[#047857]" />
-              <span>{t("Show / Scan QR", "QR দেখুন / স্ক্যান করুন")}</span>
+              <ScanLine className="h-4 w-4" />
+              <span>
+                {tr("Scan QR with Live Camera", "लाइव कैमरे से QR स्कैन करें", "লাইভ ক্যামেরায় QR স্ক্যান করুন")}
+              </span>
             </button>
+
+            <form onSubmit={handleVerifyPaste} className="space-y-2.5">
+              <label className="text-xs font-semibold text-zinc-700">
+                {tr("Paste Verification Link or Token", "सत्यापन लिंक या टोकन पेस्ट करें", "যাচাই লিংক বা টোকেন দিন")}
+              </label>
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+                  <input
+                    type="text"
+                    value={pasteValue}
+                    onChange={(e) => setPasteValue(e.target.value)}
+                    placeholder="https://.../id?data=..."
+                    className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] pl-8 pr-3 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="tap-target rounded-xl bg-[#111814] px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 cursor-pointer"
+                >
+                  {tr("Verify Now", "जांचें", "যাচাই")}
+                </button>
+              </div>
+            </form>
+
+            {/* 1-Click Judge Demo Chips */}
+            <div className="border-t border-zinc-100 pt-4 space-y-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                {tr("Instant Judge Demo Passes", "तुरंत डेमो पास", "তাৎক্ষণিক ডেমো পাস")}
+              </div>
+              <div className="grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleLoadDemo(DEMO_SELLER)}
+                  className="tap-target flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-left text-xs font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <UserCheck className="h-3.5 w-3.5" />
+                    <span>Load Demo Seller (Birbhum)</span>
+                  </span>
+                  <span className="font-mono text-[10px]">AN-SLR-WB</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLoadDemo(DEMO_BUYER)}
+                  className="tap-target flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-left text-xs font-semibold text-[#B45309] hover:bg-amber-100 cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <UserCheck className="h-3.5 w-3.5" />
+                    <span>Load Demo Buyer (Hooghly FPO)</span>
+                  </span>
+                  <span className="font-mono text-[10px]">AN-BYR-WB</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      {showScanner && (
+        <QrCameraScanner
+          onClose={() => setShowScanner(false)}
+          onDetected={(url) => {
+            setShowScanner(false);
+            router.push(url);
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -153,8 +361,8 @@ export default function VerifiedIdPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-xl px-4 py-12">
-          <div className="h-72 animate-pulse rounded-3xl border border-zinc-200 bg-white" />
+        <div className="mx-auto max-w-5xl px-4 py-12">
+          <div className="h-80 animate-pulse rounded-3xl border border-zinc-200 bg-white" />
         </div>
       }
     >

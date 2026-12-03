@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Hind, Hind_Siliguri, JetBrains_Mono, Newsreader } from "next/font/google";
+import {
+  Inter_Tight,
+  Newsreader,
+  IBM_Plex_Mono,
+  Noto_Sans_Devanagari,
+  Hind_Siliguri,
+} from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -10,34 +16,37 @@ import { UserIdCardModal } from "@/components/UserIdCardModal";
 import { AuthModal } from "@/components/AuthModal";
 import { DualAiDock } from "@/components/DualAiDock";
 import { CookieConsent } from "@/components/CookieConsent";
+import { MobileBottomDock } from "@/components/MobileBottomDock";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const hind = Hind({
-  variable: "--font-hind",
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   weight: ["400", "500", "600", "700"],
-  subsets: ["devanagari", "latin"],
-});
-
-const hindSiliguri = Hind_Siliguri({
-  variable: "--font-hind-siliguri",
-  weight: ["400", "500", "600", "700"],
-  subsets: ["bengali", "latin"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
 const newsreader = Newsreader({
-  variable: "--font-serif",
+  variable: "--font-newsreader",
   weight: ["400"],
   style: ["italic"],
   subsets: ["latin"],
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: "--font-ibm-plex-mono",
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  variable: "--font-hi",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["devanagari"],
+});
+
+const hindSiliguri = Hind_Siliguri({
+  variable: "--font-bn",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["bengali"],
 });
 
 export const metadata: Metadata = {
@@ -65,6 +74,7 @@ export default function RootLayout({
         <UserIdCardModal />
         <AuthModal />
         <DualAiDock />
+        <MobileBottomDock />
         <CookieConsent />
       </IdentityProvider>
     </LanguageProvider>
@@ -73,7 +83,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${hind.variable} ${hindSiliguri.variable} ${jetbrainsMono.variable} ${newsreader.variable} h-full antialiased`}
+      className={`${interTight.variable} ${newsreader.variable} ${ibmPlexMono.variable} ${notoDevanagari.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {hasValidClerkKey ? <ClerkProvider>{appShell}</ClerkProvider> : appShell}

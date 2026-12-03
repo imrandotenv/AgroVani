@@ -12,8 +12,10 @@ import {
   Check,
   TrendingUp,
   TrendingDown,
+  Store,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { useIdentity } from "@/context/IdentityContext";
 
 export type LedgerCategory =
   | "Seeds"
@@ -22,16 +24,29 @@ export type LedgerCategory =
   | "Irrigation / Fuel"
   | "Labour"
   | "Harvest Sale"
-  | "Govt Scheme (Krishak Bandhu)";
+  | "Govt Scheme (Krishak Bandhu)"
+  | "Other Farm Income";
 
-const CATEGORIES: LedgerCategory[] = [
+const SPEND_CATEGORIES: LedgerCategory[] = [
   "Seeds",
   "Fertilizer / NPK",
   "Pesticide / Spray",
   "Irrigation / Fuel",
   "Labour",
-  "Harvest Sale",
+];
+
+const INCOME_CATEGORIES: LedgerCategory[] = [
   "Govt Scheme (Krishak Bandhu)",
+  "Other Farm Income",
+];
+
+const SELL_CROPS = [
+  "Paddy (Swarna / Gobindobhog)",
+  "Potato (Jyoti / Pokhraj)",
+  "Mustard (B-9)",
+  "Wheat (HD-2967)",
+  "Jute (JRO-524)",
+  "Vegetables",
 ];
 
 export interface LedgerTransaction {
@@ -44,6 +59,7 @@ export interface LedgerTransaction {
 }
 
 const LEDGER_STORAGE_KEY = "agronova_ledger_v1";
+const LOTS_KEY = "agronova_fpo_lots_v1";
 
 const DEFAULT_LEDGER_SEED: LedgerTransaction[] = [
   {
@@ -88,19 +104,35 @@ const DEFAULT_LEDGER_SEED: LedgerTransaction[] = [
   },
 ];
 
+type EntryMode = "spend" | "income" | "sell";
+type FilterMode = "all" | "sales" | "income" | "spend";
+
 export function ProfitSpendTracker() {
   const searchParams = useSearchParams();
-  const { t } = useLanguage();
+  const { tr } = useLanguage();
+  const { identity } = useIdentity();
 
   const [entries, setEntries] = useState<LedgerTransaction[]>(DEFAULT_LEDGER_SEED);
-  const [filter, setFilter] = useState<"all" | "income" | "spend">("all");
-  const [type, setType] = useState<"spend" | "income">("spend");
+  const [filter, setFilter] = useState<FilterMode>("all");
+  const [mode, setMode] = useState<EntryMode>("spend");
+
+  // Spend / Income fields
   const [category, setCategory] = useState<LedgerCategory>("Fertilizer / NPK");
   const [catOpen, setCatOpen] = useState(false);
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState("2026-12-03");
+
+  // Sell Harvest fields
+  const [sellCrop, setSellCrop] = useState(SELL_CROPS[0]);
+  const [sellCropOpen, setSellCropOpen] = useState(false);
+  const [sellQty, setSellQty] = useState("15");
+  const [sellRate, setSellRate] = useState("2340");
+  const [sellBuyer, setSellBuyer] = useState("");
+  const [syncToMandi, setSyncToMandi] = useState(false);
+
   const catRef = useRef<HTMLDivElement | null>(null);
+  const sellCropRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
@@ -110,7 +142,7 @@ export function ProfitSpendTracker() {
       const prefill = searchParams.get("prefill");
       if (prefill) {
         setDescription(prefill);
-        setType("spend");
+        setMode("spend");
         setCategory("Fertilizer / NPK");
       }
 
@@ -139,6 +171,9 @@ export function ProfitSpendTracker() {
       if (catRef.current && !catRef.current.contains(e.target as Node)) {
         setCatOpen(false);
       }
+      if (sellCropRef.current && !sellCropRef.current.contains(e.target as Node)) {
+        setSellCropOpen(false);
+      }
     };
     document.addEventListener("mousedown", onOutside);
     return () => document.removeEventListener("mousedown", onOutside);
@@ -153,6 +188,15 @@ export function ProfitSpendTracker() {
     }
   };
 
+  const handleModeSwitch = (nextMode: EntryMode) => {
+    setMode(nextMode);
+    if (nextMode === "spend") {
+      setCategory("Fertilizer / NPK");
+    } else if (nextMode === "income") {
+      setCategory("Govt Scheme (Krishak Bandhu)");
+    }
+  };
+
   const handleAddEntry = (e: React.FormEvent) => {
     e.preventDefault();
     const num = Number(amount);
@@ -160,7 +204,7 @@ export function ProfitSpendTracker() {
 
     const newItem: LedgerTransaction = {
       id: `tx-${Date.now()}`,
-      type,
+      type: mode === "spend" ? "spend" : "income",
       category,
       description: description.trim(),
       amount: Math.round(num),
@@ -169,6 +213,56 @@ export function ProfitSpendTracker() {
     persistEntries([newItem, ...entries]);
     setDescription("");
     setAmount("");
+  };
+
+  const sellTotalRevenue = Math.max(
+    0,
+    Math.round((Number(sellQty) || 0) * (Number(sellRate) || 0))
+  );
+
+  const handleRecordHarvestSale = (e: React.FormEvent) => {
+    e.preventDefault();
+    const qty = Number(sellQty);
+    const rate = Number(sellRate);
+    if (qty <= 0 || rate <= 0 || sellTotalRevenue <= 0) return;
+
+    const buyerLabel = sellBuyer.trim() ? ` · ${sellBuyer.trim()}` : "";
+    const saleDesc = `${sellCrop} (${qty} Qtl @ ₹${rate}/Qtl${buyerLabel})`;
+
+    const newItem: LedgerTransaction = {
+      id: `tx-sell-${Date.now()}`,
+      type: "income",
+      category: "Harvest Sale",
+      description: saleDesc,
+      amount: sellTotalRevenue,
+      date: date || new Date().toISOString().slice(0, 10),
+    };
+    persistEntries([newItem, ...entries]);
+
+    if (syncToMandi) {
+      try {
+        const rawLots = window.localStorage.getItem(LOTS_KEY);
+        const existingLots = rawLots ? (JSON.parse(rawLots) as unknown[]) : [];
+        const mandiLot = {
+          id: `lot-ledger-${Date.now()}`,
+          crop: sellCrop,
+          quantityQtl: qty,
+          askPrice: rate,
+          district: identity.district,
+          sellerUid: identity.uid,
+          createdAt: date || "Today",
+          status: "sold",
+        };
+        window.localStorage.setItem(
+          LOTS_KEY,
+          JSON.stringify([mandiLot, ...existingLots])
+        );
+      } catch {
+        // ignore
+      }
+    }
+
+    setSellBuyer("");
   };
 
   const handleDelete = (id: string) => {
@@ -212,8 +306,14 @@ export function ProfitSpendTracker() {
   const incomeSharePct = Math.round((totalIncome / combinedTotal) * 100);
   const spendSharePct = 100 - incomeSharePct;
 
-  const filteredEntries =
-    filter === "all" ? entries : entries.filter((e) => e.type === filter);
+  const filteredEntries = entries.filter((e) => {
+    if (filter === "all") return true;
+    if (filter === "sales") return e.category === "Harvest Sale";
+    return e.type === filter;
+  });
+
+  const activeCategoryList =
+    mode === "spend" ? SPEND_CATEGORIES : INCOME_CATEGORIES;
 
   return (
     <div className="space-y-6">
@@ -223,13 +323,15 @@ export function ProfitSpendTracker() {
           <div>
             <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
               <Wallet className="h-4 w-4 text-[#047857]" />
-              <span>{t("Profit & Spend Tracker", "লাভ ও খরচের খাতা", "मुनाफा और खर्च खाता")}</span>
+              <span>
+                {tr("Profit & Spend Tracker", "मुनाफा और खर्च खाता", "লাভ ও খরচের খাতা")}
+              </span>
             </h2>
             <p className="text-xs text-zinc-500 mt-0.5">
-              {t(
-                "Track season harvest income, fertilizer & labour spend offline with instant margin math.",
-                "ফসল বিক্রয় ও চাষের খরচ হিসাব রাখুন এবং তাৎক্ষণিক নিট লাভ দেখুন।",
-                "फसल आय, खाद और मजदूरी का खर्च ऑफ़लाइन ट्रैक करें।"
+              {tr(
+                "Track season harvest sales, input spend, and net farm margin offline.",
+                "फसल बिक्री, खाद खर्च और शुद्ध मुनाफा ऑफ़लाइन ट्रैक करें।",
+                "ফসল বিক্রয় ও চাষের খরচ হিসাব রাখুন এবং তাৎক্ষণিক নিট লাভ দেখুন।"
               )}
             </p>
           </div>
@@ -240,7 +342,7 @@ export function ProfitSpendTracker() {
               className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#111814] hover:bg-zinc-50 cursor-pointer"
             >
               <Download className="h-3.5 w-3.5 text-[#047857]" />
-              <span>{t("Export CSV", "CSV ডাউনলোড")}</span>
+              <span>{tr("Export CSV", "CSV डाउनलोड", "CSV ডাউনলোড")}</span>
             </button>
             <button
               type="button"
@@ -248,7 +350,7 @@ export function ProfitSpendTracker() {
               className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>{t("Reset Ledger", "রিসেট")}</span>
+              <span>{tr("Reset Ledger", "रीसेट", "রিসেট")}</span>
             </button>
           </div>
         </div>
@@ -257,7 +359,7 @@ export function ProfitSpendTracker() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/55 p-4">
             <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-800">
-              <span>{t("Total Harvest Income", "মোট ফসল আয়", "कुल फसल आय")}</span>
+              <span>{tr("Total Harvest Income", "कुल फसल आय", "মোট ফসল আয়")}</span>
               <TrendingUp className="h-3.5 w-3.5" />
             </div>
             <div className="mt-1.5 font-mono text-2xl font-bold text-[#047857] tabular-nums">
@@ -267,7 +369,7 @@ export function ProfitSpendTracker() {
 
           <div className="rounded-2xl border border-amber-200 bg-amber-50/55 p-4">
             <div className="flex items-center justify-between text-[11px] font-semibold text-amber-900">
-              <span>{t("Total Spend / Input Cost", "মোট খরচ", "कुल लागत / खर्च")}</span>
+              <span>{tr("Total Spend / Input Cost", "कुल लागत / खर्च", "মোট খরচ")}</span>
               <TrendingDown className="h-3.5 w-3.5 text-[#B45309]" />
             </div>
             <div className="mt-1.5 font-mono text-2xl font-bold text-[#B45309] tabular-nums">
@@ -277,7 +379,7 @@ export function ProfitSpendTracker() {
 
           <div className="rounded-2xl border border-zinc-200 bg-white p-4">
             <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-600">
-              <span>{t("Net Farm Profit", "নিট লাভ", "शुद्ध मुनाफा")}</span>
+              <span>{tr("Net Farm Profit", "शुद्ध मुनाफा", "নিট লাভ")}</span>
               <span
                 className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
                   netProfit >= 0
@@ -285,7 +387,7 @@ export function ProfitSpendTracker() {
                     : "bg-red-100 text-red-700"
                 }`}
               >
-                {marginPct}% {t("Margin", "মার্জিন")}
+                {marginPct}% {tr("Margin", "मार्जिन", "মার্জিন")}
               </span>
             </div>
             <div
@@ -303,13 +405,13 @@ export function ProfitSpendTracker() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px] font-medium text-zinc-600">
             <span>
-              {t("Income Share", "আয়ের অনুপাত")}{" "}
+              {tr("Income Share", "आय अनुपात", "আয়ের অনুপাত")}{" "}
               <strong className="font-mono text-[#047857] tabular-nums">
                 {incomeSharePct}%
               </strong>
             </span>
             <span>
-              {t("Spend Share", "খরচের অনুপাত")}{" "}
+              {tr("Spend Share", "खर्च अनुपात", "খরচের অনুপাত")}{" "}
               <strong className="font-mono text-[#B45309] tabular-nums">
                 {spendSharePct}%
               </strong>
@@ -328,20 +430,20 @@ export function ProfitSpendTracker() {
         </div>
       </div>
 
-      {/* 2. Add Income / Spend Entry Form */}
-      <div className="agro-card p-6 space-y-4">
-        <h3 className="text-sm font-bold text-[#111814]">
-          {t("Add Income / Spend Entry", "নতুন আয় বা খরচ যোগ করুন")}
-        </h3>
+      {/* 2. Spacious 2-Row Entry Form with 3-Mode Switcher */}
+      <div className="agro-card p-6 space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h3 className="text-sm font-bold text-[#111814]">
+            {tr("Record Transaction or Harvest Sale", "लेन-देन या फसल बिक्री दर्ज करें", "লেনদেন বা ফসল বিক্রয় যোগ করুন")}
+          </h3>
 
-        <form onSubmit={handleAddEntry} className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-          {/* Entry Type Toggle Pill */}
-          <div className="lg:col-span-3 flex rounded-xl border border-zinc-200 bg-[#F7F9F8] p-1">
+          {/* 3-Mode Entry Switcher */}
+          <div className="grid grid-cols-3 rounded-xl border border-zinc-200 bg-[#F7F9F8] p-1 text-xs">
             <button
               type="button"
-              onClick={() => setType("spend")}
-              className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                type === "spend"
+              onClick={() => handleModeSwitch("spend")}
+              className={`rounded-lg px-3 py-2 font-semibold transition-colors cursor-pointer ${
+                mode === "spend"
                   ? "bg-red-600 text-white shadow-xs"
                   : "text-zinc-600 hover:text-zinc-900"
               }`}
@@ -350,106 +452,280 @@ export function ProfitSpendTracker() {
             </button>
             <button
               type="button"
-              onClick={() => setType("income")}
-              className={`flex-1 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                type === "income"
+              onClick={() => handleModeSwitch("income")}
+              className={`rounded-lg px-3 py-2 font-semibold transition-colors cursor-pointer ${
+                mode === "income"
                   ? "bg-[#047857] text-white shadow-xs"
                   : "text-zinc-600 hover:text-zinc-900"
               }`}
             >
               Income (+)
             </button>
-          </div>
-
-          {/* Custom Light-Mode Category Dropdown */}
-          <div ref={catRef} className="relative lg:col-span-3">
             <button
               type="button"
-              onClick={() => setCatOpen((o) => !o)}
-              aria-expanded={catOpen}
-              aria-label="Select Entry Category"
-              className="tap-target flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+              onClick={() => handleModeSwitch("sell")}
+              className={`inline-flex items-center justify-center gap-1 rounded-lg px-3 py-2 font-semibold transition-colors cursor-pointer ${
+                mode === "sell"
+                  ? "bg-[#B45309] text-white shadow-xs"
+                  : "text-zinc-600 hover:text-zinc-900"
+              }`}
             >
-              <span className="truncate">{category}</span>
-              <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+              <Store className="h-3.5 w-3.5" />
+              <span>Sell Harvest (+)</span>
             </button>
-            {catOpen && (
-              <div className="absolute left-0 z-30 mt-1.5 w-full rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => {
-                      setCategory(cat);
-                      setCatOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer ${
-                      category === cat
-                        ? "bg-emerald-50 font-semibold text-[#047857]"
-                        : "text-zinc-700 hover:bg-zinc-50"
-                    }`}
-                  >
-                    <span>{cat}</span>
-                    {category === cat && <Check className="h-3.5 w-3.5" />}
-                  </button>
-                ))}
+          </div>
+        </div>
+
+        {mode !== "sell" ? (
+          <form onSubmit={handleAddEntry} className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+              {/* Category Custom Dropdown */}
+              <div ref={catRef} className="relative space-y-1 lg:col-span-4">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Category", "श्रेणी", "বিভাগ")}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setCatOpen((o) => !o)}
+                  aria-expanded={catOpen}
+                  aria-label="Select Entry Category"
+                  className="tap-target flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+                >
+                  <span className="truncate">{category}</span>
+                  <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+                </button>
+                {catOpen && (
+                  <div className="absolute left-0 z-30 mt-1.5 w-full rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+                    {activeCategoryList.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          setCategory(cat);
+                          setCatOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer ${
+                          category === cat
+                            ? "bg-emerald-50 font-semibold text-[#047857]"
+                            : "text-zinc-700 hover:bg-zinc-50"
+                        }`}
+                      >
+                        <span>{cat}</span>
+                        {category === cat && <Check className="h-3.5 w-3.5" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          {/* Description */}
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder={t(
-              "Item (e.g. Urea 2 bags or Paddy sale)",
-              "বিবরণ (যেমন: ইউরিয়া ২ বস্তা বা ধান বিক্রয়)"
-            )}
-            required
-            className="lg:col-span-3 rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
-          />
+              {/* Description */}
+              <div className="space-y-1 lg:col-span-4">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Item Description", "विवरण", "বিবরণ")}
+                </label>
+                <input
+                  type="text"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={tr(
+                    "e.g. Urea 2 bags or Krishak Bandhu",
+                    "जैसे: यूरिया 2 बोरी",
+                    "যেমন: ইউরিয়া ২ বস্তা"
+                  )}
+                  required
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
 
-          {/* Amount */}
-          <input
-            type="number"
-            min={1}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="₹ Amount"
-            required
-            className="lg:col-span-1 rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
-          />
+              {/* Amount */}
+              <div className="space-y-1 lg:col-span-2">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Amount (₹)", "राशि (₹)", "টাকা (₹)")}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="1200"
+                  required
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
 
-          {/* Date + Add Button */}
-          <div className="lg:col-span-2 flex gap-2">
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-2.5 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="tap-target shrink-0 inline-flex items-center justify-center gap-1 rounded-xl bg-[#047857] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{t("Add Entry", "যোগ")}</span>
-            </button>
-          </div>
-        </form>
+              {/* Date */}
+              <div className="space-y-1 lg:col-span-2">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Date", "दिनांक", "তারিখ")}
+                </label>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                className="tap-target inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#047857] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                <span>{tr("Add Entry", "एंट्री जोड़ें", "এন্ট্রি যোগ করুন")}</span>
+              </button>
+            </div>
+          </form>
+        ) : (
+          /* Dedicated Sell Harvest (+) Form */
+          <form onSubmit={handleRecordHarvestSale} className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+              {/* Crop Sold Custom Dropdown */}
+              <div ref={sellCropRef} className="relative space-y-1 lg:col-span-4">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Crop Sold", "बेची गई फसल", "বিক্রিত ফসল")}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setSellCropOpen((o) => !o)}
+                  className="tap-target flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+                >
+                  <span className="truncate">{sellCrop}</span>
+                  <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+                </button>
+                {sellCropOpen && (
+                  <div className="absolute left-0 z-30 mt-1.5 w-full rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+                    {SELL_CROPS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => {
+                          setSellCrop(c);
+                          setSellCropOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer ${
+                          sellCrop === c
+                            ? "bg-emerald-50 font-semibold text-[#047857]"
+                            : "text-zinc-700 hover:bg-zinc-50"
+                        }`}
+                      >
+                        <span>{c}</span>
+                        {sellCrop === c && <Check className="h-3.5 w-3.5" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Quantity (Quintals) */}
+              <div className="space-y-1 lg:col-span-2">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Quantity (Qtl)", "मात्रा (क्विं.)", "পরিমাণ (কুই.)")}
+                </label>
+                <input
+                  type="number"
+                  min={0.5}
+                  step={0.5}
+                  value={sellQty}
+                  onChange={(e) => setSellQty(e.target.value)}
+                  required
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              {/* Sale Rate (₹ / Qtl) */}
+              <div className="space-y-1 lg:col-span-2">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Sale Rate (₹/Qtl)", "दर (₹/क्विं.)", "দর (₹/কুই.)")}
+                </label>
+                <input
+                  type="number"
+                  min={100}
+                  value={sellRate}
+                  onChange={(e) => setSellRate(e.target.value)}
+                  required
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              {/* Buyer / Mandi Name */}
+              <div className="space-y-1 lg:col-span-2">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Buyer / Mandi", "खरीदार / मंडी", "ক্রেতা / মান্ডি")}
+                </label>
+                <input
+                  type="text"
+                  value={sellBuyer}
+                  onChange={(e) => setSellBuyer(e.target.value)}
+                  placeholder="Memari Mandi"
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              {/* Date */}
+              <div className="space-y-1 lg:col-span-2">
+                <label className="text-xs font-semibold text-zinc-700">
+                  {tr("Date", "दिनांक", "তারিখ")}
+                </label>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/50 px-4 py-3">
+              <div className="space-y-1.5">
+                <div className="text-xs text-zinc-700">
+                  {tr("Total Sale Revenue:", "कुल बिक्री आय:", "মোট বিক্রয় আয়:")}{" "}
+                  <strong className="font-mono text-base font-bold text-[#047857] tabular-nums">
+                    +₹{sellTotalRevenue.toLocaleString("en-IN")}
+                  </strong>
+                </div>
+                <label className="inline-flex items-center gap-2 text-[11px] text-zinc-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={syncToMandi}
+                    onChange={(e) => setSyncToMandi(e.target.checked)}
+                    className="h-3.5 w-3.5 accent-[#047857]"
+                  />
+                  <span>
+                    {tr(
+                      "Also record in Direct Mandi Sale Listings",
+                      "सीधी मंडी बिक्री सूची में भी जोड़ें",
+                      "সরাসরি মান্ডি বিক্রয় তালিকায় যোগ করুন"
+                    )}
+                  </span>
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                <span>
+                  Record Harvest Sale (+₹{sellTotalRevenue.toLocaleString("en-IN")})
+                </span>
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       {/* 3. Itemized Spend & Income History */}
       <div className="agro-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-bold text-[#111814]">
-            {t("Transaction History", "লেনদেনের তালিকা")}
+            {tr("Transaction History", "लेन-देन इतिहास", "লেনদেনের তালিকা")}
           </h3>
 
-          {/* Filter Pills */}
+          {/* Filter Pills: All | Sales | Income | Spend */}
           <div className="flex items-center gap-1 rounded-full border border-zinc-200 bg-[#F7F9F8] p-1 text-xs">
-            {(["all", "income", "spend"] as const).map((f) => (
+            {(["all", "sales", "income", "spend"] as const).map((f) => (
               <button
                 key={f}
                 type="button"
@@ -461,10 +737,12 @@ export function ProfitSpendTracker() {
                 }`}
               >
                 {f === "all"
-                  ? t("All", "সব")
-                  : f === "income"
-                    ? t("Income", "আয়")
-                    : t("Spend", "খরচ")}
+                  ? tr("All", "सभी", "সব")
+                  : f === "sales"
+                    ? tr("Sales", "बिक्री", "বিক্রয়")
+                    : f === "income"
+                      ? tr("Income", "आय", "আয়")
+                      : tr("Spend", "खर्च", "খরচ")}
               </button>
             ))}
           </div>
@@ -475,14 +753,14 @@ export function ProfitSpendTracker() {
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-zinc-200 text-zinc-500">
-                <th className="pb-2.5 font-semibold">{t("Date", "তারিখ")}</th>
-                <th className="pb-2.5 font-semibold">{t("Description", "বিবরণ")}</th>
-                <th className="pb-2.5 font-semibold">{t("Category", "বিভাগ")}</th>
+                <th className="pb-2.5 font-semibold">{tr("Date", "दिनांक", "তারিখ")}</th>
+                <th className="pb-2.5 font-semibold">{tr("Description", "विवरण", "বিবরণ")}</th>
+                <th className="pb-2.5 font-semibold">{tr("Category", "श्रेणी", "বিভাগ")}</th>
                 <th className="pb-2.5 font-semibold text-right">
-                  {t("Amount (₹)", "পরিমাণ (₹)")}
+                  {tr("Amount (₹)", "राशि (₹)", "পরিমাণ (₹)")}
                 </th>
                 <th className="pb-2.5 font-semibold text-right">
-                  {t("Action", "মুছুন")}
+                  {tr("Action", "हटाएं", "মুছুন")}
                 </th>
               </tr>
             </thead>
@@ -566,7 +844,7 @@ export function ProfitSpendTracker() {
 
         {filteredEntries.length === 0 && (
           <div className="py-8 text-center text-xs text-zinc-400">
-            {t("No matching transactions.", "কোনো লেনদেন পাওয়া যায়নি।")}
+            {tr("No matching transactions.", "कोई लेन-देन नहीं मिला।", "কোনো লেনদেন পাওয়া যায়নি।")}
           </div>
         )}
       </div>

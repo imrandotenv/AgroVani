@@ -67,6 +67,7 @@ function generateLocalReply(
 ): {
   reply: string;
   navigateTo?: string;
+  resolvedAgent: AgentId;
 } {
   const q = query.toLowerCase();
 
@@ -81,6 +82,7 @@ function generateLocalReply(
     q.includes("স্প্রে")
   ) {
     return {
+      resolvedAgent: "sathi",
       reply:
         lang === "hi"
           ? "छिड़काव से पहले हवा की गति (< 12 km/h) और बारिश की जांच के लिए मैं लाइव मौसम और रडार टैब खोल रहा हूँ।"
@@ -127,6 +129,7 @@ function generateLocalReply(
     const mopKg = (rate.mopKgPerBigha * bigha).toFixed(1);
 
     return {
+      resolvedAgent: "sathi",
       reply:
         lang === "hi"
           ? `${bigha} बीघा ${rate.hiName} के लिए: बीज ${seedKg} kg | यूरिया ${ureaKg} kg | SSP ${sspKg} kg | MOP ${mopKg} kg। बीज और खाद कैलकुलेटर खोल रहा हूँ।`
@@ -149,6 +152,7 @@ function generateLocalReply(
     q.includes("ব্লাস্ট")
   ) {
     return {
+      resolvedAgent: "sathi",
       reply:
         lang === "hi"
           ? "आलू झुलसा या धान ब्लास्ट के लिए मैन्कोजेब 75% WP (2.5 g/L) या ट्राइसाइक्लाजोल (0.6 g/L) का छिड़काव करें। फसल डॉक्टर खोल रहा हूँ।"
@@ -170,6 +174,7 @@ function generateLocalReply(
     q.includes("দর")
   ) {
     return {
+      resolvedAgent: "vai",
       reply:
         lang === "hi"
           ? "आज मेमारी मंडी में स्वर्ण धान ₹2,340/क्विंटल और तारकेश्वर में ज्योति आलू ₹1,680/क्विंटल है। लाइव मंडी टैब खोल रहा हूँ।"
@@ -190,6 +195,7 @@ function generateLocalReply(
     q.includes("লাভ")
   ) {
     return {
+      resolvedAgent: "vai",
       reply:
         lang === "hi"
           ? "आपकी कुल कमाई, खर्च और शुद्ध मुनाफा देखने के लिए प्रॉफिट एंड स्पेंड ट्रैकर खोल रहा हूँ।"
@@ -209,6 +215,7 @@ function generateLocalReply(
     q.includes("কৃষক")
   ) {
     return {
+      resolvedAgent: "vai",
       reply:
         lang === "hi"
           ? "कृषक बंधु योजना में 1 एकड़ या अधिक भूमि पर ₹10,000/वर्ष (दो किश्तों में) और पीएम-किसान में ₹6,000/वर्ष सीधे बैंक खाते में मिलते हैं।"
@@ -220,6 +227,7 @@ function generateLocalReply(
 
   if (agent === "sathi") {
     return {
+      resolvedAgent: "sathi",
       reply:
         lang === "hi"
           ? "नमस्ते! मैं एग्रो साथी हूँ। 23 जिलों के मौसम, बीघा के हिसाब से खाद (NPK) या फसल रोग के बारे में पूछें।"
@@ -230,6 +238,7 @@ function generateLocalReply(
   }
 
   return {
+    resolvedAgent: "vai",
     reply:
       lang === "hi"
         ? "नमस्ते! मैं एग्रो भाई हूँ। मंडी भाव, सीधी FPO बिक्री, कुल मुनाफा और किसान योजनाओं के बारे में पूछें।"
@@ -242,7 +251,8 @@ function generateLocalReply(
 export function DualAiDock() {
   const router = useRouter();
   const { lang, setLang, tr } = useLanguage();
-  const [openAgent, setOpenAgent] = useState<AgentId | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeAgent, setActiveAgent] = useState<AgentId>("sathi");
   const [histories, setHistories] = useState<Record<AgentId, ChatMessage[]>>({
     sathi: [
       {
@@ -281,14 +291,26 @@ export function DualAiDock() {
         // ignore
       }
     });
-    return () => cancelAnimationFrame(id);
+    const onOpenAi = (e: Event) => {
+      const custom = e as CustomEvent<{ agent?: AgentId }>;
+      if (custom.detail?.agent) {
+        setActiveAgent(custom.detail.agent);
+      }
+      setIsOpen(true);
+    };
+
+    window.addEventListener("agronova:open-ai", onOpenAi);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("agronova:open-ai", onOpenAi);
+    };
   }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [histories, openAgent]);
+  }, [histories, isOpen, activeAgent]);
 
   const speechLang =
     lang === "hi" ? "hi-IN" : lang === "bn" ? "bn-IN" : "en-IN";
@@ -303,10 +325,16 @@ export function DualAiDock() {
   };
 
   const handleSend = async (customText?: string) => {
-    if (!openAgent) return;
     const text = (customText ?? input).trim();
     if (!text) return;
     if (!customText) setInput("");
+
+    let targetAgent = activeAgent;
+    const localPreview = generateLocalReply(activeAgent, text, lang);
+    if (localPreview.resolvedAgent !== activeAgent) {
+      targetAgent = localPreview.resolvedAgent;
+      setActiveAgent(targetAgent);
+    }
 
     const userMsg: ChatMessage = {
       id: nextId("u"),
@@ -315,7 +343,7 @@ export function DualAiDock() {
     };
     setHistories((prev) => ({
       ...prev,
-      [openAgent]: [...prev[openAgent], userMsg],
+      [targetAgent]: [...prev[targetAgent], userMsg],
     }));
 
     setSending(true);
@@ -327,7 +355,7 @@ export function DualAiDock() {
         const targetLanguage =
           lang === "hi" ? "Hindi" : lang === "bn" ? "Bengali" : "English";
         const systemPrompt =
-          openAgent === "sathi"
+          targetAgent === "sathi"
             ? `You are Agro Sathi, an empathetic Indian agricultural field scientist. Keep answers under 3 short sentences. Language: ${targetLanguage}.`
             : `You are Agro Vai, an Indian mandi & rural finance advisor. Keep answers under 3 short sentences. Language: ${targetLanguage}.`;
 
@@ -359,9 +387,8 @@ export function DualAiDock() {
     }
 
     if (!replyText) {
-      const local = generateLocalReply(openAgent, text, lang);
-      replyText = local.reply;
-      navTarget = local.navigateTo;
+      replyText = localPreview.reply;
+      navTarget = localPreview.navigateTo;
     }
 
     const botMsg: ChatMessage = {
@@ -371,7 +398,7 @@ export function DualAiDock() {
     };
     setHistories((prev) => ({
       ...prev,
-      [openAgent]: [...prev[openAgent], botMsg],
+      [targetAgent]: [...prev[targetAgent], botMsg],
     }));
     setSending(false);
 
@@ -419,41 +446,37 @@ export function DualAiDock() {
     recognition.start();
   };
 
-  const isSathi = openAgent === "sathi";
+  const isSathi = activeAgent === "sathi";
   const presets = isSathi ? SATHI_PRESETS : VAI_PRESETS;
 
   return (
     <>
-      {/* Floating Bottom-Right Dual Pills */}
-      <div className="fixed bottom-24 right-4 z-50 flex flex-col sm:flex-row items-end gap-2 md:bottom-4 md:right-4">
-        <button
-          type="button"
-          onClick={() => setOpenAgent(openAgent === "sathi" ? null : "sathi")}
-          className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/95 px-4 py-2.5 text-xs font-semibold text-[#0369A1] shadow-lg backdrop-blur-md hover:bg-sky-50 transition-colors cursor-pointer"
-        >
-          <Sprout className="h-4 w-4" />
-          <span>Agro Sathi AI</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpenAgent(openAgent === "vai" ? null : "vai")}
-          className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/95 px-4 py-2.5 text-xs font-semibold text-[#B45309] shadow-lg backdrop-blur-md hover:bg-amber-50 transition-colors cursor-pointer"
-        >
-          <Store className="h-4 w-4" />
-          <span>Agro Vai AI</span>
-        </button>
-      </div>
+      {/* ONE Single Sleek Floating Button */}
+      <button
+        type="button"
+        onClick={() => setIsOpen((v) => !v)}
+        aria-label="Open Agro AI Assistant"
+        className="fixed bottom-20 right-4 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-emerald-200 bg-white/95 text-[#047857] shadow-lg backdrop-blur-md hover:bg-emerald-50 transition-colors cursor-pointer md:bottom-5 md:right-5 md:h-auto md:w-auto md:gap-2 md:px-4 md:py-2.5"
+      >
+        <span className="relative flex items-center justify-center">
+          <Sparkles className="h-5 w-5 md:h-4 md:w-4" />
+          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
+        </span>
+        <span className="hidden md:inline text-xs font-semibold text-[#111814]">
+          Agro AI
+        </span>
+      </button>
 
-      {/* Light-Mode Voice & Chat Drawer */}
-      {openAgent && (
+      {/* ONE Unified AI Assistant Popup Drawer */}
+      {isOpen && (
         <div
           role="dialog"
-          aria-label={isSathi ? "Agro Sathi AI Assistant" : "Agro Vai AI Assistant"}
-          className="fixed bottom-36 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col rounded-3xl border border-zinc-200 bg-white shadow-2xl md:bottom-20 md:right-6 overflow-hidden"
+          aria-label="Agro AI Unified Assistant"
+          className="fixed bottom-40 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col rounded-3xl border border-zinc-200 bg-white shadow-2xl md:bottom-20 md:right-5 overflow-hidden"
         >
           {/* Drawer Header */}
           <div
-            className={`flex items-center justify-between px-4 py-3.5 text-white ${
+            className={`flex items-center justify-between px-4 py-3 text-white transition-colors ${
               isSathi ? "bg-[#0369A1]" : "bg-[#B45309]"
             }`}
           >
@@ -465,13 +488,12 @@ export function DualAiDock() {
                 </h3>
                 <p className="text-[10px] text-white/85">
                   {isSathi
-                    ? tr("Crops · Weather · Doctor", "फसल · मौसम · डॉक्टर", "ফসল · আবহাওয়া · ডাক্তার")
-                    : tr("Mandi · FPO · Schemes", "मंडी · FPO · योजनाएं", "মান্ডি · FPO · কৃষক বন্ধু")}
+                    ? tr("Crop & Weather", "फसल और मौसम", "ফসল ও আবহাওয়া")
+                    : tr("Mandi & Schemes", "मंडी और योजनाएं", "মান্ডি ও প্রকল্প")}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-1">
-              {/* Drawer Language Switcher */}
               <div className="flex items-center rounded-full bg-white/15 p-0.5 text-[10px]">
                 {(["en", "hi", "bn"] as const).map((l) => (
                   <button
@@ -496,13 +518,41 @@ export function DualAiDock() {
               </button>
               <button
                 type="button"
-                onClick={() => setOpenAgent(null)}
+                onClick={() => setIsOpen(false)}
                 aria-label="Close AI drawer"
                 className="rounded-full p-1.5 hover:bg-white/15 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
+          </div>
+
+          {/* Internal Mode Tabs: Agro Sathi | Agro Vai */}
+          <div className="grid grid-cols-2 gap-1 border-b border-zinc-200 bg-zinc-50 p-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveAgent("sathi")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
+                isSathi
+                  ? "bg-white text-[#0369A1] shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-800"
+              }`}
+            >
+              <Sprout className="h-3.5 w-3.5" />
+              <span>Agro Sathi (Crop)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveAgent("vai")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
+                !isSathi
+                  ? "bg-white text-[#B45309] shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-800"
+              }`}
+            >
+              <Store className="h-3.5 w-3.5" />
+              <span>Agro Vai (Mandi)</span>
+            </button>
           </div>
 
           {showKeyInput && (
@@ -527,9 +577,9 @@ export function DualAiDock() {
           {/* Chat History */}
           <div
             ref={scrollRef}
-            className="flex max-h-64 min-h-[200px] flex-col gap-2.5 overflow-y-auto p-4 bg-[#F7F9F8]"
+            className="flex max-h-60 min-h-[190px] flex-col gap-2.5 overflow-y-auto p-4 bg-[#F7F9F8]"
           >
-            {histories[openAgent].map((m) => (
+            {histories[activeAgent].map((m) => (
               <div
                 key={m.id}
                 className={`flex flex-col max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${

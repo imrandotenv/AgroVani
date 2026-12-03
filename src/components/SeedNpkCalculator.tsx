@@ -84,12 +84,16 @@ export function SeedNpkCalculator() {
     `${activeCrop.name} NPK (${safeBigha.toFixed(1)} Bigha): Urea ${ureaKg}kg, SSP ${sspKg}kg, MOP ${mopKg}kg`
   );
 
+  const estimatedFertCost = Math.round(
+    Number(ureaKg) * 6 + Number(sspKg) * 10 + Number(mopKg) * 34
+  );
+
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
       {/* Left Bento Card: Input Controls */}
       <form
         onSubmit={handleCalculate}
-        className="agro-card p-6 lg:col-span-5 flex flex-col justify-between space-y-6"
+        className="agro-card p-6 lg:col-span-5 space-y-5"
       >
         <div className="space-y-5">
           <div>
@@ -203,6 +207,34 @@ export function SeedNpkCalculator() {
                 className="w-20 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-center font-mono text-sm font-bold text-[#111814] tabular-nums focus:border-[#047857] focus:outline-none"
               />
             </div>
+
+            {/* Quick Bigha Presets */}
+            <div className="flex flex-wrap gap-1.5 pt-2">
+              {[1, 3, 5, 10].map((presetVal) => (
+                <button
+                  key={presetVal}
+                  type="button"
+                  onClick={() => handleBighaChange(presetVal)}
+                  className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
+                    bighaInput === presetVal
+                      ? "border-[#047857] bg-[#047857] text-white"
+                      : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300"
+                  }`}
+                >
+                  {presetVal} Bigha
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Estimated Fertilizer Cost Summary */}
+          <div className="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-4 py-2.5 text-xs">
+            <span className="text-zinc-600">
+              {tr("Est. Fertilizer Cost", "अनुमानित खाद खर्च", "আনুমানিক সার খরচ")}
+            </span>
+            <strong className="font-mono font-bold text-[#047857] tabular-nums">
+              ~₹{estimatedFertCost.toLocaleString("en-IN")}
+            </strong>
           </div>
         </div>
 

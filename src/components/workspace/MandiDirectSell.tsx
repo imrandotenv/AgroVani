@@ -1,0 +1,463 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Store,
+  Plus,
+  Trash2,
+  TrendingUp,
+  TrendingDown,
+  ChevronDown,
+  Check,
+  CheckCircle2,
+  Gavel,
+} from "lucide-react";
+import { INITIAL_MANDI_RATES, WB_DISTRICTS } from "@/data/wbDistricts";
+import { useLanguage } from "@/context/LanguageContext";
+import { useIdentity } from "@/context/IdentityContext";
+
+export interface FpoLot {
+  id: string;
+  crop: string;
+  quantityQtl: number;
+  askPrice: number;
+  district: string;
+  sellerUid: string;
+  createdAt: string;
+  status?: "active" | "sold";
+  buyerBid?: number;
+}
+
+const LOTS_KEY = "agronova_fpo_lots_v1";
+const LEDGER_KEY = "agronova_ledger_v1";
+
+export function MandiDirectSell() {
+  const { lang, tr } = useLanguage();
+  const { identity } = useIdentity();
+
+  const [lots, setLots] = useState<FpoLot[]>([]);
+  const [crop, setCrop] = useState("Swarna Paddy");
+  const [quantityQtl, setQuantityQtl] = useState("25");
+  const [askPrice, setAskPrice] = useState("2380");
+  const [district, setDistrict] = useState(identity.district || "Purba Bardhaman");
+  const [districtOpen, setDistrictOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const districtRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      try {
+        const raw = window.localStorage.getItem(LOTS_KEY);
+        if (raw) {
+          setLots(JSON.parse(raw));
+        } else {
+          const seed: FpoLot[] = [
+            {
+              id: "lot-seed-1",
+              crop: "Gobindobhog Paddy (Grade A)",
+              quantityQtl: 40,
+              askPrice: 3650,
+              district: "Purba Bardhaman",
+              sellerUid: "AN-SLR-WB-B74K2M",
+              createdAt: "Today",
+              status: "active",
+            },
+          ];
+          setLots(seed);
+          window.localStorage.setItem(LOTS_KEY, JSON.stringify(seed));
+        }
+      } catch {
+        // ignore
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (districtRef.current && !districtRef.current.contains(e.target as Node)) {
+        setDistrictOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, []);
+
+  const saveLots = (next: FpoLot[]) => {
+    setLots(next);
+    try {
+      window.localStorage.setItem(LOTS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handlePublishLot = (e: React.FormEvent) => {
+    e.preventDefault();
+    const qty = Number(quantityQtl);
+    const price = Number(askPrice);
+    if (!crop.trim() || qty <= 0 || price <= 0) return;
+    const nextLot: FpoLot = {
+      id: `lot-${Date.now()}`,
+      crop: crop.trim(),
+      quantityQtl: qty,
+      askPrice: price,
+      district,
+      sellerUid: identity.uid,
+      createdAt: "Just now",
+      status: "active",
+    };
+    saveLots([nextLot, ...lots]);
+    setNotice(
+      tr(
+        `Published ${qty} Qtl ${crop.trim()} lot in ${district}.`,
+        `${district} में ${qty} क्विंटल ${crop.trim()} लॉट प्रकाशित।`,
+        `${district}-এ ${qty} কুইন্টাল ${crop.trim()} লট প্রকাশিত হয়েছে।`
+      )
+    );
+  };
+
+  const handleRequestBid = (id: string) => {
+    const next = lots.map((lot) => {
+      if (lot.id !== id) return lot;
+      const bid = lot.askPrice + 45;
+      return { ...lot, buyerBid: bid };
+    });
+    saveLots(next);
+  };
+
+  const handleMarkAsSold = (lot: FpoLot) => {
+    const salePrice = lot.buyerBid || lot.askPrice;
+    const totalRevenue = Math.round(lot.quantityQtl * salePrice);
+
+    try {
+      const raw = window.localStorage.getItem(LEDGER_KEY);
+      const existing = raw ? (JSON.parse(raw) as unknown[]) : [];
+      const newEntry = {
+        id: `tx-sale-${Date.now()}`,
+        type: "income",
+        category: "Harvest Sale",
+        description: `${lot.crop} (${lot.quantityQtl} Qtl @ ₹${salePrice}/Qtl · ${lot.district})`,
+        amount: totalRevenue,
+        date: new Date().toISOString().slice(0, 10),
+      };
+      window.localStorage.setItem(
+        LEDGER_KEY,
+        JSON.stringify([newEntry, ...existing])
+      );
+    } catch {
+      // ignore
+    }
+
+    const next = lots.map((item) =>
+      item.id === lot.id ? { ...item, status: "sold" as const } : item
+    );
+    saveLots(next);
+    setNotice(
+      tr(
+        `Marked sold! Logged +₹${totalRevenue.toLocaleString("en-IN")} to Profit & Spend Ledger.`,
+        `बिक्री दर्ज! +₹${totalRevenue.toLocaleString("en-IN")} मुनाफा खाते में जोड़ा गया।`,
+        `বিক্রয় সম্পন্ন! লাভের খাতায় +₹${totalRevenue.toLocaleString("en-IN")} যোগ হয়েছে।`
+      )
+    );
+  };
+
+  const handleDeleteLot = (id: string) => {
+    saveLots(lots.filter((l) => l.id !== id));
+  };
+
+  const estimatedTotal = Math.max(
+    0,
+    Math.round((Number(quantityQtl) || 0) * (Number(askPrice) || 0))
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Live Wholesale Mandi Table */}
+      <div className="agro-card p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
+              <Store className="h-4 w-4 text-[#047857]" />
+              <span>
+                {tr(
+                  "West Bengal Live Mandi Rates (₹ / Quintal)",
+                  "पश्चिम बंगाल लाइव मंडी भाव (₹ / क्विंटल)",
+                  "পশ্চিমবঙ্গ লাইভ মান্ডি দর (₹ / কুইন্টাল)"
+                )}
+              </span>
+            </h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              {tr(
+                "0% FPO commission direct trade benchmarks.",
+                "0% FPO कमीशन सीधा मंडी व्यापार भाव।",
+                "০% FPO কমিশন সরাসরি বিক্রয়ের বাজার দর।"
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[540px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-zinc-200 text-zinc-500">
+                <th className="pb-2.5 font-semibold">{tr("Crop", "फसल", "ফসল")}</th>
+                <th className="pb-2.5 font-semibold">
+                  {tr("Mandi / District", "मंडी / जिला", "মান্ডি / জেলা")}
+                </th>
+                <th className="pb-2.5 font-semibold">{tr("Grade", "ग्रेड", "গ্রেড")}</th>
+                <th className="pb-2.5 font-semibold text-right">
+                  {tr("Rate (₹/Qtl)", "भाव (₹/क्विं.)", "দর (₹/কুই.)")}
+                </th>
+                <th className="pb-2.5 font-semibold text-right">
+                  {tr("24h", "24 घंटे", "২৪ ঘ.")}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100">
+              {INITIAL_MANDI_RATES.map((m) => (
+                <tr key={m.id} className="hover:bg-zinc-50/70">
+                  <td className="py-3 font-semibold text-[#111814]">
+                    {lang === "bn" ? m.bnCrop : m.crop}
+                  </td>
+                  <td className="py-3 text-zinc-600">
+                    {m.mandi} · <span className="text-zinc-400">{m.district}</span>
+                  </td>
+                  <td className="py-3">
+                    <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700">
+                      {m.grade}
+                    </span>
+                  </td>
+                  <td className="py-3 text-right font-mono font-bold text-[#111814] tabular-nums">
+                    ₹{m.pricePerQtl.toLocaleString("en-IN")}
+                  </td>
+                  <td className="py-3 text-right font-mono tabular-nums">
+                    <span
+                      className={`inline-flex items-center gap-0.5 font-semibold ${
+                        m.changePct >= 0 ? "text-[#047857]" : "text-red-600"
+                      }`}
+                    >
+                      {m.changePct >= 0 ? (
+                        <TrendingUp className="h-3 w-3" />
+                      ) : (
+                        <TrendingDown className="h-3 w-3" />
+                      )}
+                      {m.changePct >= 0 ? "+" : ""}
+                      {m.changePct}%
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Direct FPO Lot Publisher (Spacious Responsive Grid) */}
+      <div className="agro-card p-6 space-y-5">
+        <div>
+          <h3 className="text-base font-bold text-[#111814]">
+            {tr(
+              "Publish Direct FPO Sale Lot (0% Middleman)",
+              "सीधा FPO बिक्री लॉट प्रकाशित करें (0% बिचौलिया)",
+              "সরাসরি FPO বিক্রয় লট প্রকাশ করুন"
+            )}
+          </h3>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            {tr(
+              "List your harvest directly to verified FPO buyers and log completed sales straight to your Profit Ledger.",
+              "सत्यापित FPO खरीदारों को अपनी फसल सीधे बेचें और बिक्री मुनाफा खाते में जोड़ें।",
+              "যাচাইকৃত FPO ক্রেতাদের কাছে সরাসরি ফসল বিক্রি করুন।"
+            )}
+          </p>
+        </div>
+
+        <form onSubmit={handlePublishLot} className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-zinc-700">
+                {tr("Crop Name", "फसल का नाम", "ফসলের নাম")}
+              </label>
+              <input
+                type="text"
+                value={crop}
+                onChange={(e) => setCrop(e.target.value)}
+                placeholder="Swarna Paddy"
+                required
+                className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-zinc-700">
+                {tr("Quantity (Quintals)", "मात्रा (क्विंटल)", "পরিমাণ (কুইন্টাল)")}
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={quantityQtl}
+                onChange={(e) => setQuantityQtl(e.target.value)}
+                placeholder="25"
+                required
+                className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-zinc-700">
+                {tr("Expected Rate (₹ / Qtl)", "अपेक्षित भाव (₹ / क्विं.)", "প্রত্যাশিত দর (₹ / কুই.)")}
+              </label>
+              <input
+                type="number"
+                min={100}
+                value={askPrice}
+                onChange={(e) => setAskPrice(e.target.value)}
+                placeholder="2380"
+                required
+                className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+              />
+            </div>
+
+            {/* Custom Light-Mode District Dropdown (ZERO clipped pills) */}
+            <div ref={districtRef} className="relative space-y-1">
+              <label className="text-xs font-semibold text-zinc-700">
+                {tr("District", "जिला", "জেলা")}
+              </label>
+              <button
+                type="button"
+                onClick={() => setDistrictOpen((o) => !o)}
+                aria-expanded={districtOpen}
+                className="tap-target flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+              >
+                <span className="truncate">{district}</span>
+                <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+              </button>
+              {districtOpen && (
+                <div className="absolute right-0 z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+                  {WB_DISTRICTS.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => {
+                        setDistrict(d.name);
+                        setDistrictOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer ${
+                        district === d.name
+                          ? "bg-emerald-50 font-semibold text-[#047857]"
+                          : "text-zinc-700 hover:bg-zinc-50"
+                      }`}
+                    >
+                      <span>{d.name}</span>
+                      {district === d.name && <Check className="h-3.5 w-3.5" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 px-4 py-3">
+            <div className="text-xs text-zinc-700">
+              <span>{tr("Estimated Sale Value:", "अनुमानित बिक्री मूल्य:", "আনুমানিক বিক্রয় মূল্য:")} </span>
+              <strong className="font-mono text-base font-bold text-[#047857] tabular-nums">
+                ₹{estimatedTotal.toLocaleString("en-IN")}
+              </strong>
+            </div>
+            <button
+              type="submit"
+              className="tap-target inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#047857] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>
+                {tr("Publish Direct Sale Lot", "बिक्री लॉट प्रकाशित करें", "বিক্রয় লট প্রকাশ করুন")}
+              </span>
+            </button>
+          </div>
+        </form>
+
+        {notice && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
+            {notice}
+          </div>
+        )}
+
+        {/* Active Listings */}
+        <div className="space-y-2.5 pt-2">
+          {lots.map((lot) => (
+            <div
+              key={lot.id}
+              className="flex flex-col gap-3 rounded-2xl border border-zinc-200/80 bg-[#F7F9F8] p-4 text-xs sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-bold text-[#111814]">{lot.crop}</span>
+                  {lot.status === "sold" && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-[#047857]">
+                      <CheckCircle2 className="h-3 w-3" />
+                      SOLD
+                    </span>
+                  )}
+                  {lot.buyerBid && lot.status !== "sold" && (
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#B45309] tabular-nums">
+                      FPO Bid: ₹{lot.buyerBid.toLocaleString("en-IN")}/Qtl
+                    </span>
+                  )}
+                </div>
+                <div className="text-[11px] text-zinc-500">
+                  {lot.district} ·{" "}
+                  <span className="font-mono text-emerald-700">{lot.sellerUid}</span>{" "}
+                  · {lot.createdAt}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <div className="mr-2 font-mono tabular-nums">
+                  <div className="font-bold text-[#111814]">
+                    ₹{lot.askPrice.toLocaleString("en-IN")}/Qtl
+                  </div>
+                  <div className="text-[11px] text-zinc-500">
+                    {lot.quantityQtl} Qtl · ₹
+                    {(lot.quantityQtl * lot.askPrice).toLocaleString("en-IN")}
+                  </div>
+                </div>
+
+                {lot.status !== "sold" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleRequestBid(lot.id)}
+                      className="tap-target inline-flex items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-[#B45309] hover:bg-amber-100 cursor-pointer"
+                    >
+                      <Gavel className="h-3.5 w-3.5" />
+                      <span>{tr("Request Buyer Bid", "बोली मंगाएं", "ক্রেতার দর নিন")}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleMarkAsSold(lot)}
+                      className="tap-target inline-flex items-center gap-1 rounded-xl bg-[#047857] px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>
+                        {tr("Mark as Sold → Ledger", "बिका हुआ दर्ज करें", "বিক্রিত → খাতা")}
+                      </span>
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleDeleteLot(lot.id)}
+                  aria-label="Delete Lot"
+                  className="tap-target inline-flex items-center justify-center rounded-xl border border-zinc-200 bg-white p-2 text-zinc-400 hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

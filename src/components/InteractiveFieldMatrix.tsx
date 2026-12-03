@@ -188,6 +188,7 @@ export function InteractiveFieldMatrix() {
   });
 
   const toggleFactor = (key: FactorKey) => {
+    if (factors[key] && activeCount === 1) return;
     capturePositions();
     setFactors((prev) => ({ ...prev, [key]: !prev[key] }));
   };
@@ -276,7 +277,7 @@ export function InteractiveFieldMatrix() {
         <table className="w-full min-w-[680px] text-left text-xs">
           <thead>
             <tr className="border-b border-zinc-200 text-zinc-500">
-              <th className="pb-3 font-semibold">{tr("District", "जिला", "জেলা")}</th>
+              <th className="sticky left-0 z-10 bg-white pb-3 pr-3 font-semibold">{tr("District", "जिला", "জেলা")}</th>
               <th className="pb-3 font-semibold">{tr("Primary Crop", "मुख्य फसल", "প্রধান ফসল")}</th>
               <th className="pb-3 font-semibold">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</th>
               <th className="pb-3 font-semibold">{tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}</th>
@@ -301,7 +302,7 @@ export function InteractiveFieldMatrix() {
                 }
                 className="group cursor-pointer hover:bg-emerald-50/40 transition-colors"
               >
-                <td className="py-3.5 font-bold text-[#111814]">
+                <td className="sticky left-0 z-10 bg-white group-hover:bg-emerald-50/40 py-3.5 pr-3 font-bold text-[#111814] transition-colors">
                   <span className="inline-flex items-center gap-1.5 group-hover:text-[#047857]">
                     <span>{lang === "bn" ? row.bnName : row.name}</span>
                     <ArrowUpRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />

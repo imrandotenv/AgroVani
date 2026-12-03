@@ -27,6 +27,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         const saved = window.localStorage.getItem("agronova_lang");
         if (saved === "en" || saved === "hi" || saved === "bn") {
           setLangState(saved);
+          document.documentElement.dataset.lang = saved;
+        } else {
+          document.documentElement.dataset.lang = "en";
         }
       } catch {
         // ignore
@@ -37,6 +40,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setLang = (next: AppLanguage) => {
     setLangState(next);
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.lang = next;
+    }
     try {
       window.localStorage.setItem("agronova_lang", next);
     } catch {

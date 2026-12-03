@@ -12,6 +12,7 @@ import {
   Volume2,
   Leaf,
   FlaskConical,
+  Sparkles,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { analyzeLeafCanvas, LeafAnalysisResult } from "@/lib/leafGuard";
@@ -26,7 +27,7 @@ interface LiveCameraCaptureProps {
 }
 
 export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) {
-  const { lang, t } = useLanguage();
+  const { lang, tr } = useLanguage();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -62,8 +63,9 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
       !navigator.mediaDevices.getUserMedia
     ) {
       setCameraError(
-        t(
-          "Camera API unavailable in this browser. Use Upload Leaf Photo below.",
+        tr(
+          "Camera API unavailable in this browser. Use Upload Leaf Photo or Try Sample Paddy Leaf below.",
+          "इस ब्राउज़र में कैमरा उपलब्ध नहीं है। नीचे पत्ती की फोटो अपलोड करें।",
           "এই ব্রাউজারে ক্যামেরা API উপলব্ধ নয়। নিচে পাতার ছবি আপলোড করুন।"
         )
       );
@@ -85,8 +87,9 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
       });
     } catch {
       setCameraError(
-        t(
-          "Camera permission denied or no webcam detected. Use the instant leaf photo picker below.",
+        tr(
+          "Camera permission denied or no webcam detected. Use Upload Leaf Photo or Try Sample Paddy Leaf.",
+          "कैमरा अनुमति नहीं मिली। नीचे फोटो अपलोड करें या नमूना धान पत्ती आज़माएं।",
           "ক্যামেরা অনুমতি দেওয়া হয়নি বা ওয়েবক্যাম পাওয়া যায়নি। নিচের ফটো পিকার ব্যবহার করুন।"
         )
       );
@@ -127,6 +130,26 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     runLeafGuard(canvas);
     stopAllTracks();
+  };
+
+  const handleSampleLeaf = () => {
+    stopAllTracks();
+    setCameraError(null);
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const maxW = 640;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      runLeafGuard(canvas);
+    };
+    img.src = "/images/crop-doctor-leaf.jpg";
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -170,18 +193,19 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
       <div>
         <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
           <Camera className="h-4 w-4 text-[#047857]" />
-          <span>{t("Live Camera Leaf Scanner", "লাইভ ক্যামেরা পাতা স্ক্যানার")}</span>
+          <span>{tr("Live Camera Leaf Scanner", "लाइव कैमरा पत्ती स्कैनर", "লাইভ ক্যামেরা পাতা স্ক্যানার")}</span>
         </h2>
         <p className="mt-1 text-xs text-zinc-500">
-          {t(
-            "Point your camera at a crop leaf in daylight or upload a leaf photo.",
+          {tr(
+            "Point your camera at a crop leaf in daylight, upload a photo, or try a sample paddy leaf.",
+            "दिन की रोशनी में फसल की पत्ती पर कैमरा रखें, फोटो अपलोड करें या नमूना पत्ती जांचें।",
             "দিনের আলোয় ফসলের পাতার দিকে ক্যামেরা ধরুন বা ছবি আপলোড করুন।"
           )}
         </p>
       </div>
 
       {/* Primary Action Buttons */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         {!streaming ? (
           <button
             type="button"
@@ -189,7 +213,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors cursor-pointer"
           >
             <Camera className="h-4 w-4" />
-            <span>{t("Open Live Camera", "লাইভ ক্যামেরা খুলুন")}</span>
+            <span>{tr("Open Live Camera", "लाइव कैमरा खोलें", "লাইভ ক্যামেরা খুলুন")}</span>
           </button>
         ) : (
           <>
@@ -199,7 +223,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
               className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
             >
               <Camera className="h-3.5 w-3.5" />
-              <span>{t("Capture Leaf", "ছবি তুলুন")}</span>
+              <span>{tr("Capture Leaf", "फोटो लें", "ছবি তুলুন")}</span>
             </button>
             <button
               type="button"
@@ -207,7 +231,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
               className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>{t("Switch Camera (Front/Rear)", "ক্যামেরা বদলান")}</span>
+              <span>{tr("Switch Camera (Front/Rear)", "कैमरा बदलें", "ক্যামেরা বদলান")}</span>
             </button>
             <button
               type="button"
@@ -215,14 +239,14 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
               className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
             >
               <StopCircle className="h-3.5 w-3.5" />
-              <span>{t("Stop Camera", "বন্ধ করুন")}</span>
+              <span>{tr("Stop Camera", "बंद करें", "বন্ধ করুন")}</span>
             </button>
           </>
         )}
 
         <label className="tap-target inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50 cursor-pointer">
           <Upload className="h-4 w-4 text-[#047857]" />
-          <span>{t("Upload Leaf Photo", "পাতার ছবি আপলোড")}</span>
+          <span>{tr("Upload Leaf Photo", "पत्ती फोटो अपलोड", "পাতার ছবি আপলোড")}</span>
           <input
             type="file"
             accept="image/*"
@@ -231,7 +255,39 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             className="hidden"
           />
         </label>
+
+        <button
+          type="button"
+          onClick={handleSampleLeaf}
+          className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+        >
+          <Sparkles className="h-3.5 w-3.5" />
+          <span>{tr("Try Sample Paddy Leaf", "नमूना धान पत्ती जांचें", "নমুনা ধান পাতা")}</span>
+        </button>
       </div>
+
+      {/* Dashed Daylight Capture Guide (when idle) */}
+      {!streaming && !capturedUrl && (
+        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 bg-[#F7F9F8] px-6 py-10 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100/80 text-[#047857]">
+            <Leaf className="h-6 w-6" />
+          </span>
+          <div className="mt-3 text-xs font-bold text-[#111814]">
+            {tr(
+              "Daylight Leaf Framing Guide",
+              "दिन की रोशनी में पत्ती फ्रेम करें",
+              "দিনের আলোয় পাতা ফ্রেমে রাখুন"
+            )}
+          </div>
+          <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-zinc-500">
+            {tr(
+              "Center a single leaf 15–20 cm from your camera. Non-leaf screenshots and logos are automatically blocked.",
+              "कैमरे से 15–20 सेमी दूर एक पत्ती रखें। गैर-पत्ती चित्र स्वचालित रूप से ब्लॉक हो जाते हैं।",
+              "ক্যামেরা থেকে ১৫–২০ সেমি দূরে একটি পাতা রাখুন।"
+            )}
+          </p>
+        </div>
+      )}
 
       {/* Live Video Viewfinder with Framing Reticle */}
       {streaming && (
@@ -269,7 +325,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
           </div>
           <label className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-900 cursor-pointer">
             <Upload className="h-3.5 w-3.5" />
-            <span>{t("Pick Leaf Photo Now", "এখনই ছবি বাছুন")}</span>
+            <span>{tr("Pick Leaf Photo Now", "अभी फोटो चुनें", "এখনই ছবি বাছুন")}</span>
             <input
               type="file"
               accept="image/*"
@@ -286,7 +342,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
           <div>
-            <div className="font-bold">{t("Scan Rejected", "স্ক্যান বাতিল")}</div>
+            <div className="font-bold">{tr("Scan Rejected", "स्कैन अस्वीकृत", "স্ক্যান বাতিল")}</div>
             <p className="mt-0.5">{analysis.message}</p>
           </div>
         </div>
@@ -302,7 +358,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
               </span>
             </div>
             <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#047857] tabular-nums">
-              {analysis.confidencePct}% {t("Match", "মিল")}
+              {analysis.confidencePct}% {tr("Match", "मिलान", "মিল")}
             </span>
           </div>
 
@@ -310,14 +366,14 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             <div className="rounded-xl border border-sky-200 bg-white p-3 text-xs">
               <div className="flex items-center gap-1 font-bold text-[#0369A1]">
                 <FlaskConical className="h-3.5 w-3.5" />
-                <span>{t("Chemical Remedy", "রাসায়নিক প্রতিকার")}</span>
+                <span>{tr("Chemical Remedy", "रासायनिक उपचार", "রাসায়নিক প্রতিকার")}</span>
               </div>
               <p className="mt-1 text-zinc-700">{analysis.chemicalRemedy}</p>
             </div>
             <div className="rounded-xl border border-emerald-200 bg-white p-3 text-xs">
               <div className="flex items-center gap-1 font-bold text-[#047857]">
                 <Leaf className="h-3.5 w-3.5" />
-                <span>{t("Organic Remedy", "জৈব প্রতিকার")}</span>
+                <span>{tr("Organic Remedy", "जैविक उपचार", "জৈব প্রতিকার")}</span>
               </div>
               <p className="mt-1 text-zinc-700">{analysis.organicRemedy}</p>
             </div>
@@ -329,7 +385,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-[#111814] hover:bg-zinc-50 cursor-pointer"
           >
             <Volume2 className="h-3.5 w-3.5 text-[#047857]" />
-            <span>{t("Listen Audio (EN / Bangla)", "অডিও শুনুন")}</span>
+            <span>{tr("Listen Audio (EN / हिन्दी / বাংলা)", "ऑडियो सुनें", "অডিও শুনুন")}</span>
           </button>
         </div>
       )}

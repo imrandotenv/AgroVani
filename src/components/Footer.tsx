@@ -14,7 +14,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative border-t border-zinc-200 bg-white pb-28 sm:pb-20 safe-bottom">
+    <footer className="relative border-t border-zinc-200 bg-white pb-28 md:pb-24">
       {/* Subtle Emerald Accent Hairline */}
       <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#047857]/40 to-transparent" />
 

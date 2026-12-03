@@ -35,6 +35,12 @@ export default function HomePage() {
   });
 
   const [explore3d, setExplore3d] = useState(false);
+  const [parcelMarker, setParcelMarker] = useState({
+    code: "WB-01 · BIRBHUM",
+    lat: 23.79,
+    lon: 87.37,
+    elevation: "42 m ASL",
+  });
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -45,6 +51,27 @@ export default function HomePage() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (!explore3d) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+    const districts = [
+      { code: "WB-01 · BIRBHUM", lat: 23.79, lon: 87.37, elevation: "42 m ASL" },
+      { code: "WB-02 · PURBA BARDHAMAN", lat: 23.232, lon: 87.861, elevation: "30 m ASL" },
+      { code: "WB-03 · HOOGHLY", lat: 22.909, lon: 88.396, elevation: "14 m ASL" },
+      { code: "WB-04 · NADIA", lat: 23.471, lon: 88.557, elevation: "15 m ASL" },
+    ];
+    const idx = Math.min(3, Math.floor(nx * 4));
+    const base = districts[idx];
+    setParcelMarker({
+      code: base.code,
+      lat: Number((base.lat + (0.5 - ny) * 0.12).toFixed(4)),
+      lon: Number((base.lon + (nx - 0.5) * 0.14).toFixed(4)),
+      elevation: base.elevation,
+    });
+  };
 
   useEffect(() => {
     // Live Open-Meteo telemetry for Birbhum (WB-01)
@@ -69,38 +96,54 @@ export default function HomePage() {
   return (
     <div className="pb-28 md:pb-24">
       {/* HERO SECTION WITH LIGHT-MODE WEBGL TOPOGRAPHIC TERRAIN */}
-      <section className="relative min-h-[90dvh] flex flex-col justify-between overflow-hidden border-b border-zinc-200/70 bg-[#F5F7F5]">
+      <section
+        onPointerMove={handleHeroPointerMove}
+        className="relative min-h-[90dvh] flex flex-col justify-between overflow-hidden border-b border-zinc-200/70 bg-[#F5F7F5]"
+      >
         <TerrainCanvas explore3d={explore3d} />
 
-        {/* Soft bottom readability veil */}
+        {/* Translucent top/bottom veil */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
-            explore3d ? "opacity-15" : "opacity-100"
+          className={`pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F5F7F5]/30 via-transparent to-[#F5F7F5]/95 transition-opacity duration-500 ${
+            explore3d ? "opacity-20" : "opacity-100"
           }`}
-          style={{
-            background:
-              "linear-gradient(transparent 30%, rgba(245,247,245,0.92) 86%)",
-          }}
         />
 
-        {/* Explore 3D Mode Exit Pill */}
+        {/* Explore 3D Mode Centered Exit Pill + Live Floating Pulsing Parcel Marker */}
         {explore3d && (
-          <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-            <button
-              type="button"
-              onClick={() => setExplore3d(false)}
-              className="tap-target inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/95 px-4 py-2 text-xs font-semibold text-[#111814] shadow-md backdrop-blur-md hover:bg-zinc-50 cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4 text-[#047857]" />
-              <span>{tr("Back to Agro Nova", "एग्रो नोवा पर लौटें", "অ্যাগ্রো নোভায় ফিরুন")}</span>
-            </button>
-          </div>
+          <>
+            <div className="relative z-20 flex justify-center px-4 pt-6">
+              <button
+                type="button"
+                onClick={() => setExplore3d(false)}
+                className="tap-target inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/95 px-5 py-2.5 text-xs font-semibold text-[#111814] shadow-lg backdrop-blur-md hover:bg-zinc-50 cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4 text-[#047857]" />
+                <span>{tr("Back to Agro Nova", "एग्रो नोवा पर लौटें", "অ্যাগ্রো নোভায় ফিরুন")}</span>
+              </button>
+            </div>
+
+            <div className="pointer-events-none relative z-20 mx-auto my-auto flex flex-col items-center gap-3 px-4">
+              <div className="flex items-center gap-3 rounded-2xl border border-emerald-300/80 bg-white/90 px-4 py-3 shadow-xl backdrop-blur-md">
+                <span className="relative flex h-3.5 w-3.5 items-center justify-center">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#047857]" />
+                </span>
+                <div className="font-mono text-xs text-[#111814] tabular-nums">
+                  <div className="font-bold text-[#047857]">{parcelMarker.code}</div>
+                  <div className="text-[11px] text-zinc-600">
+                    {parcelMarker.lat.toFixed(4)}° N · {parcelMarker.lon.toFixed(4)}° E · {parcelMarker.elevation}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
         )}
 
         <div
           className={`relative z-10 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 transition-opacity duration-500 ${
-            explore3d ? "opacity-10 pointer-events-none" : "opacity-100"
+            explore3d ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
         >
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
@@ -117,7 +160,7 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-[#0E1A14] sm:text-4xl lg:text-5xl leading-[1.15]">
+              <h1 className="text-[clamp(2.5rem,1.4rem+4.4vw,4.75rem)] font-bold tracking-[-0.035em] text-[#0E1A14] leading-[0.98]">
                 {tr("See your whole field", "अपना पूरा खेत देखें", "আপনার পুরো মাঠ দেখুন")}{" "}
                 <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
                 {tr("you spray or sell.", "छिड़काव या बिक्री से।", "স্প্রে বা বিক্রির।")}
@@ -131,10 +174,10 @@ export default function HomePage() {
                 )}
               </p>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
                 <Link
                   href="/workspace"
-                  className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition-colors"
+                  className="tap-target inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition-colors"
                 >
                   <span>
                     {tr("Launch Farmer Workspace", "किसान वर्कस्पेस खोलें", "কৃষক ওয়ার্কস্পেস খুলুন")}
@@ -145,7 +188,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setIsIdModalOpen(true)}
-                  className="tap-target inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white/95 px-4 py-3 text-sm font-semibold text-[#111814] shadow-xs hover:bg-zinc-50 transition-colors cursor-pointer"
+                  className="tap-target inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white/95 px-4 py-3 text-sm font-semibold text-[#111814] shadow-xs hover:bg-zinc-50 transition-colors cursor-pointer"
                 >
                   <QrCode className="h-4 w-4 text-[#047857]" />
                   <span>{tr("Verify User QR", "QR ID जांचें", "QR আইডি যাচাই")}</span>
@@ -154,7 +197,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setExplore3d(true)}
-                  className="tap-target inline-flex items-center gap-2 rounded-full border border-emerald-300/90 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#047857] backdrop-blur-xs hover:bg-emerald-50 transition-colors cursor-pointer"
+                  className="tap-target inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-emerald-300/90 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#047857] backdrop-blur-xs hover:bg-emerald-50 transition-colors cursor-pointer"
                 >
                   <Compass className="h-3.5 w-3.5" />
                   <span>{tr("Explore 3D Field Map", "3D खेत नक्शा देखें", "3D ফিল্ড ম্যাপ দেখুন")}</span>
@@ -232,7 +275,7 @@ export default function HomePage() {
           <section id="tools" className="space-y-6">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <div className="kicker-mono">01 / FIVE FARMER TOOLS</div>
+                <div className="kicker-mono">01 / LIVE TOOLS</div>
                 <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111814]">
                   {tr("Five precision tools,", "पांच सटीक टूल्स,", "পাঁচটি আধুনিক টুল,")}{" "}
                   <span className="font-editorial">{tr("one", "एक", "একই")}</span>{" "}
@@ -482,18 +525,32 @@ export default function HomePage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Link
-                    href="/workspace?tab=overview"
-                    className="rounded-lg bg-sky-50 px-3 py-1.5 text-[11px] font-semibold text-[#0369A1] hover:bg-sky-100"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("agronova:open-ai", {
+                          detail: { agent: "sathi" },
+                        })
+                      )
+                    }
+                    className="rounded-lg bg-sky-50 px-3 py-1.5 text-[11px] font-semibold text-[#0369A1] hover:bg-sky-100 cursor-pointer"
                   >
                     Agro Sathi
-                  </Link>
-                  <Link
-                    href="/workspace?tab=mandi"
-                    className="rounded-lg bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-[#B45309] hover:bg-amber-100"
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.dispatchEvent(
+                        new CustomEvent("agronova:open-ai", {
+                          detail: { agent: "vai" },
+                        })
+                      )
+                    }
+                    className="rounded-lg bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-[#B45309] hover:bg-amber-100 cursor-pointer"
                   >
                     Agro Vai
-                  </Link>
+                  </button>
                 </div>
               </div>
             </div>
@@ -510,7 +567,7 @@ export default function HomePage() {
         {/* 03 / RURAL WEST BENGAL IMPACT (4-Column Editorial Stats Strip) */}
         <RevealOnScroll delayMs={90}>
           <section className="border-t border-zinc-200/80 pt-10 space-y-6">
-            <div className="kicker-mono">03 / RURAL WEST BENGAL IMPACT</div>
+            <div className="kicker-mono">03 / RURAL IMPACT</div>
             <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
               <div className="space-y-1">
                 <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#047857] tabular-nums">
@@ -589,7 +646,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="lg:col-span-6 space-y-5">
-                  <div className="kicker-mono">03 / DIGITAL TRUST AT MANDIS</div>
+                  <div className="kicker-mono">04 / DIGITAL TRUST</div>
 
                   <h2 className="text-2xl font-bold tracking-tight text-[#111814] sm:text-3xl">
                     {tr("Verified Buyer & Seller", "सत्यापित खरीदार और विक्रेता", "যাচাইকৃত ক্রেতা ও বিক্রেতা")}{" "}
@@ -650,7 +707,7 @@ export default function HomePage() {
         <RevealOnScroll delayMs={120}>
           <section className="space-y-5">
             <div>
-              <div className="kicker-mono">04 / SEED TO SALE</div>
+              <div className="kicker-mono">05 / SEED TO SALE</div>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111814]">
                 {tr("Plan → Protect →", "योजना → सुरक्षा →", "পরিকল্পনা → সুরক্ষা →")}{" "}
                 <span className="font-editorial">{tr("Sell", "बिक्री", "বিক্রয়")}</span>

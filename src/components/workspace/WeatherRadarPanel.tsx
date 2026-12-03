@@ -13,9 +13,18 @@ import {
   Droplets,
   ShieldCheck,
   AlertTriangle,
+  CalendarDays,
 } from "lucide-react";
 import { WB_DISTRICTS, WbDistrict } from "@/data/wbDistricts";
 import { useLanguage } from "@/context/LanguageContext";
+
+interface DailyForecastItem {
+  date: string;
+  maxTemp: number;
+  minTemp: number;
+  rainSum: number;
+  rainProb: number;
+}
 
 interface WeatherData {
   temp: number;
@@ -23,12 +32,13 @@ interface WeatherData {
   windSpeed: number;
   rain24h: number;
   rainProb: number;
+  forecast3d: DailyForecastItem[];
 }
 
 export function WeatherRadarPanel() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { lang, t } = useLanguage();
+  const { lang, tr } = useLanguage();
   const paramDistrictId = searchParams.get("district");
   const initialDistrict =
     WB_DISTRICTS.find((d) => d.id === paramDistrictId) ||
@@ -36,21 +46,21 @@ export function WeatherRadarPanel() {
     WB_DISTRICTS[0];
 
   const [selected, setSelected] = useState<WbDistrict>(initialDistrict);
-  const [coords, setCoords] = useState<{ lat: number; lon: number; label: string }>(
-    {
-      lat: initialDistrict.lat,
-      lon: initialDistrict.lon,
-      label: initialDistrict.name,
-    }
-  );
+  const [coords, setCoords] = useState<{ lat: number; lon: number; label: string }>({
+    lat: initialDistrict.lat,
+    lon: initialDistrict.lon,
+    label: initialDistrict.name,
+  });
   const [comboOpen, setComboOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loadedKey, setLoadedKey] = useState<string>("");
+  const [radarLoadedKey, setRadarLoadedKey] = useState<string>("");
   const comboRef = useRef<HTMLDivElement | null>(null);
 
   const currentKey = `${coords.lat},${coords.lon}`;
   const loading = loadedKey !== currentKey;
+  const radarLoading = radarLoadedKey !== currentKey;
 
   useEffect(() => {
     if (!paramDistrictId) return;
@@ -76,19 +86,29 @@ export function WeatherRadarPanel() {
   useEffect(() => {
     let active = true;
     fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,rain&daily=precipitation_probability_max&timezone=Asia/Kolkata&forecast_days=1`
+      `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,rain&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Asia/Kolkata&forecast_days=3`
     )
       .then((r) => r.json())
       .then((json) => {
         if (!active) return;
         const cur = json?.current;
         const daily = json?.daily;
+        const times: string[] = daily?.time || [];
+        const forecast3d: DailyForecastItem[] = times.slice(0, 3).map((d, i) => ({
+          date: d,
+          maxTemp: Math.round(daily?.temperature_2m_max?.[i] ?? 30),
+          minTemp: Math.round(daily?.temperature_2m_min?.[i] ?? 19),
+          rainSum: Number((daily?.precipitation_sum?.[i] ?? 0).toFixed(1)),
+          rainProb: Math.round(daily?.precipitation_probability_max?.[i] ?? 10),
+        }));
+
         setWeather({
           temp: Math.round(cur?.temperature_2m ?? 29),
           humidity: Math.round(cur?.relative_humidity_2m ?? 64),
           windSpeed: Math.round(cur?.wind_speed_10m ?? 8),
           rain24h: Number((cur?.rain ?? 0).toFixed(1)),
           rainProb: Math.round(daily?.precipitation_probability_max?.[0] ?? 15),
+          forecast3d,
         });
         setLoadedKey(currentKey);
       })
@@ -100,6 +120,7 @@ export function WeatherRadarPanel() {
           windSpeed: 8,
           rain24h: 0,
           rainProb: 15,
+          forecast3d: [],
         });
         setLoadedKey(currentKey);
       });
@@ -130,7 +151,7 @@ export function WeatherRadarPanel() {
         setCoords({
           lat: Number(pos.coords.latitude.toFixed(4)),
           lon: Number(pos.coords.longitude.toFixed(4)),
-          label: t("My GPS Farm", "আমার GPS খামার"),
+          label: tr("My GPS Farm", "मेरा GPS खेत", "আমার GPS খামার"),
         });
       },
       () => {
@@ -152,18 +173,20 @@ export function WeatherRadarPanel() {
   return (
     <div className="space-y-5">
       {/* Top Bar: Custom Searchable 23-District Combobox + GPS Button */}
-      <div className="agro-card p-5">
+      <div className="agro-card p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-[#111814]">
-              {t(
+              {tr(
                 "23 West Bengal Districts · Live Telemetry",
+                "पश्चिम बंगाल के 23 जिले · लाइव मौसम",
                 "পশ্চিমবঙ্গের ২৩ জেলা · লাইভ আবহাওয়া"
               )}
             </h2>
             <p className="text-xs text-zinc-500">
-              {t(
+              {tr(
                 "Real-time Open-Meteo metrics & Windy satellite rain radar.",
+                "रीयल-टाइम Open-Meteo और विंडी सैटेलाइट बारिश रडार।",
                 "রিয়েল-টাইম Open-Meteo তথ্য ও উইন্ডি স্যাটেলাইট বৃষ্টি রাডার।"
               )}
             </p>
@@ -196,7 +219,7 @@ export function WeatherRadarPanel() {
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={t("Search 23 districts...", "২৩টি জেলা খুঁজুন...")}
+                      placeholder={tr("Search 23 districts...", "23 जिले खोजें...", "২৩টি জেলা খুঁজুন...")}
                       autoFocus
                       className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-3 py-2 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
                     />
@@ -227,7 +250,7 @@ export function WeatherRadarPanel() {
                     })}
                     {filteredDistricts.length === 0 && (
                       <div className="px-3 py-4 text-center text-xs text-zinc-400">
-                        {t("No matching district", "কোনো জেলা পাওয়া যায়নি")}
+                        {tr("No matching district", "कोई जिला नहीं मिला", "কোনো জেলা পাওয়া যায়নি")}
                       </div>
                     )}
                   </div>
@@ -241,14 +264,14 @@ export function WeatherRadarPanel() {
               className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
             >
               <LocateFixed className="h-4 w-4" />
-              <span>{t("Locate My Farm", "আমার খামার")}</span>
+              <span>{tr("Locate My Farm", "मेरा खेत", "আমার খামার")}</span>
             </button>
           </div>
         </div>
 
         {/* Spray-Safety Banner */}
         <div
-          className={`mt-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
+          className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
             sprayStatus === "safe"
               ? "border-emerald-200 bg-emerald-50/80 text-emerald-900"
               : sprayStatus === "caution"
@@ -265,10 +288,10 @@ export function WeatherRadarPanel() {
             <div>
               <span className="font-bold">
                 {sprayStatus === "safe"
-                  ? t("Safe to Spray", "স্প্রে করার জন্য নিরাপদ")
+                  ? tr("Safe to Spray", "छिड़काव सुरक्षित", "স্প্রে করার জন্য নিরাপদ")
                   : sprayStatus === "caution"
-                    ? t("Spray with Caution", "সতর্কতার সাথে স্প্রে করুন")
-                    : t("Do Not Spray Now", "এখন স্প্রে করবেন না")}
+                    ? tr("Spray with Caution", "सावधानी से छिड़काव करें", "সতর্কতার সাথে স্প্রে করুন")
+                    : tr("Do Not Spray Now", "अभी छिड़काव न करें", "এখন স্প্রে করবেন না")}
               </span>
               <span className="ml-2 text-zinc-700">
                 {coords.label} ({coords.lat.toFixed(2)}°N, {coords.lon.toFixed(2)}°E)
@@ -281,7 +304,7 @@ export function WeatherRadarPanel() {
         </div>
 
         {/* Live Telemetry Cards */}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {loading || !weather ? (
             Array.from({ length: 4 }).map((_, i) => (
               <div
@@ -293,7 +316,7 @@ export function WeatherRadarPanel() {
             <>
               <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
                 <div className="text-[11px] font-medium text-zinc-500">
-                  {t("Temperature", "তাপমাত্রা")}
+                  {tr("Temperature", "तापमान", "তাপমাত্রা")}
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
                   {weather.temp}°C
@@ -302,7 +325,7 @@ export function WeatherRadarPanel() {
               <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
                   <Droplets className="h-3.5 w-3.5 text-sky-600" />
-                  <span>{t("Humidity", "আর্দ্রতা")}</span>
+                  <span>{tr("Humidity", "नमी", "আর্দ্রতা")}</span>
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
                   {weather.humidity}%
@@ -311,7 +334,7 @@ export function WeatherRadarPanel() {
               <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
                   <Wind className="h-3.5 w-3.5 text-emerald-700" />
-                  <span>{t("Wind Speed", "বাতাসের গতি")}</span>
+                  <span>{tr("Wind Speed", "हवा की गति", "বাতাসের গতি")}</span>
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
                   {weather.windSpeed}{" "}
@@ -321,7 +344,7 @@ export function WeatherRadarPanel() {
               <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
                   <CloudRain className="h-3.5 w-3.5 text-sky-700" />
-                  <span>{t("Rain Chance", "বৃষ্টির সম্ভাবনা")}</span>
+                  <span>{tr("Rain Chance", "बारिश की संभावना", "বৃষ্টির সম্ভাবনা")}</span>
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
                   {weather.rainProb}%
@@ -330,29 +353,76 @@ export function WeatherRadarPanel() {
             </>
           )}
         </div>
+
+        {/* 3-Day Forecast & Spray Window Strip */}
+        {weather && weather.forecast3d.length > 0 && (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 pt-1">
+            {weather.forecast3d.map((day, idx) => {
+              const sprayOk = day.rainProb < 35 && day.rainSum < 2;
+              return (
+                <div
+                  key={day.date}
+                  className="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-xs"
+                >
+                  <div>
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-500">
+                      <CalendarDays className="h-3.5 w-3.5 text-[#047857]" />
+                      <span>
+                        {idx === 0
+                          ? tr("Today", "आज", "আজ")
+                          : idx === 1
+                            ? tr("Tomorrow", "कल", "আগামীকাল")
+                            : day.date}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 font-mono font-bold text-[#111814] tabular-nums">
+                      {day.maxTemp}° / {day.minTemp}°C
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span
+                      className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        sprayOk
+                          ? "bg-emerald-100 text-[#047857]"
+                          : "bg-amber-100 text-[#B45309]"
+                      }`}
+                    >
+                      {sprayOk
+                        ? tr("Spray OK", "स्प्रे ठीक", "স্প্রে উপযুক্ত")
+                        : tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}
+                    </span>
+                    <div className="mt-0.5 font-mono text-[10px] text-zinc-500 tabular-nums">
+                      {day.rainSum} mm · {day.rainProb}%
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Soil Profile + Windy Satellite Rain Radar */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="agro-card p-5 lg:col-span-4 space-y-4">
           <h3 className="text-sm font-bold text-[#111814]">
-            {t("District Soil & Crop Profile", "জেলার মাটি ও ফসল তথ্য")}
+            {tr("District Soil & Crop Profile", "जिला मिट्टी और फसल प्रोफ़ाइल", "জেলার মাটি ও ফসল তথ্য")}
           </h3>
           <div className="space-y-2.5 text-xs">
             <div className="flex justify-between border-b border-zinc-100 pb-2">
-              <span className="text-zinc-500">{t("Soil Type", "মাটির ধরন")}</span>
+              <span className="text-zinc-500">{tr("Soil Type", "मिट्टी का प्रकार", "মাটির ধরন")}</span>
               <span className="font-semibold text-[#111814] text-right">
                 {selected.soilType}
               </span>
             </div>
             <div className="flex justify-between border-b border-zinc-100 pb-2">
-              <span className="text-zinc-500">{t("Soil pH", "মাটির pH")}</span>
+              <span className="text-zinc-500">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</span>
               <span className="font-mono font-semibold text-[#111814] tabular-nums">
                 {selected.phRange}
               </span>
             </div>
             <div className="flex justify-between border-b border-zinc-100 pb-2">
-              <span className="text-zinc-500">{t("Irrigation", "সেচ ব্যবস্থা")}</span>
+              <span className="text-zinc-500">{tr("Irrigation", "सिंचाई", "সেচ ব্যবস্থা")}</span>
               <span className="font-semibold text-[#111814] text-right">
                 {selected.irrigation}
               </span>
@@ -360,7 +430,7 @@ export function WeatherRadarPanel() {
           </div>
           <div>
             <div className="text-xs font-medium text-zinc-500 mb-2">
-              {t("Recommended Crops", "উপযুক্ত ফসল")}
+              {tr("Recommended Crops", "उपयुक्त फसलें", "উপযুক্ত ফসল")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {selected.recommendedCrops.map((crop) => (
@@ -378,17 +448,29 @@ export function WeatherRadarPanel() {
         <div className="agro-card overflow-hidden lg:col-span-8">
           <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3">
             <span className="text-xs font-bold text-[#111814]">
-              {t("Windy Satellite Rain Radar", "উইন্ডি স্যাটেলাইট বৃষ্টি রাডার")} ·{" "}
+              {tr("Windy Satellite Rain Radar", "विंडी सैटेलाइट बारिश रडार", "উইন্ডি স্যাটেলাইট বৃষ্টি রাডার")} ·{" "}
               {coords.label}
             </span>
             <span className="text-[11px] font-mono text-emerald-700">ECMWF Live</span>
           </div>
-          <iframe
-            title={`Windy Rain Radar for ${coords.label}`}
-            src={windyUrl}
-            className="h-[340px] w-full border-0"
-            loading="lazy"
-          />
+          <div className="relative h-[340px] w-full bg-[#F7F9F8]">
+            {radarLoading && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#F7F9F8]/95">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-200 border-t-[#047857]" />
+                <span className="font-mono text-xs font-medium text-zinc-500">
+                  Loading Windy Radar ({coords.label})...
+                </span>
+              </div>
+            )}
+            <iframe
+              key={currentKey}
+              title={`Windy Rain Radar for ${coords.label}`}
+              src={windyUrl}
+              onLoad={() => setRadarLoadedKey(currentKey)}
+              className="h-full w-full border-0"
+              loading="lazy"
+            />
+          </div>
         </div>
       </div>
     </div>

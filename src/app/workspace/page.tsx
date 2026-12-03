@@ -7,7 +7,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { WeatherRadarPanel } from "@/components/workspace/WeatherRadarPanel";
 import { SeedNpkCalculator } from "@/components/SeedNpkCalculator";
 import { CropHealthDoctor } from "@/components/CropHealthDoctor";
-import { MandiPanel } from "@/components/workspace/MandiPanel";
+import { MandiDirectSell } from "@/components/workspace/MandiDirectSell";
 import { ProfitSpendTracker } from "@/components/ProfitSpendTracker";
 
 type TabKey = "overview" | "npk" | "doctor" | "mandi" | "ledger";
@@ -24,7 +24,9 @@ function WorkspaceContent() {
     paramTab && VALID_TABS.includes(paramTab) ? paramTab : "overview";
 
   const handleTabChange = (tab: TabKey) => {
-    router.replace(`/workspace?tab=${tab}`, { scroll: false });
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", tab);
+    router.replace(`/workspace?${params.toString()}`, { scroll: false });
   };
 
   const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
@@ -56,14 +58,14 @@ function WorkspaceContent() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-24 md:pb-14">
-      {/* Workspace Header & Tab Bar */}
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-28 md:pb-16">
+      {/* Stacked Workspace Header ABOVE 5-Tab Bar */}
+      <div className="mb-6 flex flex-col gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800">
             {tr("Farmer & Buyer Workspace", "किसान और खरीदार वर्कस्पेस", "কৃষক ও ক্রেতা ওয়ার্কস্পেস")}
           </span>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#111814]">
+          <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#111814]">
             {tr("Seed to Sale Command Center", "बीज से बिक्री नियंत्रण केंद्र", "বীজ থেকে বিক্রয় নিয়ন্ত্রণ কেন্দ্র")}
           </h1>
         </div>
@@ -71,7 +73,7 @@ function WorkspaceContent() {
         <div
           role="tablist"
           aria-label="Workspace tools"
-          className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white p-1.5 shadow-xs"
+          className="flex w-full sm:w-fit items-center gap-1.5 overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white p-1.5 shadow-xs"
         >
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
@@ -100,7 +102,7 @@ function WorkspaceContent() {
       {activeTab === "overview" && <WeatherRadarPanel />}
       {activeTab === "npk" && <SeedNpkCalculator />}
       {activeTab === "doctor" && <CropHealthDoctor />}
-      {activeTab === "mandi" && <MandiPanel />}
+      {activeTab === "mandi" && <MandiDirectSell />}
       {activeTab === "ledger" && <ProfitSpendTracker />}
     </div>
   );
