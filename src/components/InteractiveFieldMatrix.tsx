@@ -1,0 +1,340 @@
+"use client";
+
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowUpRight, Droplets, ShieldCheck, Store } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+
+interface DistrictMatrixRow {
+  id: string;
+  name: string;
+  bnName: string;
+  primaryCrop: string;
+  soilPh: string;
+  rainRisk: string;
+  mandiRate: number;
+  soilScore: number;
+  sprayScore: number;
+  mandiScore: number;
+}
+
+const MATRIX_ROWS: DistrictMatrixRow[] = [
+  {
+    id: "purba-bardhaman",
+    name: "Purba Bardhaman",
+    bnName: "পূর্ব বর্ধমান",
+    primaryCrop: "Gobindobhog / Swarna Paddy",
+    soilPh: "6.1 - 6.9",
+    rainRisk: "Low (8%)",
+    mandiRate: 2340,
+    soilScore: 95,
+    sprayScore: 92,
+    mandiScore: 90,
+  },
+  {
+    id: "hooghly",
+    name: "Hooghly",
+    bnName: "হুগলি",
+    primaryCrop: "Jyoti Potato / Boro Paddy",
+    soilPh: "6.2 - 7.1",
+    rainRisk: "Low (10%)",
+    mandiRate: 2310,
+    soilScore: 92,
+    sprayScore: 90,
+    mandiScore: 88,
+  },
+  {
+    id: "birbhum",
+    name: "Birbhum",
+    bnName: "বীরভূম",
+    primaryCrop: "Aman Paddy / Mustard",
+    soilPh: "5.6 - 6.4",
+    rainRisk: "Low (12%)",
+    mandiRate: 2295,
+    soilScore: 84,
+    sprayScore: 94,
+    mandiScore: 86,
+  },
+  {
+    id: "nadia",
+    name: "Nadia",
+    bnName: "নদিয়া",
+    primaryCrop: "Yellow Mustard / Jute",
+    soilPh: "6.5 - 7.3",
+    rainRisk: "Low (14%)",
+    mandiRate: 2325,
+    soilScore: 90,
+    sprayScore: 86,
+    mandiScore: 93,
+  },
+  {
+    id: "murshidabad",
+    name: "Murshidabad",
+    bnName: "মুর্শিদাবাদ",
+    primaryCrop: "Raw Jute / Boro Paddy",
+    soilPh: "6.2 - 7.1",
+    rainRisk: "Moderate (24%)",
+    mandiRate: 2280,
+    soilScore: 88,
+    sprayScore: 78,
+    mandiScore: 85,
+  },
+  {
+    id: "bankura",
+    name: "Bankura",
+    bnName: "বাঁকুড়া",
+    primaryCrop: "Boro Paddy / Sesame",
+    soilPh: "5.5 - 6.3",
+    rainRisk: "Low (6%)",
+    mandiRate: 2260,
+    soilScore: 78,
+    sprayScore: 96,
+    mandiScore: 82,
+  },
+  {
+    id: "purba-medinipur",
+    name: "Purba Medinipur",
+    bnName: "পূর্ব মেদিনীপুর",
+    primaryCrop: "Aman Paddy / Sunflower",
+    soilPh: "6.5 - 7.6",
+    rainRisk: "Moderate (28%)",
+    mandiRate: 2305,
+    soilScore: 83,
+    sprayScore: 74,
+    mandiScore: 89,
+  },
+  {
+    id: "cooch-behar",
+    name: "Cooch Behar",
+    bnName: "কোচবিহার",
+    primaryCrop: "Jute / Potato",
+    soilPh: "5.4 - 6.2",
+    rainRisk: "Moderate (32%)",
+    mandiRate: 2270,
+    soilScore: 86,
+    sprayScore: 72,
+    mandiScore: 84,
+  },
+];
+
+type FactorKey = "soil" | "spray" | "mandi";
+
+export function InteractiveFieldMatrix() {
+  const router = useRouter();
+  const { lang, t } = useLanguage();
+
+  const [factors, setFactors] = useState<Record<FactorKey, boolean>>({
+    soil: true,
+    spray: true,
+    mandi: true,
+  });
+
+  const rowRefs = useRef<Map<string, HTMLTableRowElement>>(new Map());
+  const prevTopsRef = useRef<Map<string, number>>(new Map());
+
+  const activeCount =
+    (factors.soil ? 1 : 0) +
+    (factors.spray ? 1 : 0) +
+    (factors.mandi ? 1 : 0);
+
+  const computedRows = MATRIX_ROWS.map((r) => {
+    if (activeCount === 0) {
+      return { ...r, score: 0 };
+    }
+    const sum =
+      (factors.soil ? r.soilScore : 0) +
+      (factors.spray ? r.sprayScore : 0) +
+      (factors.mandi ? r.mandiScore : 0);
+    return { ...r, score: Math.round(sum / activeCount) };
+  }).sort((a, b) => b.score - a.score);
+
+  const capturePositions = () => {
+    const map = new Map<string, number>();
+    rowRefs.current.forEach((el, id) => {
+      map.set(id, el.getBoundingClientRect().top);
+    });
+    prevTopsRef.current = map;
+  };
+
+  useLayoutEffect(() => {
+    if (prevTopsRef.current.size === 0) return;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reducedMotion) {
+      prevTopsRef.current.clear();
+      return;
+    }
+
+    rowRefs.current.forEach((el, id) => {
+      const prevTop = prevTopsRef.current.get(id);
+      if (prevTop === undefined) return;
+      const newTop = el.getBoundingClientRect().top;
+      const deltaY = prevTop - newTop;
+      if (Math.abs(deltaY) > 1) {
+        el.animate(
+          [
+            { transform: `translateY(${deltaY}px)` },
+            { transform: "translateY(0)" },
+          ],
+          {
+            duration: 380,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          }
+        );
+      }
+    });
+    prevTopsRef.current.clear();
+  });
+
+  const toggleFactor = (key: FactorKey) => {
+    capturePositions();
+    setFactors((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const chips: {
+    key: FactorKey;
+    label: string;
+    meta: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      key: "soil",
+      label: t("Soil & Moisture", "মাটি ও আর্দ্রতা"),
+      meta: "23 WB DISTRICTS",
+      icon: <Droplets className="h-3.5 w-3.5" />,
+    },
+    {
+      key: "spray",
+      label: t("Spray Safety", "স্প্রে নিরাপত্তা"),
+      meta: "OPEN-METEO LIVE",
+      icon: <ShieldCheck className="h-3.5 w-3.5" />,
+    },
+    {
+      key: "mandi",
+      label: t("Mandi Rate", "মান্ডি দর"),
+      meta: "₹ / QUINTAL",
+      icon: <Store className="h-3.5 w-3.5" />,
+    },
+  ];
+
+  return (
+    <div className="agro-card p-6 sm:p-8 space-y-6">
+      {/* Header & Interactive Factor Toggle Chips */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111814]">
+            {t("Compare district readiness", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
+            <span className="font-editorial">{t("before", "আগে")}</span>{" "}
+            {t("you sow or sell", "বীজ বপন বা বিক্রির")}
+          </h2>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Field Readiness Scoring Factors"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {chips.map((c) => {
+            const pressed = factors[c.key];
+            return (
+              <button
+                key={c.key}
+                type="button"
+                aria-pressed={pressed}
+                onClick={() => toggleFactor(c.key)}
+                className={`tap-target inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  pressed
+                    ? "border-[#047857] bg-emerald-50 text-[#047857]"
+                    : "border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50"
+                }`}
+              >
+                {c.icon}
+                <span>{c.label}</span>
+                <span className="hidden sm:inline font-mono text-[10px] opacity-75">
+                  · {c.meta}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeCount === 0 && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
+          {t(
+            "Select at least one scoring factor above (Soil & Moisture, Spray Safety, or Mandi Rate) to rank West Bengal districts.",
+            "জেলাগুলোর র‍্যাংকিং দেখতে উপরে অন্তত একটি ফ্যাক্টর চালু করুন।"
+          )}
+        </div>
+      )}
+
+      {/* Interactive Table */}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[680px] text-left text-xs">
+          <thead>
+            <tr className="border-b border-zinc-200 text-zinc-500">
+              <th className="pb-3 font-semibold">{t("District", "জেলা")}</th>
+              <th className="pb-3 font-semibold">{t("Primary Crop", "প্রধান ফসল")}</th>
+              <th className="pb-3 font-semibold">{t("Soil pH", "মাটির pH")}</th>
+              <th className="pb-3 font-semibold">{t("Rain Risk", "বৃষ্টির ঝুঁকি")}</th>
+              <th className="pb-3 font-semibold text-right">
+                {t("Mandi (₹/Qtl)", "মান্ডি (₹/কুই.)")}
+              </th>
+              <th className="pb-3 pl-6 font-semibold w-48">
+                {t("Field Readiness", "মাঠের প্রস্তুতি")}
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-zinc-100">
+            {computedRows.map((row) => (
+              <tr
+                key={row.id}
+                ref={(el) => {
+                  if (el) rowRefs.current.set(row.id, el);
+                  else rowRefs.current.delete(row.id);
+                }}
+                onClick={() =>
+                  router.push(`/workspace?tab=overview&district=${row.id}`)
+                }
+                className="group cursor-pointer hover:bg-emerald-50/40 transition-colors"
+              >
+                <td className="py-3.5 font-bold text-[#111814]">
+                  <span className="inline-flex items-center gap-1.5 group-hover:text-[#047857]">
+                    <span>{lang === "bn" ? row.bnName : row.name}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </span>
+                </td>
+                <td className="py-3.5 text-zinc-600">{row.primaryCrop}</td>
+                <td className="py-3.5 font-mono text-zinc-700 tabular-nums">
+                  {row.soilPh}
+                </td>
+                <td className="py-3.5 text-zinc-600">{row.rainRisk}</td>
+                <td className="py-3.5 text-right font-mono font-bold text-[#111814] tabular-nums">
+                  ₹{row.mandiRate.toLocaleString("en-IN")}
+                </td>
+                <td className="py-3.5 pl-6">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100">
+                      <div
+                        style={{
+                          transform: `scaleX(${row.score / 100})`,
+                          transformOrigin: "left center",
+                        }}
+                        className="h-full w-full rounded-full bg-[#047857] transition-transform duration-500 ease-out"
+                      />
+                    </div>
+                    <span className="w-8 text-right font-mono font-bold text-[#047857] tabular-nums">
+                      {row.score}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

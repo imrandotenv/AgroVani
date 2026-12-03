@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   MapPin,
   Search,
@@ -25,15 +26,20 @@ interface WeatherData {
 }
 
 export function WeatherRadarPanel() {
+  const searchParams = useSearchParams();
   const { lang, t } = useLanguage();
-  const [selected, setSelected] = useState<WbDistrict>(
-    WB_DISTRICTS.find((d) => d.id === "purba-bardhaman") || WB_DISTRICTS[0]
-  );
+  const paramDistrictId = searchParams.get("district");
+  const initialDistrict =
+    WB_DISTRICTS.find((d) => d.id === paramDistrictId) ||
+    WB_DISTRICTS.find((d) => d.id === "purba-bardhaman") ||
+    WB_DISTRICTS[0];
+
+  const [selected, setSelected] = useState<WbDistrict>(initialDistrict);
   const [coords, setCoords] = useState<{ lat: number; lon: number; label: string }>(
     {
-      lat: selected.lat,
-      lon: selected.lon,
-      label: selected.name,
+      lat: initialDistrict.lat,
+      lon: initialDistrict.lon,
+      label: initialDistrict.name,
     }
   );
   const [comboOpen, setComboOpen] = useState(false);
@@ -44,6 +50,17 @@ export function WeatherRadarPanel() {
 
   const currentKey = `${coords.lat},${coords.lon}`;
   const loading = loadedKey !== currentKey;
+
+  useEffect(() => {
+    if (!paramDistrictId) return;
+    const match = WB_DISTRICTS.find((d) => d.id === paramDistrictId);
+    if (!match || match.id === selected.id) return;
+    const id = requestAnimationFrame(() => {
+      setSelected(match);
+      setCoords({ lat: match.lat, lon: match.lon, label: match.name });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [paramDistrictId, selected.id]);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {

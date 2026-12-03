@@ -9,7 +9,7 @@ export function Footer() {
   const { t } = useLanguage();
 
   return (
-    <footer className="border-t border-zinc-200/80 bg-white pb-24 md:pb-10">
+    <footer className="border-t border-zinc-200/80 bg-white pb-24 md:pb-10 safe-bottom">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Column 1: Brand & Mission */}

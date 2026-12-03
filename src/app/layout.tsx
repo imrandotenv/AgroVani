@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Hind_Siliguri, JetBrains_Mono } from "next/font/google";
+import { Inter, Hind_Siliguri, JetBrains_Mono, Newsreader } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -24,6 +24,13 @@ const hindSiliguri = Hind_Siliguri({
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-serif",
+  weight: ["400"],
+  style: ["italic"],
   subsets: ["latin"],
 });
 
@@ -60,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${hindSiliguri.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${hindSiliguri.variable} ${jetbrainsMono.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {hasValidClerkKey ? <ClerkProvider>{appShell}</ClerkProvider> : appShell}
