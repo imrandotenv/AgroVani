@@ -27,8 +27,6 @@ interface IdentityContextValue {
   authModalTab: AuthModalTab;
   setAuthModalTab: (tab: AuthModalTab) => void;
   openAuthModal: (tab: AuthModalTab) => void;
-  replayTrigger: number;
-  triggerReplayIntro: () => void;
 }
 
 const IdentityContext = createContext<IdentityContextValue | null>(null);
@@ -39,7 +37,6 @@ export function IdentityProvider({ children }: { children: React.ReactNode }) {
   const [isIdModalOpen, setIsIdModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<AuthModalTab>("login");
-  const [replayTrigger, setReplayTrigger] = useState(0);
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
@@ -93,15 +90,6 @@ export function IdentityProvider({ children }: { children: React.ReactNode }) {
     setIsAuthModalOpen(true);
   };
 
-  const triggerReplayIntro = () => {
-    try {
-      window.sessionStorage.removeItem("agronova_intro_seen");
-    } catch {
-      // ignore
-    }
-    setReplayTrigger((n) => n + 1);
-  };
-
   return (
     <IdentityContext.Provider
       value={{
@@ -119,8 +107,6 @@ export function IdentityProvider({ children }: { children: React.ReactNode }) {
         authModalTab,
         setAuthModalTab,
         openAuthModal,
-        replayTrigger,
-        triggerReplayIntro,
       }}
     >
       {children}

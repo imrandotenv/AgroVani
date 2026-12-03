@@ -1,16 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Home,
-  CloudSun,
-  Camera,
-  Store,
-  QrCode,
-  RotateCcw,
-} from "lucide-react";
+import { Home, CloudSun, Camera, Store, QrCode } from "lucide-react";
 import { useIdentity } from "@/context/IdentityContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { getShortUid } from "@/lib/userIdentity";
@@ -23,15 +16,64 @@ export function TopBar() {
     identity,
     isAuthenticated,
     isLoaded,
+    isIdModalOpen,
+    isAuthModalOpen,
     setIsIdModalOpen,
     openAuthModal,
-    triggerReplayIntro,
   } = useIdentity();
+
+  const [hidden, setHidden] = useState(false);
+  const lastScrollYRef = useRef(0);
+  const pauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const deltaY = currentY - lastScrollYRef.current;
+      lastScrollYRef.current = currentY;
+
+      if (pauseTimerRef.current) {
+        clearTimeout(pauseTimerRef.current);
+      }
+
+      if (currentY < 40 || deltaY < -4) {
+        setHidden(false);
+      } else if (deltaY > 6 && currentY > 80) {
+        setHidden(true);
+      }
+
+      // Reveal header smoothly when scrolling pauses (600ms idle)
+      pauseTimerRef.current = setTimeout(() => {
+        setHidden(false);
+      }, 600);
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (e.clientY <= 24) {
+        setHidden(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("mousemove", handleMouseMove);
+      if (pauseTimerRef.current) {
+        clearTimeout(pauseTimerRef.current);
+      }
+    };
+  }, []);
+
+  const isHeaderVisible = !hidden || isAuthModalOpen || isIdModalOpen;
 
   const navLinks = [
     { href: "/", label: tr("Overview", "होम", "হোম") },
     { href: "/#tools", label: tr("Tools", "टूल्स", "টুলস") },
-    { href: "/#rural-impact", label: tr("Rural Impact", "ग्रामीण प्रभाव", "গ্রামীণ প্রভাব") },
+    { href: "/#field-matrix", label: tr("Field Matrix", "फील्ड मैट्रिक्स", "ফিল্ড ম্যাট্রিক্স") },
     { href: "/workspace", label: tr("Workspace", "वर्कस्पेस", "ওয়ার্কস্পেস") },
     { href: "/id", label: tr("Verify ID", "ID जांचें", "আইডি যাচাই") },
   ];
@@ -51,7 +93,11 @@ export function TopBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-zinc-200/80 bg-white/90 backdrop-blur-md safe-top">
+      <header
+        className={`sticky top-0 z-40 w-full border-b border-zinc-200/80 bg-white/90 backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] transition-transform duration-300 ease-out safe-top ${
+          isHeaderVisible ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-6 lg:px-8">
           {/* Top-Left: Custom Agro Nova SVG Logo + Brand */}
           <Link
@@ -95,7 +141,7 @@ export function TopBar() {
             })}
           </nav>
 
-          {/* Top-Right: EN | हिन्दी | বাংলা Pill, Replay Intro, Always-Visible Log In / Sign Up OR Account Pill */}
+          {/* Top-Right: EN | हिन्दी | বাংলা Pill + Always-Visible Log In / Sign Up OR Account Pill */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Trilingual Language Toggle */}
             <div
@@ -137,17 +183,6 @@ export function TopBar() {
                 বাংলা
               </button>
             </div>
-
-            {/* Replay Intro Button */}
-            <button
-              type="button"
-              onClick={triggerReplayIntro}
-              title={tr("Replay Intro", "इंट्रो देखें", "ইন্ট্রো দেখুন")}
-              aria-label={tr("Replay Intro", "इंट्रो देखें", "ইন্ট্রো দেখুন")}
-              className="hidden sm:inline-flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-[#047857] transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
 
             {isLoaded && isAuthenticated ? (
               /* Logged-In Account Identity Pill */

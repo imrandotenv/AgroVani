@@ -16,10 +16,11 @@ const FRAGMENT_SHADER_SRC = `
   varying vec2 v_uv;
   uniform float u_time;
   uniform float u_scroll;
+  uniform float u_explore;
+  uniform vec2 u_mouse;
   uniform vec2 u_res;
   uniform float u_density;
 
-  // Lightweight 2D value noise
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
   }
@@ -41,7 +42,7 @@ const FRAGMENT_SHADER_SRC = `
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
     for (int i = 0; i < 4; i++) {
       v += a * noise(p);
-      p = rot * p * 2.02;
+      p = rot * p * 2.04;
       a *= 0.5;
     }
     return v;
@@ -51,42 +52,74 @@ const FRAGMENT_SHADER_SRC = `
     vec2 aspect = vec2(u_res.x / max(1.0, u_res.y), 1.0);
     vec2 uv = (v_uv - 0.5) * aspect;
 
-    // Gentle scroll tilt & slow drift
-    vec2 p = uv * (2.6 + u_density * 0.001) + vec2(u_time * 0.03, u_scroll * 0.35);
+    // 3D perspective tilt on scroll & Explore 3D mode + subtle mouse parallax
+    float tilt = clamp(u_scroll * 0.55 + u_explore * 0.65, 0.0, 1.15);
+    float persp = 1.0 / (1.0 + (uv.y + 0.5) * tilt * 0.55);
+    vec2 tiltedUv = vec2(uv.x * persp, (uv.y - tilt * 0.12) * persp);
+
+    vec2 p = tiltedUv * 2.75 + u_mouse * 0.18 + vec2(u_time * 0.035, u_scroll * 0.25);
     float h = fbm(p);
 
-    // Light-mode alabaster -> sage agricultural bands -> subtle canal tint
-    vec3 alabaster = vec3(0.9686, 0.9765, 0.9725); // #F7F9F8
-    vec3 sageLight = vec3(0.8902, 0.9373, 0.9059); // #E3EFE7
-    vec3 sageMid   = vec3(0.7804, 0.8784, 0.8157); // #C7E0D0
-    vec3 canalTint = vec3(0.8471, 0.9333, 0.9608); // #D8EEF5
-    vec3 emeraldLine = vec3(0.0157, 0.4706, 0.3412); // #047857
+    // Subtle 3D slope shading for relief
+    float hx = fbm(p + vec2(0.02, 0.0));
+    float hy = fbm(p + vec2(0.0, 0.02));
+    float relief = clamp((hx - h) * 8.0 + (hy - h) * 6.0, -0.18, 0.18) * (0.4 + tilt * 0.8);
 
-    vec3 baseCol = mix(alabaster, sageLight, smoothstep(0.28, 0.58, h));
-    baseCol = mix(baseCol, sageMid, smoothstep(0.58, 0.84, h));
-    baseCol = mix(baseCol, canalTint, smoothstep(0.32, 0.16, h) * 0.55);
+    // Daylight West Bengal Satellite Topographic Shader Palette
+    vec3 canvasBg   = vec3(0.9608, 0.9686, 0.9608); // #F5F7F5
+    vec3 riverLow   = vec3(0.7176, 0.8745, 0.9098); // #B7DFE8
+    vec3 paddyLight = vec3(0.5569, 0.7765, 0.6275); // #8EC6A0
+    vec3 paddyDeep  = vec3(0.1804, 0.4902, 0.3294); // #2E7D54
+    vec3 laterite   = vec3(0.8314, 0.7098, 0.5529); // #D4B58D
+    vec3 isoEmerald = vec3(0.0235, 0.3725, 0.2745); // #065F46
+    vec3 gridTint   = vec3(0.0157, 0.4706, 0.3412); // #047857
 
-    // Crisp hairline topographic iso-lines
-    float levels = 11.0;
+    vec3 col = mix(riverLow, paddyLight, smoothstep(0.24, 0.46, h));
+    col = mix(col, paddyDeep, smoothstep(0.46, 0.68, h));
+    col = mix(col, laterite, smoothstep(0.68, 0.88, h));
+    col += relief * 0.35;
+
+    // Stippled point-cloud texture scaled by grid density (N=120 mobile, N=260 desktop)
+    vec2 cell = fract(v_uv * u_density * 0.45) - 0.5;
+    float dotDist = length(cell);
+    float stipple = 1.0 - smoothstep(0.12, 0.28, dotDist);
+    col = mix(col, isoEmerald, stipple * (0.045 + u_explore * 0.05));
+
+    // Crisp emerald topographic contour iso-lines (5m interval feel)
+    float levels = mix(12.0, 16.0, u_explore);
     float scaled = h * levels;
     float distToLine = abs(fract(scaled - 0.5) - 0.5);
-    float lineMask = 1.0 - smoothstep(0.0, 0.045, distToLine);
-    float lineOpacity = mix(0.16, 0.30, smoothstep(0.35, 0.8, h));
-    vec3 col = mix(baseCol, emeraldLine, lineMask * lineOpacity);
+    float lineMask = 1.0 - smoothstep(0.0, 0.042, distToLine);
+    col = mix(col, isoEmerald, lineMask * mix(0.26, 0.48, u_explore));
 
-    // Soft top & bottom fade into #F7F9F8 so hero typography stays WCAG AA crisp
-    float edgeFade = smoothstep(0.0, 0.24, v_uv.y) * smoothstep(1.0, 0.72, v_uv.y);
-    float leftReadability = smoothstep(0.05, 0.62, v_uv.x);
-    col = mix(alabaster, col, edgeFade * mix(0.45, 0.95, leftReadability));
+    // Subtle irrigation grid lines
+    vec2 gridUv = abs(fract(tiltedUv * 6.0 - 0.5) - 0.5);
+    float gridLine = 1.0 - smoothstep(0.0, 0.025, min(gridUv.x, gridUv.y));
+    col = mix(col, gridTint, gridLine * 0.08);
+
+    // Smooth edge fade into #F5F7F5
+    float edgeFade = smoothstep(0.0, 0.18, v_uv.y) * smoothstep(1.0, 0.80, v_uv.y) *
+                     smoothstep(0.0, 0.12, v_uv.x) * smoothstep(1.0, 0.88, v_uv.x);
+    float intensity = mix(0.42, 0.88, u_explore);
+    col = mix(canvasBg, col, edgeFade * intensity);
 
     gl_FragColor = vec4(col, 1.0);
   }
 `;
 
-export function TerrainCanvas() {
+interface TerrainCanvasProps {
+  explore3d?: boolean;
+}
+
+export function TerrainCanvas({ explore3d = false }: TerrainCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const exploreRef = useRef(explore3d);
   const [webglFailed, setWebglFailed] = useState(false);
+
+  useEffect(() => {
+    exploreRef.current = explore3d;
+  }, [explore3d]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -151,6 +184,8 @@ export function TerrainCanvas() {
 
     const uTime = gl.getUniformLocation(program, "u_time");
     const uScroll = gl.getUniformLocation(program, "u_scroll");
+    const uExplore = gl.getUniformLocation(program, "u_explore");
+    const uMouse = gl.getUniformLocation(program, "u_mouse");
     const uRes = gl.getUniformLocation(program, "u_res");
     const uDensity = gl.getUniformLocation(program, "u_density");
 
@@ -162,12 +197,15 @@ export function TerrainCanvas() {
     let isTabVisible = !document.hidden;
     let rafId = 0;
     let scrollFactor = 0;
-    let gridN = window.innerWidth < 768 ? 100 : 240;
+    let mouseX = 0;
+    let mouseY = 0;
+    let exploreSmooth = exploreRef.current ? 1 : 0;
+    let gridN = window.innerWidth < 768 ? 120 : 260;
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      gridN = window.innerWidth < 768 ? 100 : 240;
+      gridN = window.innerWidth < 768 ? 120 : 260;
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -176,8 +214,13 @@ export function TerrainCanvas() {
     resize();
 
     const drawFrame = (timeMs: number) => {
+      const targetExplore = exploreRef.current ? 1 : 0;
+      exploreSmooth += (targetExplore - exploreSmooth) * 0.12;
+
       gl.uniform1f(uTime, reducedMotion ? 0 : timeMs * 0.001);
       gl.uniform1f(uScroll, scrollFactor);
+      gl.uniform1f(uExplore, exploreSmooth);
+      gl.uniform2f(uMouse, mouseX, mouseY);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uDensity, gridN);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -189,14 +232,21 @@ export function TerrainCanvas() {
       rafId = requestAnimationFrame(tick);
     };
 
-    // Draw initial frame immediately
     drawFrame(0);
     if (!reducedMotion) {
       rafId = requestAnimationFrame(tick);
     }
 
     const onScroll = () => {
-      scrollFactor = Math.min(1.5, window.scrollY / 800);
+      scrollFactor = Math.min(1.5, window.scrollY / 650);
+      if (reducedMotion) {
+        drawFrame(0);
+      }
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      mouseX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.6;
+      mouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * -0.6;
       if (reducedMotion) {
         drawFrame(0);
       }
@@ -222,12 +272,13 @@ export function TerrainCanvas() {
           cancelAnimationFrame(rafId);
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     );
     observer.observe(container);
 
     window.addEventListener("resize", resize);
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
@@ -235,6 +286,7 @@ export function TerrainCanvas() {
       observer.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("visibilitychange", onVisibility);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
@@ -252,25 +304,31 @@ export function TerrainCanvas() {
       {!webglFailed ? (
         <canvas ref={canvasRef} className="h-full w-full block" />
       ) : (
-        /* Static SVG Topographic Contour Fallback */
+        /* Animated SVG Topographic Contour Fallback */
         <svg
-          viewBox="0 0 1200 600"
+          viewBox="0 0 1200 650"
           preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full opacity-60"
+          className="h-full w-full opacity-75"
         >
-          <rect width="1200" height="600" fill="#F7F9F8" />
-          <g fill="none" stroke="#047857" strokeOpacity="0.2" strokeWidth="1.2">
-            <path d="M-50 180 Q 260 110, 560 200 T 1250 160" />
-            <path d="M-50 230 Q 280 155, 580 245 T 1250 205" />
-            <path d="M-50 280 Q 300 200, 600 290 T 1250 250" />
-            <path d="M-50 330 Q 320 250, 620 335 T 1250 295" />
-            <path d="M-50 385 Q 340 300, 640 385 T 1250 345" />
-            <path d="M-50 440 Q 360 355, 660 435 T 1250 400" />
+          <defs>
+            <linearGradient id="fallbackTopoBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#F5F7F5" />
+              <stop offset="55%" stopColor="#E3EFE7" />
+              <stop offset="100%" stopColor="#D8EEF5" />
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="650" fill="url(#fallbackTopoBg)" />
+          <g fill="none" stroke="#065F46" strokeOpacity="0.28" strokeWidth="1.2">
+            <path d="M-40 160 Q 260 95, 560 185 T 1240 145" />
+            <path d="M-40 210 Q 280 140, 580 230 T 1240 190" />
+            <path d="M-40 260 Q 300 185, 600 275 T 1240 235" />
+            <path d="M-40 310 Q 320 235, 620 320 T 1240 280" />
+            <path d="M-40 365 Q 340 285, 640 370 T 1240 330" />
+            <path d="M-40 420 Q 360 340, 660 420 T 1240 385" />
+            <path d="M-40 480 Q 380 400, 680 475 T 1240 445" />
           </g>
         </svg>
       )}
-      {/* Bottom fade into #F7F9F8 */}
-      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F7F9F8] to-transparent" />
     </div>
   );
 }

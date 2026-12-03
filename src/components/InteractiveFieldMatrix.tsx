@@ -326,8 +326,11 @@ export function InteractiveFieldMatrix() {
                         className="h-full w-full rounded-full bg-[#047857] transition-transform duration-500 ease-out"
                       />
                     </div>
-                    <span className="w-8 text-right font-mono font-bold text-[#047857] tabular-nums">
+                    <span className="w-7 text-right font-mono font-bold text-[#047857] tabular-nums">
                       {row.score}
+                    </span>
+                    <span className="hidden sm:inline-block w-11 text-right font-mono text-[10px] font-semibold text-[#047857] opacity-0 group-hover:opacity-100 transition-opacity">
+                      Open →
                     </span>
                   </div>
                 </td>

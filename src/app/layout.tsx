@@ -4,12 +4,12 @@ import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { IdentityProvider } from "@/context/IdentityContext";
-import { IntroOverlay } from "@/components/IntroOverlay";
 import { TopBar } from "@/components/TopBar";
 import { Footer } from "@/components/Footer";
 import { UserIdCardModal } from "@/components/UserIdCardModal";
 import { AuthModal } from "@/components/AuthModal";
 import { DualAiDock } from "@/components/DualAiDock";
+import { CookieConsent } from "@/components/CookieConsent";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -59,13 +59,13 @@ export default function RootLayout({
   const appShell = (
     <LanguageProvider>
       <IdentityProvider>
-        <IntroOverlay />
         <TopBar />
         <main className="flex-1">{children}</main>
         <Footer />
         <UserIdCardModal />
         <AuthModal />
         <DualAiDock />
+        <CookieConsent />
       </IdentityProvider>
     </LanguageProvider>
   );

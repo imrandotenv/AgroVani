@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
+  ArrowLeft,
   QrCode,
   CloudSun,
   Camera,
@@ -13,6 +14,7 @@ import {
   Mic,
   ShieldCheck,
   Sprout,
+  Compass,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useIdentity } from "@/context/IdentityContext";
@@ -31,6 +33,18 @@ export default function HomePage() {
     rain24h: 0.0,
     wind: 8,
   });
+
+  const [explore3d, setExplore3d] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExplore3d(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   useEffect(() => {
     // Live Open-Meteo telemetry for Birbhum (WB-01)
@@ -53,27 +67,57 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="pb-24 md:pb-16">
+    <div className="pb-28 md:pb-24">
       {/* HERO SECTION WITH LIGHT-MODE WEBGL TOPOGRAPHIC TERRAIN */}
-      <section className="relative overflow-hidden border-b border-zinc-200/70">
-        <TerrainCanvas />
+      <section className="relative min-h-[90dvh] flex flex-col justify-between overflow-hidden border-b border-zinc-200/70 bg-[#F5F7F5]">
+        <TerrainCanvas explore3d={explore3d} />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+        {/* Soft bottom readability veil */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+            explore3d ? "opacity-15" : "opacity-100"
+          }`}
+          style={{
+            background:
+              "linear-gradient(transparent 30%, rgba(245,247,245,0.92) 86%)",
+          }}
+        />
+
+        {/* Explore 3D Mode Exit Pill */}
+        {explore3d && (
+          <div className="relative z-20 mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+            <button
+              type="button"
+              onClick={() => setExplore3d(false)}
+              className="tap-target inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/95 px-4 py-2 text-xs font-semibold text-[#111814] shadow-md backdrop-blur-md hover:bg-zinc-50 cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4 text-[#047857]" />
+              <span>{tr("Back to Agro Nova", "एग्रो नोवा पर लौटें", "অ্যাগ্রো নোভায় ফিরুন")}</span>
+            </button>
+          </div>
+        )}
+
+        <div
+          className={`relative z-10 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 transition-opacity duration-500 ${
+            explore3d ? "opacity-10 pointer-events-none" : "opacity-100"
+          }`}
+        >
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left Column */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#047857] shadow-xs backdrop-blur-xs">
-                <span className="h-2 w-2 rounded-full bg-[#047857]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#047857] shadow-xs backdrop-blur-xs">
+                <span>✳</span>
                 <span>
                   {tr(
-                    "West Bengal · 23 Districts · Rabi 2026",
-                    "पश्चिम बंगाल · 23 जिले · रबी 2026",
-                    "পশ্চিমবঙ্গ · ২৩ জেলা · রবি ২০২৬"
+                    "WEST BENGAL · 23 DISTRICTS · LIVE TELEMETRY",
+                    "पश्चिम बंगाल · 23 जिले · लाइव टेलीमेट्री",
+                    "পশ্চিমবঙ্গ · ২৩ জেলা · লাইভ টেলিমেট্রি"
                   )}
                 </span>
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-[#111814] sm:text-4xl lg:text-5xl leading-[1.15]">
+              <h1 className="text-3xl font-bold tracking-tight text-[#0E1A14] sm:text-4xl lg:text-5xl leading-[1.15]">
                 {tr("See your whole field", "अपना पूरा खेत देखें", "আপনার পুরো মাঠ দেখুন")}{" "}
                 <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
                 {tr("you spray or sell.", "छिड़काव या बिक्री से।", "স্প্রে বা বিক্রির।")}
@@ -87,7 +131,7 @@ export default function HomePage() {
                 )}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <Link
                   href="/workspace"
                   className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition-colors"
@@ -101,10 +145,19 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setIsIdModalOpen(true)}
-                  className="tap-target inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white/95 px-5 py-3 text-sm font-semibold text-[#111814] shadow-xs hover:bg-zinc-50 transition-colors cursor-pointer"
+                  className="tap-target inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white/95 px-4 py-3 text-sm font-semibold text-[#111814] shadow-xs hover:bg-zinc-50 transition-colors cursor-pointer"
                 >
                   <QrCode className="h-4 w-4 text-[#047857]" />
                   <span>{tr("Verify User QR", "QR ID जांचें", "QR আইডি যাচাই")}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setExplore3d(true)}
+                  className="tap-target inline-flex items-center gap-2 rounded-full border border-emerald-300/90 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#047857] backdrop-blur-xs hover:bg-emerald-50 transition-colors cursor-pointer"
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  <span>{tr("Explore 3D Field Map", "3D खेत नक्शा देखें", "3D ফিল্ড ম্যাপ দেখুন")}</span>
                 </button>
               </div>
 
@@ -164,6 +217,12 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* CONTOUR-style Monospace Hero Footer Strip */}
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-zinc-200/70 px-4 py-3 font-mono text-[10px] tracking-wider text-zinc-500 sm:px-6 lg:px-8">
+          <span>SCROLL TO TILT TOPOGRAPHY · LIVE OPEN-METEO + WINDY</span>
+          <span>CONTOUR INTERVAL 5 M · WGS 84</span>
         </div>
       </section>
 
@@ -235,6 +294,64 @@ export default function HomePage() {
                     <div className="font-mono text-lg font-bold text-[#047857] tabular-nums">
                       23/23
                     </div>
+                  </div>
+                </div>
+
+                {/* Live Spray-Guard Strip */}
+                <div className="rounded-2xl border border-zinc-200/80 bg-[#F7F9F8] p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-[#047857]">
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          telemetry.rain24h > 2 || telemetry.wind > 18
+                            ? "bg-red-600"
+                            : telemetry.wind > 12
+                              ? "bg-amber-500"
+                              : "bg-emerald-600"
+                        }`}
+                      />
+                      {telemetry.rain24h > 2 || telemetry.wind > 18
+                        ? tr("No Spray", "छिड़काव रोकें", "স্প্রে বন্ধ")
+                        : telemetry.wind > 12
+                          ? tr("Caution", "सावधानी", "সতর্কতা")
+                          : tr("Safe Spray Window", "सुरक्षित छिड़काव", "স্প্রে নিরাপদ")}
+                    </span>
+                    <span className="font-mono text-[11px] text-zinc-600 tabular-nums">
+                      {tr("Birbhum Soil pH", "बीरभूम मिट्टी pH", "বীরভূম মাটি pH")}: <strong>5.6–6.4</strong>
+                    </span>
+                  </div>
+
+                  {/* Live 24h Rain Progress Bar */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] font-mono text-zinc-500 tabular-nums">
+                      <span>{tr("24h Rain", "24 घंटे बारिश", "২৪ ঘ. বৃষ্টি")}</span>
+                      <span>{telemetry.rain24h.toFixed(1)} mm</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200/70">
+                      <div
+                        style={{
+                          width: `${Math.min(100, Math.max(8, telemetry.rain24h * 10))}%`,
+                        }}
+                        className="h-full rounded-full bg-[#0369A1]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* 3 Clickable District Quick-Jump Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    {[
+                      { id: "birbhum", label: tr("Birbhum", "बीरभूम", "বীরভূম") },
+                      { id: "purba-bardhaman", label: tr("Purba Bardhaman", "पूर्व बर्धमान", "পূর্ব বর্ধমান") },
+                      { id: "hooghly", label: tr("Hooghly", "हुगली", "হুগলি") },
+                    ].map((d) => (
+                      <Link
+                        key={d.id}
+                        href={`/workspace?tab=overview&district=${d.id}`}
+                        className="rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:border-emerald-300 hover:text-[#047857] transition-colors"
+                      >
+                        {d.label} →
+                      </Link>
+                    ))}
                   </div>
                 </div>
 
@@ -385,8 +502,65 @@ export default function HomePage() {
 
         {/* 02 / LIVE WEST BENGAL FIELD MATRIX */}
         <RevealOnScroll delayMs={80}>
-          <section aria-label="Live West Bengal Field Matrix">
+          <section id="field-matrix" aria-label="Live West Bengal Field Matrix">
             <InteractiveFieldMatrix />
+          </section>
+        </RevealOnScroll>
+
+        {/* 03 / RURAL WEST BENGAL IMPACT (4-Column Editorial Stats Strip) */}
+        <RevealOnScroll delayMs={90}>
+          <section className="border-t border-zinc-200/80 pt-10 space-y-6">
+            <div className="kicker-mono">03 / RURAL WEST BENGAL IMPACT</div>
+            <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+              <div className="space-y-1">
+                <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#047857] tabular-nums">
+                  23
+                </div>
+                <p className="text-xs leading-relaxed text-zinc-600">
+                  {tr(
+                    "West Bengal districts with live Open-Meteo & Windy radar",
+                    "लाइव Open-Meteo और विंडी रडार वाले पश्चिम बंगाल के जिले",
+                    "লাইভ Open-Meteo ও উইন্ডি রাডারসহ পশ্চিমবঙ্গের জেলা"
+                  )}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#111814] tabular-nums">
+                  7
+                </div>
+                <p className="text-xs leading-relaxed text-zinc-600">
+                  {tr(
+                    "Verified paddy & crop disease remedies with camera leaf guard",
+                    "कैमरा लीफ गार्ड के साथ सत्यापित धान व फसल रोग उपचार",
+                    "ক্যামেরা লিফ গার্ডসহ যাচাইকৃত ধান ও ফসলের রোগের প্রতিকার"
+                  )}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#047857] tabular-nums">
+                  0%
+                </div>
+                <p className="text-xs leading-relaxed text-zinc-600">
+                  {tr(
+                    "Middleman commission on direct FPO harvest listings",
+                    "सीधी FPO फसल बिक्री पर बिचौलिया कमीशन",
+                    "সরাসরি FPO ফসল বিক্রয়ে মধ্যস্থতাকারী কমিশন"
+                  )}
+                </p>
+              </div>
+              <div className="space-y-1">
+                <div className="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-[#0369A1] tabular-nums">
+                  3
+                </div>
+                <p className="text-xs leading-relaxed text-zinc-600">
+                  {tr(
+                    "Rural voice languages (English · हिन्दी · বাংলা)",
+                    "ग्रामीण आवाज़ भाषाएं (English · हिन्दी · বাংলা)",
+                    "গ্রামীণ ভয়েস ভাষা (English · हिन्दी · বাংলা)"
+                  )}
+                </p>
+              </div>
+            </div>
           </section>
         </RevealOnScroll>
 
