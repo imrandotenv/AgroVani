@@ -15,6 +15,7 @@ import {
 import { INITIAL_MANDI_RATES, WB_DISTRICTS } from "@/data/wbDistricts";
 import { useLanguage } from "@/context/LanguageContext";
 import { useIdentity } from "@/context/IdentityContext";
+import { emitToast } from "@/components/ToastProvider";
 
 export interface FpoLot {
   id: string;
@@ -108,13 +109,13 @@ export function MandiDirectSell() {
       status: "active",
     };
     saveLots([nextLot, ...lots]);
-    setNotice(
-      tr(
-        `Published ${qty} Qtl ${crop.trim()} lot in ${district}.`,
-        `${district} में ${qty} क्विंटल ${crop.trim()} लॉट प्रकाशित।`,
-        `${district}-এ ${qty} কুইন্টাল ${crop.trim()} লট প্রকাশিত হয়েছে।`
-      )
+    const msg = tr(
+      `Published ${qty} Qtl ${crop.trim()} lot in ${district}.`,
+      `${district} में ${qty} क्विंटल ${crop.trim()} लॉट प्रकाशित।`,
+      `${district}-এ ${qty} কুইন্টাল ${crop.trim()} লট প্রকাশিত হয়েছে।`
     );
+    setNotice(msg);
+    emitToast(msg, "success");
   };
 
   const handleRequestBid = (id: string) => {

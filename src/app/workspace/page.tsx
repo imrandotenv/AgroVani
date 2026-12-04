@@ -1,9 +1,20 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CloudSun, Calculator, Sparkles, Stethoscope, Store, Wallet } from "lucide-react";
+import {
+  CloudSun,
+  Calculator,
+  Sparkles,
+  Stethoscope,
+  Store,
+  Wallet,
+  MapPin,
+  ChevronDown,
+  Check,
+} from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { WB_DISTRICTS } from "@/data/wbDistricts";
 import { WeatherRadarPanel } from "@/components/workspace/WeatherRadarPanel";
 import { SmartCropAdvisor } from "@/components/workspace/SmartCropAdvisor";
 import { SeedNpkCalculator } from "@/components/SeedNpkCalculator";
@@ -18,8 +29,56 @@ const VALID_TABS: TabKey[] = ["overview", "npk", "doctor", "mandi", "ledger"];
 function WorkspaceContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { tr } = useLanguage();
+  const { lang, tr } = useLanguage();
   const [npkMode, setNpkMode] = useState<"advisor" | "calculator">("advisor");
+  const [districtMenuOpen, setDistrictMenuOpen] = useState(false);
+  const [liveStatus, setLiveStatus] = useState({
+    temp: 24,
+    rain: 0,
+    wind: 8,
+  });
+
+  const districtParam = searchParams.get("district");
+  const activeDistrict =
+    WB_DISTRICTS.find((d) => d.id === districtParam) ??
+    WB_DISTRICTS.find((d) => d.id === "purba-bardhaman") ??
+    WB_DISTRICTS[0];
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${activeDistrict.lat}&longitude=${activeDistrict.lon}&current=temperature_2m,wind_speed_10m,rain&timezone=Asia%2FKolkata`
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        const cur = json?.current;
+        if (!cancelled && cur) {
+          setLiveStatus({
+            temp: Math.round(cur.temperature_2m ?? 24),
+            rain: Number((cur.rain ?? 0).toFixed(1)),
+            wind: Math.round(cur.wind_speed_10m ?? 8),
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDistrict.lat, activeDistrict.lon]);
+
+  const handleQuickDistrictChange = (nextDistrictId: string) => {
+    setDistrictMenuOpen(false);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("district", nextDistrictId);
+    router.replace(`/workspace?${params.toString()}`, { scroll: false });
+  };
+
+  const spraySafe =
+    liveStatus.rain > 2 || liveStatus.wind > 18
+      ? tr("Hold Spray", "छिड़काव रोकें", "স্প্রে বন্ধ")
+      : liveStatus.wind > 12
+      ? tr("Caution", "सावधानी", "সতর্কতা")
+      : tr("Safe Spray", "सुरक्षित छिड़काव", "স্প্রে নিরাপদ");
 
   const paramTab = searchParams.get("tab") as TabKey | null;
   const activeTab: TabKey =
@@ -63,13 +122,64 @@ function WorkspaceContent() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-28 md:pb-16">
       {/* Stacked Workspace Header ABOVE 5-Tab Bar */}
       <div className="mb-6 flex flex-col gap-4">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800">
-            {tr("Farmer & Buyer Workspace", "किसान और खरीदार वर्कस्पेस", "কৃষক ও ক্রেতা ওয়ার্কস্পেস")}
-          </span>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#111814]">
-            {tr("Seed to Sale Command Center", "बीज से बिक्री नियंत्रण केंद्र", "বীজ থেকে বিক্রয় নিয়ন্ত্রণ কেন্দ্র")}
-          </h1>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800">
+              {tr("Farmer & Buyer Workspace", "किसान और खरीदार वर्कस्पेस", "কৃষক ও ক্রেতা ওয়ার্কস্পেস")}
+            </span>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#111814]">
+              {tr("Seed to Sale Command Center", "बीज से बिक्री नियंत्रण केंद्र", "বীজ থেকে বিক্রয় নিয়ন্ত্রণ কেন্দ্র")}
+            </h1>
+          </div>
+
+          {/* Live District Field Telemetry Bar + Quick Switch Pill */}
+          <div className="relative w-fit">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200/90 bg-white px-3.5 py-2 shadow-xs">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#047857]" />
+              </span>
+              <span className="font-mono text-xs font-semibold text-[#111814] tabular-nums">
+                {tr("Live District:", "जिला:", "জেলা:")}{" "}
+                {lang === "bn" ? activeDistrict.bnName : activeDistrict.name} ·{" "}
+                {liveStatus.temp}°C ·{" "}
+                <span className="text-[#047857]">{spraySafe}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setDistrictMenuOpen((v) => !v)}
+                aria-expanded={districtMenuOpen}
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+              >
+                <MapPin className="h-3 w-3" />
+                <span>{tr("Switch", "बदलें", "বদলান")}</span>
+                <ChevronDown className="h-3 w-3" />
+              </button>
+            </div>
+
+            {districtMenuOpen && (
+              <div className="absolute left-0 sm:left-auto sm:right-0 top-full z-40 mt-1.5 max-h-60 w-64 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+                {WB_DISTRICTS.map((d) => {
+                  const selected = d.id === activeDistrict.id;
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => handleQuickDistrictChange(d.id)}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer ${
+                        selected
+                          ? "bg-emerald-50 font-semibold text-[#047857]"
+                          : "text-zinc-700 hover:bg-zinc-50"
+                      }`}
+                    >
+                      <span>{lang === "bn" ? d.bnName : d.name}</span>
+                      {selected && <Check className="h-3.5 w-3.5 text-[#047857]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         <div

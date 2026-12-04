@@ -3,100 +3,153 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Menu, X, QrCode } from "lucide-react";
+import { Check, ChevronDown, Globe, Menu, QrCode, X } from "lucide-react";
 import { useIdentity } from "@/context/IdentityContext";
-import { useLanguage } from "@/context/LanguageContext";
+import { AppLanguage, useLanguage } from "@/context/LanguageContext";
 import { getShortUid } from "@/lib/userIdentity";
 import { AgroNovaLogo } from "@/components/AgroNovaLogo";
 
-function useNavLinks() {
+interface NavItem {
+  href: string;
+  label: string;
+  shortLabel: string;
+  active: boolean;
+}
+
+function useNavItems(): NavItem[] {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { tr } = useLanguage();
-  const currentTab = searchParams.get("tab") || "overview";
+  const tab = searchParams.get("tab");
 
   return [
-    { href: "/", label: tr("Home", "होम", "হোম"), match: pathname === "/" },
+    {
+      href: "/",
+      label: tr("Home", "होम", "হোম"),
+      shortLabel: tr("Home", "होम", "হোম"),
+      active: pathname === "/",
+    },
     {
       href: "/workspace?tab=overview",
       label: tr("Weather", "मौसम", "আবহাওয়া"),
-      match: pathname === "/workspace" && currentTab === "overview",
+      shortLabel: tr("Weather", "मौसम", "আবহাওয়া"),
+      active: pathname === "/workspace" && (!tab || tab === "overview"),
     },
     {
       href: "/workspace?tab=npk",
-      label: tr("NPK", "NPK", "NPK"),
-      match: pathname === "/workspace" && currentTab === "npk",
+      label: tr("Crop AI & NPK", "फसल AI व NPK", "ফসল AI ও NPK"),
+      shortLabel: tr("NPK AI", "NPK AI", "NPK AI"),
+      active: pathname === "/workspace" && tab === "npk",
     },
     {
       href: "/workspace?tab=doctor",
-      label: tr("Crop Doctor", "फसल डॉक्टर", "ফসল ডাক্তার"),
-      match: pathname === "/workspace" && currentTab === "doctor",
+      label: tr("Doctor", "डॉक्टर", "ডাক্তার"),
+      shortLabel: tr("Doctor", "डॉक्टर", "ডাক্তার"),
+      active: pathname === "/workspace" && tab === "doctor",
     },
     {
       href: "/workspace?tab=mandi",
-      label: tr("Mandi & Sell", "मंडी और बिक्री", "মান্ডি ও বিক্রয়"),
-      match: pathname === "/workspace" && currentTab === "mandi",
+      label: tr("Mandi", "मंडी", "মান্ডি"),
+      shortLabel: tr("Mandi", "मंडी", "মান্ডি"),
+      active: pathname === "/workspace" && tab === "mandi",
     },
     {
       href: "/workspace?tab=ledger",
-      label: tr("Profit & Ledger", "मुनाफा खाता", "লাভের খাতা"),
-      match: pathname === "/workspace" && currentTab === "ledger",
+      label: tr("Ledger", "खाता", "খাতা"),
+      shortLabel: tr("Ledger", "खाता", "খাতা"),
+      active: pathname === "/workspace" && tab === "ledger",
     },
     {
       href: "/id",
-      label: tr("Verify ID", "ID जांचें", "আইডি যাচাই"),
-      match: pathname.startsWith("/id"),
+      label: tr("Verify ID", "ID जांचें", "আইডি"),
+      shortLabel: tr("Verify ID", "ID", "আইডি"),
+      active: pathname === "/id" || pathname.startsWith("/id/"),
     },
   ];
 }
 
 function DesktopCenterNav() {
-  const navLinks = useNavLinks();
+  const items = useNavItems();
   return (
     <nav
       aria-label="Primary Navigation"
-      className="hidden xl:flex items-center gap-0.5 rounded-full border border-zinc-200/70 bg-zinc-50/80 px-1.5 py-1"
+      className="hidden lg:flex items-center gap-0.5 rounded-full border border-zinc-200/80 bg-zinc-100/85 p-1 whitespace-nowrap"
     >
-      {navLinks.map((item) => (
+      {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
-          className={`rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-            item.match
-              ? "bg-white text-[#047857] font-semibold shadow-xs"
-              : "text-zinc-600 hover:text-[#111814]"
+          aria-current={item.active ? "page" : undefined}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 xl:px-3 py-1.5 text-[12px] xl:text-[13px] whitespace-nowrap transition-all ${
+            item.active
+              ? "bg-[#047857] text-white font-semibold shadow-sm"
+              : "text-zinc-600 hover:text-zinc-950 hover:bg-white/80 font-medium"
           }`}
         >
-          {item.label}
+          {item.active && (
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-emerald-200 shrink-0"
+            />
+          )}
+          <span>{item.label}</span>
         </Link>
       ))}
     </nav>
   );
 }
 
-function MobileSlideMenu({ onClose }: { onClose: () => void }) {
-  const navLinks = useNavLinks();
+function MobileActiveBadge() {
+  const items = useNavItems();
+  const active = items.find((i) => i.active);
+  if (!active) return null;
   return (
-    <div className="xl:hidden border-t border-zinc-200/80 bg-white/95 backdrop-blur-xl px-4 py-3 shadow-lg">
+    <span className="lg:hidden inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-semibold text-[#047857] max-w-[56px] sm:max-w-[96px] truncate whitespace-nowrap">
+      · {active.shortLabel}
+    </span>
+  );
+}
+
+function MobileSlideMenu({ onClose }: { onClose: () => void }) {
+  const items = useNavItems();
+  return (
+    <div className="lg:hidden absolute top-full left-0 right-0 border-t border-zinc-200/80 bg-white/95 backdrop-blur-xl px-4 py-3 shadow-lg">
       <div className="grid grid-cols-2 gap-2">
-        {navLinks.map((item) => (
+        {items.map((item) => (
           <Link
             key={item.href}
             href={item.href}
             onClick={onClose}
-            className={`flex min-h-[44px] items-center rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-              item.match
-                ? "border-[#047857] bg-emerald-50 text-[#047857]"
+            aria-current={item.active ? "page" : undefined}
+            className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+              item.active
+                ? "border-[#047857] bg-[#047857] text-white shadow-sm"
                 : "border-zinc-200 bg-[#F7F9F8] text-[#111814] hover:bg-zinc-100"
             }`}
           >
-            {item.label}
+            <span>{item.label}</span>
+            {item.active && (
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-emerald-200 shrink-0"
+              />
+            )}
           </Link>
         ))}
       </div>
     </div>
   );
 }
+
+const LANGUAGE_CHOICES: {
+  code: AppLanguage;
+  shortCode: string;
+  label: string;
+}[] = [
+  { code: "en", shortCode: "EN", label: "English" },
+  { code: "hi", shortCode: "हिं", label: "हिन्दी (Hindi)" },
+  { code: "bn", shortCode: "বাং", label: "বাংলা (Bengali)" },
+];
 
 export function TopBar() {
   const { lang, setLang, tr } = useLanguage();
@@ -111,35 +164,52 @@ export function TopBar() {
   } = useIdentity();
 
   const [hidden, setHidden] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+
   const lastScrollYRef = useRef(0);
+  const rafIdRef = useRef<number | null>(null);
   const pauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const langPopoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
 
     const handleScroll = () => {
-      const currentY = window.scrollY;
-      const deltaY = currentY - lastScrollYRef.current;
-      lastScrollYRef.current = currentY;
-
       if (pauseTimerRef.current) {
         clearTimeout(pauseTimerRef.current);
       }
 
-      if (currentY < 48 || deltaY < -4) {
-        setHidden(false);
-      } else if (deltaY > 6 && currentY > 80) {
-        setHidden(true);
-      }
-
       pauseTimerRef.current = setTimeout(() => {
         setHidden(false);
-      }, 550);
+      }, 600);
+
+      if (rafIdRef.current !== null) return;
+      rafIdRef.current = window.requestAnimationFrame(() => {
+        rafIdRef.current = null;
+        const currentY = window.scrollY;
+        const deltaY = currentY - lastScrollYRef.current;
+        lastScrollYRef.current = currentY;
+
+        const maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const pct =
+          maxScroll > 20 && currentY > 4
+            ? Math.min(100, Math.max(0, Math.round((currentY / maxScroll) * 100)))
+            : 0;
+        setScrollPct(pct);
+
+        if (currentY < 48 || deltaY < -4) {
+          setHidden(false);
+        } else if (deltaY > 6 && currentY > 80) {
+          setHidden(true);
+        }
+      });
     };
 
     const handleMouseMove = (e: MouseEvent) => {
-      if (e.clientY <= 24) {
+      if (e.clientY <= 32) {
         setHidden(false);
       }
     };
@@ -150,14 +220,31 @@ export function TopBar() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("mousemove", handleMouseMove);
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+      }
       if (pauseTimerRef.current) {
         clearTimeout(pauseTimerRef.current);
       }
     };
   }, []);
 
+  useEffect(() => {
+    if (!langOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        langPopoverRef.current &&
+        !langPopoverRef.current.contains(e.target as Node)
+      ) {
+        setLangOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [langOpen]);
+
   const isHeaderVisible =
-    !hidden || isAuthModalOpen || isIdModalOpen || mobileMenuOpen;
+    !hidden || isAuthModalOpen || isIdModalOpen || mobileMenuOpen || langOpen;
 
   const shortId = getShortUid(identity.uid);
   const roleLabel =
@@ -172,96 +259,110 @@ export function TopBar() {
     .slice(0, 2)
     .toUpperCase();
 
+  const currentLangChoice =
+    LANGUAGE_CHOICES.find((c) => c.code === lang) ?? LANGUAGE_CHOICES[0];
+
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b border-zinc-200/80 bg-white/92 backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] transition-transform duration-300 ease-out safe-top ${
+      className={`fixed top-0 left-0 right-0 z-50 h-[68px] border-b border-zinc-200/80 bg-white/90 backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] transition-transform duration-300 ease-out ${
         isHeaderVisible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1 px-2.5 sm:px-6 lg:px-8">
-        {/* Top-Left: Custom Agro Nova SVG Logo + Brand */}
-        <Link
-          href="/"
-          className="flex items-center gap-1.5 sm:gap-2 shrink-0 focus:outline-none"
-        >
-          <AgroNovaLogo size={36} className="h-8 w-8 sm:h-9 sm:w-9" />
-          <div className="flex flex-col leading-none">
-            <span className="text-xs sm:text-base font-bold tracking-tight text-[#111814] whitespace-nowrap">
-              Agro Nova
-            </span>
-            <span className="hidden sm:inline text-[10px] font-medium uppercase tracking-wider text-emerald-700 whitespace-nowrap">
-              Seed to Sale
-            </span>
-          </div>
-        </Link>
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-1 sm:gap-2 px-2 sm:px-6 lg:px-8">
+        {/* Zone 1 (Left): Brand Logo + Mobile Active Page Indicator */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
+          <Link
+            href="/"
+            className="flex items-center gap-1 sm:gap-2 shrink-0 whitespace-nowrap focus:outline-none"
+          >
+            <AgroNovaLogo size={32} className="h-6 w-6 sm:h-[34px] sm:w-[34px] shrink-0" />
+            <div className="flex flex-col leading-none">
+              <span className="text-[11px] sm:text-[15px] font-bold tracking-tight text-[#111814] whitespace-nowrap">
+                Agro Nova
+              </span>
+              <span className="hidden xl:inline text-[10px] font-medium uppercase tracking-wider text-[#047857] whitespace-nowrap">
+                Seed to Sale
+              </span>
+            </div>
+          </Link>
+          <Suspense fallback={null}>
+            <MobileActiveBadge />
+          </Suspense>
+        </div>
 
-        {/* Center Navigation (Desktop >= 1280px) */}
-        <Suspense fallback={<div className="hidden xl:block h-9 w-96" />}>
+        {/* Zone 2 (Center, lg+): 7-Item Active Pill Rail */}
+        <Suspense fallback={<div className="hidden lg:block h-9 w-[460px]" />}>
           <DesktopCenterNav />
         </Suspense>
 
-        {/* Top-Right: Compact Language Pill + Auth / Account Pill + Mobile Hamburger */}
+        {/* Zone 3 (Right): Compact Language Dropdown + Auth/Account + Hamburger */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <div
-            role="group"
-            aria-label="Language Selector"
-            className="flex items-center rounded-full border border-zinc-200 bg-zinc-100/80 p-0.5 text-[10px] sm:text-xs"
-          >
+          {/* Language Dropdown Pill */}
+          <div ref={langPopoverRef} className="relative">
             <button
               type="button"
-              onClick={() => setLang("en")}
-              className={`rounded-full px-1.5 sm:px-2.5 py-1 font-medium transition-colors cursor-pointer ${
-                lang === "en"
-                  ? "bg-white text-[#111814] shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
-              }`}
+              onClick={() => setLangOpen((v) => !v)}
+              aria-label="Language Selector"
+              aria-expanded={langOpen}
+              aria-haspopup="menu"
+              className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-0.5 sm:gap-1 rounded-full border border-zinc-200 bg-zinc-50/90 px-1.5 sm:px-2.5 py-1.5 text-[10.5px] sm:text-xs font-semibold text-[#111814] hover:bg-white transition-colors whitespace-nowrap cursor-pointer"
             >
-              EN
+              <Globe className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#047857] shrink-0" />
+              <span>{currentLangChoice.shortCode}</span>
+              <ChevronDown className="hidden sm:inline h-3 w-3 text-zinc-500 shrink-0" />
             </button>
-            <button
-              type="button"
-              onClick={() => setLang("hi")}
-              className={`rounded-full px-1.5 sm:px-2.5 py-1 font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                lang === "hi"
-                  ? "bg-white text-[#111814] shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
-              }`}
-            >
-              <span className="sm:hidden">हिं</span>
-              <span className="hidden sm:inline">हिन्दी</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang("bn")}
-              className={`rounded-full px-1.5 sm:px-2.5 py-1 font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                lang === "bn"
-                  ? "bg-white text-[#111814] shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
-              }`}
-            >
-              <span className="sm:hidden">বাং</span>
-              <span className="hidden sm:inline">বাংলা</span>
-            </button>
+
+            {langOpen && (
+              <div
+                role="menu"
+                aria-label="Choose Language"
+                className="absolute right-0 top-full mt-2 w-44 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl"
+              >
+                {LANGUAGE_CHOICES.map((opt) => {
+                  const selected = opt.code === lang;
+                  return (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        setLang(opt.code);
+                        setLangOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${
+                        selected
+                          ? "bg-emerald-50 text-[#047857] font-semibold"
+                          : "text-zinc-700 hover:bg-zinc-50"
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {selected && <Check className="h-3.5 w-3.5 text-[#047857]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {isLoaded && isAuthenticated ? (
             <button
               type="button"
               onClick={() => setIsIdModalOpen(true)}
-              className="flex min-h-[44px] items-center gap-1.5 sm:gap-2 rounded-full border border-zinc-200 bg-white pl-1.5 pr-2 sm:pr-3 py-1 shadow-xs hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors cursor-pointer"
+              className="flex min-h-[40px] sm:min-h-[44px] items-center gap-1.5 sm:gap-2 rounded-full border border-zinc-200 bg-white pl-1.5 pr-2 sm:pr-3 py-1 shadow-xs hover:border-emerald-300 hover:bg-emerald-50/30 transition-colors cursor-pointer"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-700 text-[11px] font-bold text-white shrink-0">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#047857] text-[11px] font-bold text-white shrink-0">
                 {initials}
               </span>
               <span className="hidden sm:flex flex-col items-start leading-tight text-left">
-                <span className="text-xs font-semibold text-[#111814] max-w-[120px] truncate">
+                <span className="text-xs font-semibold text-[#111814] max-w-[110px] truncate">
                   {identity.name}
                 </span>
                 <span className="flex items-center gap-1 text-[10px] font-mono text-zinc-500 tabular-nums">
                   <span
                     className={`font-sans font-semibold ${
                       identity.role === "seller"
-                        ? "text-emerald-700"
+                        ? "text-[#047857]"
                         : "text-amber-700"
                     }`}
                   >
@@ -271,46 +372,54 @@ export function TopBar() {
                   <span>{shortId}</span>
                 </span>
               </span>
-              <QrCode className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+              <QrCode className="h-3.5 w-3.5 text-[#047857] shrink-0" />
             </button>
           ) : (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 sm:gap-1.5">
               <button
                 type="button"
                 onClick={() => openAuthModal("login")}
-                className="inline-flex min-h-[44px] h-11 items-center justify-center rounded-full border border-zinc-300 bg-white px-2 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[38px] sm:min-h-[44px] items-center justify-center rounded-full border border-zinc-300 bg-white px-1.5 sm:px-3.5 text-[10.5px] sm:text-xs font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors whitespace-nowrap cursor-pointer"
               >
                 {tr("Log In", "लॉग इन", "লগ ইন")}
               </button>
               <button
                 type="button"
                 onClick={() => openAuthModal("signup")}
-                className="inline-flex min-h-[44px] h-11 items-center justify-center rounded-full bg-emerald-700 px-2.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[38px] sm:min-h-[44px] items-center justify-center rounded-full bg-[#047857] px-1.5 sm:px-3.5 text-[10.5px] sm:text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer"
               >
                 {tr("Sign Up", "साइन अप", "সাইন আপ")}
               </button>
             </div>
           )}
 
-          {/* Mobile / Tablet Hamburger Button (< 1280px) */}
+          {/* Mobile / Tablet Hamburger Button (< 1024px) */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="xl:hidden inline-flex min-h-[44px] min-w-[44px] h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-[#111814] hover:bg-zinc-50 cursor-pointer"
+            className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-zinc-200 bg-white text-[#111814] hover:bg-zinc-50 cursor-pointer"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Slide-Down Mobile Menu */}
+      {/* Slide-Down Mobile Menu (< 1024px) */}
       {mobileMenuOpen && (
         <Suspense fallback={null}>
           <MobileSlideMenu onClose={() => setMobileMenuOpen(false)} />
         </Suspense>
       )}
+
+      {/* 2px Top Reading / Scroll Progress Hairline */}
+      <div
+        aria-hidden="true"
+        data-testid="scroll-progress-bar"
+        style={{ width: `${scrollPct}%` }}
+        className="pointer-events-none absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-[#047857] to-emerald-400 transition-[width] duration-75"
+      />
     </header>
   );
 }

@@ -23,6 +23,7 @@ import {
   encodeUserPayload,
 } from "@/lib/userIdentity";
 import { useIdentity } from "@/context/IdentityContext";
+import { emitToast } from "@/components/ToastProvider";
 import { useLanguage } from "@/context/LanguageContext";
 import { AgroNovaLogo } from "@/components/AgroNovaLogo";
 import { QrCameraScanner } from "@/components/QrCameraScanner";
@@ -93,6 +94,7 @@ function VerifiedIdContent() {
     try {
       await navigator.clipboard.writeText(`${origin}/id?data=${token}`);
       setCopiedLink(true);
+      emitToast("Verification link copied!", "success");
       setTimeout(() => setCopiedLink(false), 1800);
     } catch {
       // ignore

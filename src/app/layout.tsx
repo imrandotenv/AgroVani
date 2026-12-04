@@ -17,6 +17,7 @@ import { AuthModal } from "@/components/AuthModal";
 import { DualAiDock } from "@/components/DualAiDock";
 import { CookieConsent } from "@/components/CookieConsent";
 import { MobileBottomDock } from "@/components/MobileBottomDock";
+import { ToastProvider } from "@/components/ToastProvider";
 
 const interTight = Inter_Tight({
   variable: "--font-inter-tight",
@@ -68,14 +69,16 @@ export default function RootLayout({
   const appShell = (
     <LanguageProvider>
       <IdentityProvider>
-        <TopBar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <UserIdCardModal />
-        <AuthModal />
-        <DualAiDock />
-        <MobileBottomDock />
-        <CookieConsent />
+        <ToastProvider>
+          <TopBar />
+          <main className="flex-1 pt-[68px]">{children}</main>
+          <Footer />
+          <UserIdCardModal />
+          <AuthModal />
+          <DualAiDock />
+          <MobileBottomDock />
+          <CookieConsent />
+        </ToastProvider>
       </IdentityProvider>
     </LanguageProvider>
   );

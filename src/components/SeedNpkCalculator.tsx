@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { WB_NPK_RATES, NpkCropRate } from "@/data/npkRates";
 import { useLanguage } from "@/context/LanguageContext";
+import { emitToast } from "@/components/ToastProvider";
 
 export function SeedNpkCalculator() {
   const { lang, tr } = useLanguage();
@@ -74,6 +75,14 @@ export function SeedNpkCalculator() {
     try {
       await navigator.clipboard.writeText(slipText);
       setCopied(true);
+      emitToast(
+        tr(
+          "Dosage slip copied for Agri-Shop!",
+          "खाद पर्ची कॉपी हो गई!",
+          "সারের স্লিপ কপি হয়েছে!"
+        ),
+        "success"
+      );
       setTimeout(() => setCopied(false), 1800);
     } catch {
       // ignore
@@ -240,7 +249,7 @@ export function SeedNpkCalculator() {
 
         <button
           type="submit"
-          className="tap-target w-full rounded-xl bg-[#047857] px-5 py-3 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors cursor-pointer"
+          className="agro-cta-ripple tap-target w-full rounded-xl bg-[#047857] px-5 py-3 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 cursor-pointer"
         >
           {tr("Calculate Requirements", "मात्रा की गणना करें", "প্রয়োজনীয় পরিমাণ হিসাব করুন")}
         </button>

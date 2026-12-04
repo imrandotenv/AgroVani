@@ -54,9 +54,10 @@ function MobileBottomDockInner() {
         <Link
           key={item.href}
           href={item.href}
+          aria-current={item.active ? "page" : undefined}
           className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold transition-colors ${
             item.active
-              ? "bg-emerald-50 text-[#047857]"
+              ? "bg-[#047857] text-white shadow-sm"
               : "text-zinc-600 hover:text-[#111814]"
           }`}
         >

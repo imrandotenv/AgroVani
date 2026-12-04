@@ -23,6 +23,18 @@ import { HeroTelemetryMarker } from "@/components/HeroTelemetryMarker";
 import { InteractiveFieldMatrix } from "@/components/InteractiveFieldMatrix";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 
+const HERO_WB_PARCELS = [
+  { code: "WB-01", name: "BIRBHUM", lat: 23.79, lon: 87.37, elevation: "42 m ASL", score: 92 },
+  { code: "WB-02", name: "PURBA BARDHAMAN", lat: 23.232, lon: 87.861, elevation: "30 m ASL", score: 95 },
+  { code: "WB-03", name: "HOOGHLY", lat: 22.909, lon: 88.396, elevation: "14 m ASL", score: 91 },
+  { code: "WB-04", name: "NADIA", lat: 23.471, lon: 88.557, elevation: "15 m ASL", score: 89 },
+  { code: "WB-05", name: "MURSHIDABAD", lat: 24.175, lon: 88.28, elevation: "19 m ASL", score: 86 },
+  { code: "WB-06", name: "BANKURA", lat: 23.232, lon: 87.078, elevation: "78 m ASL", score: 88 },
+  { code: "WB-07", name: "PURBA MEDINIPUR", lat: 22.078, lon: 87.921, elevation: "8 m ASL", score: 85 },
+  { code: "WB-08", name: "PURULIA", lat: 23.332, lon: 86.365, elevation: "228 m ASL", score: 82 },
+  { code: "WB-09", name: "COOCH BEHAR", lat: 26.324, lon: 89.451, elevation: "43 m ASL", score: 84 },
+];
+
 export default function HomePage() {
   const { tr } = useLanguage();
   const { identity, setIsIdModalOpen } = useIdentity();
@@ -36,11 +48,15 @@ export default function HomePage() {
 
   const [explore3d, setExplore3d] = useState(false);
   const [parcelMarker, setParcelMarker] = useState({
-    code: "WB-01 · BIRBHUM",
+    districtCode: "WB-01",
+    districtName: "BIRBHUM",
     lat: 23.79,
     lon: 87.37,
     elevation: "42 m ASL",
+    score: 92,
   });
+  const [reticlePos, setReticlePos] = useState({ xPct: 50, yPct: 40 });
+  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -52,25 +68,57 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const updateParcelFromNormalized = (nx: number, ny: number) => {
+    const idx = Math.min(
+      HERO_WB_PARCELS.length - 1,
+      Math.max(0, Math.floor(nx * HERO_WB_PARCELS.length))
+    );
+    const base = HERO_WB_PARCELS[idx];
+    setParcelMarker({
+      districtCode: base.code,
+      districtName: base.name,
+      lat: Number((base.lat + (0.5 - ny) * 0.12).toFixed(4)),
+      lon: Number((base.lon + (nx - 0.5) * 0.14).toFixed(4)),
+      elevation: base.elevation,
+      score: base.score,
+    });
+    setReticlePos({
+      xPct: Math.round(nx * 100),
+      yPct: Math.round(ny * 100),
+    });
+  };
+
   const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (!explore3d) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
     const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
-    const districts = [
-      { code: "WB-01 · BIRBHUM", lat: 23.79, lon: 87.37, elevation: "42 m ASL" },
-      { code: "WB-02 · PURBA BARDHAMAN", lat: 23.232, lon: 87.861, elevation: "30 m ASL" },
-      { code: "WB-03 · HOOGHLY", lat: 22.909, lon: 88.396, elevation: "14 m ASL" },
-      { code: "WB-04 · NADIA", lat: 23.471, lon: 88.557, elevation: "15 m ASL" },
-    ];
-    const idx = Math.min(3, Math.floor(nx * 4));
-    const base = districts[idx];
-    setParcelMarker({
-      code: base.code,
-      lat: Number((base.lat + (0.5 - ny) * 0.12).toFixed(4)),
-      lon: Number((base.lon + (nx - 0.5) * 0.14).toFixed(4)),
-      elevation: base.elevation,
-    });
+    updateParcelFromNormalized(nx, ny);
+  };
+
+  const handleHeroClick = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (
+      target?.closest(
+        "a, button, input, select, textarea, [role='button'], .agro-card, [data-no-ripple='true']"
+      )
+    ) {
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const nx = Math.max(0.02, Math.min(0.98, x / Math.max(1, rect.width)));
+    const ny = Math.max(0.05, Math.min(0.95, y / Math.max(1, rect.height)));
+
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    setRipples((prev) => [...prev.slice(-4), { id, x, y }]);
+    window.setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== id));
+    }, 950);
+
+    updateParcelFromNormalized(nx, ny);
   };
 
   useEffect(() => {
@@ -95,12 +143,33 @@ export default function HomePage() {
 
   return (
     <div className="pb-28 md:pb-24">
-      {/* HERO SECTION WITH LIGHT-MODE WEBGL TOPOGRAPHIC TERRAIN */}
+      {/* HERO SECTION WITH LIGHT-MODE WEBGL TOPOGRAPHIC TERRAIN & CLICK-TO-RIPPLE */}
       <section
+        onClick={handleHeroClick}
         onPointerMove={handleHeroPointerMove}
         className="relative min-h-[90dvh] flex flex-col justify-between overflow-hidden border-b border-zinc-200/70 bg-[#F5F7F5]"
       >
         <TerrainCanvas explore3d={explore3d} />
+
+        {/* Interactive Click-to-Ripple Expanding Emerald Wave Overlay */}
+        <div
+          aria-hidden="true"
+          data-testid="hero-ripple-layer"
+          className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
+        >
+          {ripples.map((ripple) => (
+            <React.Fragment key={ripple.id}>
+              <span
+                style={{ left: ripple.x, top: ripple.y }}
+                className="agro-click-ring absolute h-16 w-16 rounded-full border-2 border-emerald-600/80 bg-emerald-500/10"
+              />
+              <span
+                style={{ left: ripple.x, top: ripple.y, animationDelay: "120ms" }}
+                className="agro-click-ring absolute h-10 w-10 rounded-full border border-emerald-500/90"
+              />
+            </React.Fragment>
+          ))}
+        </div>
 
         {/* Translucent top/bottom veil */}
         <div
@@ -110,7 +179,7 @@ export default function HomePage() {
           }`}
         />
 
-        {/* Explore 3D Mode Centered Exit Pill + Live Floating Pulsing Parcel Marker */}
+        {/* Explore 3D Mode Centered Exit Pill + Live CONTOUR Concentric Radar Reticle */}
         {explore3d && (
           <>
             <div className="relative z-20 flex justify-center px-4 pt-6">
@@ -124,17 +193,49 @@ export default function HomePage() {
               </button>
             </div>
 
-            <div className="pointer-events-none relative z-20 mx-auto my-auto flex flex-col items-center gap-3 px-4">
-              <div className="flex items-center gap-3 rounded-2xl border border-emerald-300/80 bg-white/90 px-4 py-3 shadow-xl backdrop-blur-md">
-                <span className="relative flex h-3.5 w-3.5 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#047857]" />
-                </span>
-                <div className="font-mono text-xs text-[#111814] tabular-nums">
-                  <div className="font-bold text-[#047857]">{parcelMarker.code}</div>
-                  <div className="text-[11px] text-zinc-600">
-                    {parcelMarker.lat.toFixed(4)}° N · {parcelMarker.lon.toFixed(4)}° E · {parcelMarker.elevation}
-                  </div>
+            <div
+              style={{
+                left: `${Math.max(20, Math.min(80, reticlePos.xPct))}%`,
+                top: `${Math.max(30, Math.min(72, reticlePos.yPct))}%`,
+                transform: "translate(-50%, -50%)",
+                transition:
+                  "left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1)",
+              }}
+              className="pointer-events-none absolute z-20 flex flex-col items-center gap-2 px-4"
+            >
+              <div className="relative flex h-24 w-24 items-center justify-center">
+                <span
+                  style={{ animationDelay: "0s" }}
+                  className="agro-radar-ring absolute inset-0 rounded-full border-[1.5px] border-emerald-600/80"
+                />
+                <span
+                  style={{ animationDelay: "0.8s" }}
+                  className="agro-radar-ring absolute inset-0 rounded-full border-[1.5px] border-emerald-600/80"
+                />
+                <span
+                  style={{ animationDelay: "1.6s" }}
+                  className="agro-radar-ring absolute inset-0 rounded-full border-[1.5px] border-emerald-600/80"
+                />
+                <span
+                  style={{
+                    boxShadow:
+                      "0 0 12px 4px rgba(4,120,87,0.45), 0 0 42px 18px rgba(16,185,129,0.22)",
+                  }}
+                  className="relative h-3.5 w-3.5 rounded-full bg-[#047857] ring-2 ring-white"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-emerald-200/90 bg-white/92 px-4 py-2.5 shadow-xl backdrop-blur-md font-mono text-xs text-[#111814] tabular-nums">
+                <div className="flex items-center gap-2 font-bold text-[#047857]">
+                  <span>
+                    {parcelMarker.districtCode} · {parcelMarker.districtName}
+                  </span>
+                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px]">
+                    {parcelMarker.score}/100 · SAFE-SPRAY
+                  </span>
+                </div>
+                <div className="mt-0.5 text-[11px] text-zinc-600">
+                  {parcelMarker.lat.toFixed(4)}° N · {parcelMarker.lon.toFixed(4)}° E · {parcelMarker.elevation}
                 </div>
               </div>
             </div>
@@ -177,7 +278,7 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
                 <Link
                   href="/workspace"
-                  className="tap-target inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 transition-colors"
+                  className="agro-cta-ripple tap-target inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#047857] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800"
                 >
                   <span>
                     {tr("Launch Farmer Workspace", "किसान वर्कस्पेस खोलें", "কৃষক ওয়ার্কস্পেস খুলুন")}
@@ -235,7 +336,10 @@ export default function HomePage() {
 
             {/* Right Column: Framed Rural Paddy Photo + Pulsing HeroTelemetryMarker */}
             <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)]">
+              <div
+                data-no-ripple="true"
+                className="relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-white shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)]"
+              >
                 <div className="relative aspect-[16/11] w-full overflow-hidden bg-emerald-950/10">
                   <Image
                     src="/images/hero-paddy-field.jpg"
@@ -248,14 +352,16 @@ export default function HomePage() {
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
                 <HeroTelemetryMarker
-                  districtCode="WB-01"
-                  districtName="BIRBHUM"
-                  lat={23.79}
-                  lon={87.37}
+                  districtCode={parcelMarker.districtCode}
+                  districtName={parcelMarker.districtName}
+                  score={parcelMarker.score}
+                  lat={parcelMarker.lat}
+                  lon={parcelMarker.lon}
                   temp={telemetry.temp}
                   humidity={telemetry.humidity}
                   rain24h={telemetry.rain24h}
                   windSpeed={telemetry.wind}
+                  reticlePos={reticlePos}
                 />
               </div>
             </div>

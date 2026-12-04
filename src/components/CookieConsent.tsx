@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Cookie, X, SlidersHorizontal, ShieldCheck } from "lucide-react";
+import { emitToast } from "@/components/ToastProvider";
 
 interface ConsentState {
   essential: true;
@@ -60,6 +61,7 @@ export function CookieConsent() {
     setOptionalEnabled(optionalMapsAnalytics);
     setShowBanner(false);
     setShowModal(false);
+    emitToast("Cookie preferences saved", "success");
   };
 
   return (

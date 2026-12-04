@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useIdentity } from "@/context/IdentityContext";
+import { emitToast } from "@/components/ToastProvider";
 
 export type LedgerCategory =
   | "Seeds"
@@ -263,6 +264,10 @@ export function ProfitSpendTracker() {
     }
 
     setSellBuyer("");
+    emitToast(
+      `Harvest Sale recorded: +₹${sellTotalRevenue.toLocaleString("en-IN")}`,
+      "success"
+    );
   };
 
   const handleDelete = (id: string) => {
@@ -290,6 +295,7 @@ export function ProfitSpendTracker() {
     a.download = `agronova-profit-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    emitToast("Profit Ledger CSV downloaded", "success");
   };
 
   const totalIncome = entries
@@ -704,7 +710,7 @@ export function ProfitSpendTracker() {
 
               <button
                 type="submit"
-                className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                className="agro-cta-ripple tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>

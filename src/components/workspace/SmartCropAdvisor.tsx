@@ -25,6 +25,7 @@ import {
 import { useLanguage } from "@/context/LanguageContext";
 import { WB_DISTRICTS } from "@/data/wbDistricts";
 import { CROP_SCHEDULES, type CropId } from "@/data/cropSchedules";
+import { emitToast } from "@/components/ToastProvider";
 import {
   runDeterministicCropAdvisor,
   type AdvisorScheduleOutput,
@@ -351,12 +352,19 @@ export function SmartCropAdvisor() {
 
   const toggleStageApplied = (stageId: string) => {
     setAppliedStages((prev) => {
-      const next = { ...prev, [stageId]: !prev[stageId] };
+      const nextVal = !prev[stageId];
+      const next = { ...prev, [stageId]: nextVal };
       try {
         window.localStorage.setItem(APPLIED_STORAGE_KEY, JSON.stringify(next));
       } catch {
         // ignore
       }
+      emitToast(
+        nextVal
+          ? tr("Stage marked as Applied ✓", "चरण लागू चिह्नित ✓", "ধাপ প্রয়োগ হয়েছে ✓")
+          : tr("Stage marked pending", "चरण शेष चिह्नित", "ধাপ বাকি চিহ্নিত"),
+        nextVal ? "success" : "info"
+      );
       return next;
     });
   };
@@ -754,7 +762,7 @@ export function SmartCropAdvisor() {
           <button
             type="submit"
             disabled={loading}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-[#047857] px-4 py-3 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 transition-colors cursor-pointer disabled:opacity-70"
+            className="agro-cta-ripple tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-[#047857] px-4 py-3 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 cursor-pointer disabled:opacity-70"
           >
             <Sparkles className="h-4 w-4" />
             <span>
