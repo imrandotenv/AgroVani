@@ -38,6 +38,7 @@ yarn-error.log*
 # logs & agent artifacts
 *.log
 .gemini/
+AGRONOVA_VERIFICATION_REPORT.md
 
 # vercel
 .vercel
