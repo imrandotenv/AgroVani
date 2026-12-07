@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import {
   ArrowRight,
   ArrowLeft,
@@ -15,11 +16,10 @@ import {
   ShieldCheck,
   Sprout,
   Compass,
+  MapPin,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useIdentity } from "@/context/IdentityContext";
-import { TerrainCanvas } from "@/components/TerrainCanvas";
-import { HeroTelemetryMarker } from "@/components/HeroTelemetryMarker";
 import { InteractiveFieldMatrix } from "@/components/InteractiveFieldMatrix";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import {
@@ -30,16 +30,27 @@ import {
   saveActiveDistrictId,
 } from "@/lib/activeDistrict";
 
-const HERO_WB_PARCELS = [
-  { id: "birbhum", code: "WB-01", name: "BIRBHUM", lat: 23.79, lon: 87.37, elevation: "42 m ASL", score: 92, mandiRate: 2295 },
-  { id: "purba-bardhaman", code: "WB-02", name: "PURBA BARDHAMAN", lat: 23.232, lon: 87.861, elevation: "30 m ASL", score: 95, mandiRate: 2340 },
-  { id: "hooghly", code: "WB-03", name: "HOOGHLY", lat: 22.909, lon: 88.396, elevation: "14 m ASL", score: 91, mandiRate: 2310 },
-  { id: "nadia", code: "WB-04", name: "NADIA", lat: 23.471, lon: 88.557, elevation: "15 m ASL", score: 89, mandiRate: 2325 },
-  { id: "murshidabad", code: "WB-05", name: "MURSHIDABAD", lat: 24.175, lon: 88.28, elevation: "19 m ASL", score: 86, mandiRate: 2280 },
-  { id: "bankura", code: "WB-06", name: "BANKURA", lat: 23.232, lon: 87.078, elevation: "78 m ASL", score: 88, mandiRate: 2260 },
-  { id: "purba-medinipur", code: "WB-07", name: "PURBA MEDINIPUR", lat: 22.078, lon: 87.921, elevation: "8 m ASL", score: 85, mandiRate: 2305 },
-  { id: "purulia", code: "WB-08", name: "PURULIA", lat: 23.332, lon: 86.365, elevation: "228 m ASL", score: 82, mandiRate: 2250 },
-  { id: "cooch-behar", code: "WB-09", name: "COOCH BEHAR", lat: 26.324, lon: 89.451, elevation: "43 m ASL", score: 84, mandiRate: 2270 },
+const WestBengalLiveMap = dynamic(
+  () =>
+    import("@/components/WestBengalLiveMap").then((m) => m.WestBengalLiveMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center bg-[#F7F9F8]">
+        <span className="font-mono text-[11px] font-semibold tracking-wider text-[#047857] animate-pulse">
+          LOADING 3D WEST BENGAL MAP...
+        </span>
+      </div>
+    ),
+  }
+);
+
+const QUICK_HUD_DISTRICTS = [
+  { id: "birbhum", label: "Birbhum" },
+  { id: "purba-bardhaman", label: "Purba Bardhaman" },
+  { id: "hooghly", label: "Hooghly" },
+  { id: "darjeeling", label: "Darjeeling" },
+  { id: "murshidabad", label: "Murshidabad" },
 ];
 
 export default function HomePage() {
@@ -55,13 +66,14 @@ export default function HomePage() {
 
   const [explore3d, setExplore3d] = useState(false);
   const [activeDistrictId, setActiveDistrictId] = useState<string>(DEFAULT_DISTRICT_ID);
-  const [exploreParcel, setExploreParcel] = useState(() =>
-    getHeroParcelForDistrict(DEFAULT_DISTRICT_ID)
-  );
-  const [exploreReticle, setExploreReticle] = useState({ xPct: 50, yPct: 44 });
-  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
 
+  const activeDistrictObj = resolveDistrict(activeDistrictId);
   const activeParcel = getHeroParcelForDistrict(activeDistrictId);
+
+  const handleSelectHeroDistrict = (nextId: string) => {
+    setActiveDistrictId(nextId);
+    saveActiveDistrictId(nextId);
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -73,75 +85,16 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const updateParcelFromNormalized = (nx: number, ny: number) => {
-    const idx = Math.min(
-      HERO_WB_PARCELS.length - 1,
-      Math.max(0, Math.floor(nx * HERO_WB_PARCELS.length))
-    );
-    const base = HERO_WB_PARCELS[idx];
-    setExploreParcel({
-      districtId: base.id,
-      districtCode: base.code,
-      districtName: base.name,
-      lat: Number((base.lat + (0.5 - ny) * 0.12).toFixed(4)),
-      lon: Number((base.lon + (nx - 0.5) * 0.14).toFixed(4)),
-      elevation: base.elevation,
-      score: base.score,
-      mandiRate: base.mandiRate,
-    });
-    setExploreReticle({
-      xPct: Math.round(nx * 100),
-      yPct: Math.round(ny * 100),
-    });
-  };
-
-  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (!explore3d) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
-    const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
-    updateParcelFromNormalized(nx, ny);
-  };
-
-  const handleHeroClick = (e: React.MouseEvent<HTMLElement>) => {
-    const target = e.target as HTMLElement | null;
-    if (
-      target?.closest(
-        "a, button, input, select, textarea, [role='button'], .agro-card, [data-no-ripple='true']"
-      )
-    ) {
-      return;
-    }
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const id = Date.now() + Math.floor(Math.random() * 1000);
-    setRipples((prev) => [...prev.slice(-4), { id, x, y }]);
-    window.setTimeout(() => {
-      setRipples((prev) => prev.filter((r) => r.id !== id));
-    }, 950);
-
-    if (explore3d) {
-      const nx = Math.max(0.02, Math.min(0.98, x / Math.max(1, rect.width)));
-      const ny = Math.max(0.05, Math.min(0.95, y / Math.max(1, rect.height)));
-      updateParcelFromNormalized(nx, ny);
-    }
-  };
-
   useEffect(() => {
     const rafId = requestAnimationFrame(() => {
       const savedId = getSavedDistrictId();
       setActiveDistrictId(savedId);
-      setExploreParcel(getHeroParcelForDistrict(savedId));
     });
 
     const onDistrictChange = (e: Event) => {
       const nextId = (e as CustomEvent<{ districtId?: string }>).detail?.districtId;
       if (nextId) {
         setActiveDistrictId(nextId);
-        setExploreParcel(getHeroParcelForDistrict(nextId));
       }
     };
     window.addEventListener("agronova:district-change", onDistrictChange);
@@ -155,7 +108,7 @@ export default function HomePage() {
   useEffect(() => {
     let cancelled = false;
     fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${activeParcel.lat}&longitude=${activeParcel.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,rain&timezone=Asia%2FKolkata`
+      `https://api.open-meteo.com/v1/forecast?latitude=${activeDistrictObj.lat}&longitude=${activeDistrictObj.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,rain&timezone=Asia%2FKolkata`
     )
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
@@ -174,119 +127,97 @@ export default function HomePage() {
     return () => {
       cancelled = true;
     };
-  }, [activeParcel.lat, activeParcel.lon]);
+  }, [activeDistrictObj.lat, activeDistrictObj.lon]);
 
-  const activeDistrictObj = resolveDistrict(activeDistrictId);
+  const sprayBadge =
+    telemetry.rain24h > 2 || telemetry.wind > 18
+      ? {
+          label: tr("No Spray", "छिड़काव रोकें", "স্প্রে বন্ধ"),
+          cls: "bg-red-50 text-red-700 border-red-200",
+          dot: "bg-red-600",
+        }
+      : telemetry.wind > 12
+        ? {
+            label: tr("Caution", "सावधानी", "সতর্কতা"),
+            cls: "bg-amber-50 text-amber-700 border-amber-200",
+            dot: "bg-amber-500",
+          }
+        : {
+            label: tr("Safe Spray", "सुरक्षित छिड़काव", "স্প্রে নিরাপদ"),
+            cls: "bg-emerald-50 text-[#047857] border-emerald-200",
+            dot: "bg-emerald-600",
+          };
 
   return (
     <div className="pb-28 md:pb-24">
-      {/* HERO SECTION WITH LIGHT-MODE WEBGL TOPOGRAPHIC TERRAIN & CLICK-TO-RIPPLE */}
-      <section
-        onClick={handleHeroClick}
-        onPointerMove={handleHeroPointerMove}
-        className="relative min-h-[90dvh] flex flex-col justify-between overflow-hidden border-b border-zinc-200/70 bg-[#F7F9F8]"
-      >
-        <TerrainCanvas explore3d={explore3d} />
-
-        {/* Interactive Click-to-Ripple Expanding Emerald Wave Overlay */}
+      {/* HERO SECTION WITH REAL 3D WEST BENGAL MAP + FLOATING TELEMETRY HUD */}
+      <section className="relative flex flex-col justify-between overflow-hidden border-b border-zinc-200/70 bg-[#F7F9F8] lg:min-h-[86dvh]">
+        {/* Real 3D West Bengal Live Map (Mobile rounded frame order-2 | Desktop full-bleed backdrop) */}
         <div
-          aria-hidden="true"
-          data-testid="hero-ripple-layer"
-          className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
+          id="hero-wb-map"
+          data-no-ripple="true"
+          className={`relative order-2 mx-4 mb-4 overflow-hidden rounded-3xl border border-zinc-200/90 bg-[#F7F9F8] shadow-sm transition-[height] duration-300 ${
+            explore3d ? "h-[410px]" : "h-[340px]"
+          } lg:order-none lg:absolute lg:inset-0 lg:m-0 lg:h-full lg:rounded-none lg:border-0 lg:shadow-none lg:z-0`}
         >
-          {ripples.map((ripple) => (
-            <React.Fragment key={ripple.id}>
-              <span
-                style={{ left: ripple.x, top: ripple.y }}
-                className="agro-click-ring absolute h-16 w-16 rounded-full border-2 border-emerald-600/80 bg-emerald-500/10"
-              />
-              <span
-                style={{ left: ripple.x, top: ripple.y, animationDelay: "120ms" }}
-                className="agro-click-ring absolute h-10 w-10 rounded-full border border-emerald-500/90"
-              />
-            </React.Fragment>
-          ))}
-        </div>
+          <WestBengalLiveMap
+            activeDistrictId={activeDistrictId}
+            onSelectDistrict={handleSelectHeroDistrict}
+            isExploreMode={explore3d}
+            desktopSplitHero
+          />
 
-        {/* Subtle bottom-only edge fade into #F7F9F8 so contour lines stay crisp behind headline */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#F7F9F8]/85 transition-opacity duration-500 ${
-            explore3d ? "opacity-15" : "opacity-100"
-          }`}
-        />
-
-        {/* Explore 3D Mode Centered Exit Pill + Live CONTOUR Concentric Radar Reticle */}
-        {explore3d && (
-          <>
-            <div className="relative z-20 flex justify-center px-4 pt-6">
+          {/* Mobile Explore Exit Pill inside map frame */}
+          {explore3d && (
+            <div className="lg:hidden absolute top-3 right-3 z-30">
               <button
                 type="button"
                 onClick={() => setExplore3d(false)}
-                className="tap-target inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/95 px-5 py-2.5 text-xs font-semibold text-[#111814] shadow-lg backdrop-blur-md hover:bg-zinc-50 cursor-pointer"
+                className="tap-target inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white/95 px-3.5 py-2 text-xs font-semibold text-[#111814] shadow-md backdrop-blur-md cursor-pointer"
               >
-                <ArrowLeft className="h-4 w-4 text-[#047857]" />
+                <ArrowLeft className="h-3.5 w-3.5 text-[#047857]" />
                 <span>{tr("Back to Agro Nova", "एग्रो नोवा पर लौटें", "অ্যাগ্রো নোভায় ফিরুন")}</span>
               </button>
             </div>
+          )}
+        </div>
 
-            <div
-              style={{
-                left: `${Math.max(20, Math.min(80, exploreReticle.xPct))}%`,
-                top: `${Math.max(30, Math.min(72, exploreReticle.yPct))}%`,
-                transform: "translate(-50%, -50%)",
-                transition:
-                  "left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1)",
-              }}
-              className="pointer-events-none absolute z-20 flex flex-col items-center gap-2 px-4"
+        {/* Directional Alabaster Edge Vignette (Desktop only; fades out in Explore 3D WB Map mode) */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none hidden lg:block absolute inset-y-0 left-0 z-[5] w-[62%] bg-gradient-to-r from-[#F7F9F8]/95 via-[#F7F9F8]/75 to-transparent transition-opacity duration-500 ${
+            explore3d ? "opacity-0" : "opacity-100"
+          }`}
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none hidden lg:block absolute inset-x-0 bottom-0 z-[5] h-28 bg-gradient-to-b from-transparent via-transparent to-[#F7F9F8] transition-opacity duration-500 ${
+            explore3d ? "opacity-0" : "opacity-100"
+          }`}
+        />
+
+        {/* Desktop Centered Floating Exit Pill in Explore 3D WB Map Mode */}
+        {explore3d && (
+          <div className="hidden lg:flex pointer-events-none absolute inset-x-0 top-6 z-30 justify-center px-4">
+            <button
+              type="button"
+              onClick={() => setExplore3d(false)}
+              className="pointer-events-auto tap-target inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white/95 px-5 py-2.5 text-xs font-semibold text-[#111814] shadow-lg backdrop-blur-md hover:bg-zinc-50 cursor-pointer"
             >
-              <div className="relative flex h-24 w-24 items-center justify-center">
-                <span
-                  style={{ animationDelay: "0s" }}
-                  className="agro-radar-ring absolute inset-0 rounded-full border-[1.5px] border-emerald-600/80"
-                />
-                <span
-                  style={{ animationDelay: "0.8s" }}
-                  className="agro-radar-ring absolute inset-0 rounded-full border-[1.5px] border-emerald-600/80"
-                />
-                <span
-                  style={{ animationDelay: "1.6s" }}
-                  className="agro-radar-ring absolute inset-0 rounded-full border-[1.5px] border-emerald-600/80"
-                />
-                <span
-                  style={{
-                    boxShadow:
-                      "0 0 12px 4px rgba(4,120,87,0.45), 0 0 42px 18px rgba(16,185,129,0.22)",
-                  }}
-                  className="relative h-3.5 w-3.5 rounded-full bg-[#047857] ring-2 ring-white"
-                />
-              </div>
-
-              <div className="rounded-2xl border border-emerald-200/90 bg-white/92 px-4 py-2.5 shadow-xl backdrop-blur-md font-mono text-xs text-[#111814] tabular-nums">
-                <div className="flex items-center gap-2 font-bold text-[#047857]">
-                  <span>
-                    {exploreParcel.districtCode} · {exploreParcel.districtName}
-                  </span>
-                  <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px]">
-                    {exploreParcel.score}/100 · SAFE-SPRAY
-                  </span>
-                </div>
-                <div className="mt-0.5 text-[11px] text-zinc-600">
-                  {exploreParcel.lat.toFixed(4)}° N · {exploreParcel.lon.toFixed(4)}° E · {exploreParcel.elevation}
-                </div>
-              </div>
-            </div>
-          </>
+              <ArrowLeft className="h-4 w-4 text-[#047857]" />
+              <span>{tr("Back to Agro Nova", "एग्रो नोवा पर लौटें", "অ্যাগ্রো নোভায় ফিরুন")}</span>
+            </button>
+          </div>
         )}
 
+        {/* Left Editorial Hero Copy & CTAs (order-1 on mobile so 100% crisp above map) */}
         <div
-          className={`relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20 transition-opacity duration-500 ${
-            explore3d ? "opacity-0 pointer-events-none" : "opacity-100"
+          className={`relative z-10 order-1 mx-auto w-full max-w-7xl px-4 pt-8 pb-6 sm:px-6 lg:pointer-events-none lg:order-none lg:px-8 lg:py-16 transition-opacity duration-500 ${
+            explore3d ? "lg:opacity-0 lg:pointer-events-none" : "opacity-100"
           }`}
         >
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Column */}
-            <div className="lg:col-span-6 space-y-6 lg:space-y-7">
+          <div className="grid grid-cols-1 items-center lg:grid-cols-12">
+            <div className="lg:col-span-6 lg:pointer-events-auto space-y-5 lg:space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/90 bg-white/95 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#047857] shadow-xs backdrop-blur-xs">
                 <span>✳</span>
                 <span>
@@ -298,13 +229,13 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h1 className="text-[2.15rem] sm:text-[clamp(2.5rem,1.45rem+3.8vw,4.35rem)] font-bold tracking-[-0.038em] text-[#0E1A14] leading-[1.05] sm:leading-[1.03]">
+              <h1 className="text-[2.1rem] sm:text-[clamp(2.45rem,1.45rem+3.6vw,4.2rem)] font-bold tracking-[-0.038em] text-[#0E1A14] leading-[1.06] sm:leading-[1.03]">
                 {tr("See your whole field", "अपना पूरा खेत देखें", "আপনার পুরো মাঠ দেখুন")}{" "}
                 <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
                 {tr("you spray or sell.", "छिड़काव या बिक्री से।", "স্প্রে বা বিক্রির।")}
               </h1>
 
-              <p className="text-base sm:text-[17px] text-zinc-700 leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-[17px] text-zinc-700 leading-relaxed max-w-xl">
                 {tr(
                   "Live 23-district weather & rain radar, Bigha-native NPK planning, and instant QR-verified buyer trade with zero middleman fees.",
                   "23 जिलों का लाइव मौसम और बारिश रडार, बीघा-आधारित खाद योजना, और बिना बिचौलिया शुल्क के QR-सत्यापित मंडी व्यापार।",
@@ -334,20 +265,16 @@ export default function HomePage() {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setExploreParcel(activeParcel);
-                    setExploreReticle({ xPct: 50, yPct: 44 });
-                    setExplore3d(true);
-                  }}
-                  className="tap-target inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-emerald-300/90 bg-white/80 px-4 py-2.5 text-xs font-semibold text-[#047857] backdrop-blur-xs hover:bg-emerald-50 transition-colors cursor-pointer"
+                  onClick={() => setExplore3d((prev) => !prev)}
+                  className="tap-target inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-emerald-300/90 bg-white/90 px-4 py-2.5 text-xs font-semibold text-[#047857] backdrop-blur-xs hover:bg-emerald-50 transition-colors cursor-pointer"
                 >
                   <Compass className="h-3.5 w-3.5" />
-                  <span>{tr("Explore 3D Field Map", "3D खेत नक्शा देखें", "3D ফিল্ড ম্যাপ দেখুন")}</span>
+                  <span>{tr("Explore 3D WB Map", "3D बंगाल नक्शा देखें", "3D বাংলা ম্যাপ দেখুন")}</span>
                 </button>
               </div>
 
               {/* 3-Stat Trust Strip */}
-              <div className="grid grid-cols-3 gap-4 border-t border-zinc-200/90 pt-6">
+              <div className="grid grid-cols-3 gap-4 border-t border-zinc-200/90 pt-5">
                 <div>
                   <div className="font-mono text-xl font-bold text-[#111814] tabular-nums">
                     23
@@ -374,45 +301,141 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            {/* Right Column: Framed Rural Paddy Photo + Pulsing HeroTelemetryMarker */}
-            <div className="lg:col-span-6">
-              <div
-                data-no-ripple="true"
-                className="relative overflow-hidden rounded-3xl border border-zinc-200/90 bg-white shadow-[0_24px_60px_-24px_rgba(4,120,87,0.16),0_12px_28px_-16px_rgba(15,23,42,0.14)]"
-              >
-                <div className="relative aspect-[16/11] w-full overflow-hidden bg-emerald-950/10">
-                  <Image
-                    src="/images/hero-paddy-field.jpg"
-                    alt="Lush emerald green paddy fields in rural West Bengal at sunrise"
-                    fill
-                    priority
-                    className="object-cover"
-                  />
+        {/* Floating Live District Telemetry HUD Card (Bottom-Right on Desktop | Cleanly below map on Mobile) */}
+        <div
+          data-no-ripple="true"
+          className="relative z-20 order-3 mx-4 mb-5 lg:order-none lg:absolute lg:right-8 lg:bottom-14 lg:m-0 lg:w-[396px]"
+        >
+          <div className="rounded-2xl border border-zinc-200/90 bg-white/90 p-4 shadow-lg backdrop-blur-xl space-y-3">
+            {/* Monospace Telemetry Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/80 pb-2 font-mono text-[10px] tracking-wider">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#047857]">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>LIVE TELEMETRY · WB DISTRICT</span>
+              </span>
+              <span className="text-zinc-600 tabular-nums">
+                {activeDistrictObj.lat.toFixed(2)}° N, {activeDistrictObj.lon.toFixed(2)}° E
+              </span>
+            </div>
+
+            {/* Active District Headline + Primary Crop + Spray Status */}
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 shrink-0 text-[#047857]" />
+                  <h2 className="truncate text-base font-bold text-[#111814]">
+                    {activeDistrictObj.name}
+                  </h2>
+                  <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#047857]">
+                    {activeParcel.districtCode}
+                  </span>
                 </div>
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-
-                <HeroTelemetryMarker
-                  districtCode={activeParcel.districtCode}
-                  districtName={activeParcel.districtName}
-                  lat={activeParcel.lat}
-                  lon={activeParcel.lon}
-                  temp={telemetry.temp}
-                  humidity={telemetry.humidity}
-                  rain24h={telemetry.rain24h}
-                  windSpeed={telemetry.wind}
-                  mandiRate={activeParcel.mandiRate}
-                  reticlePos={{ xPct: 50, yPct: 44 }}
-                />
+                <p className="mt-0.5 truncate text-[11px] text-zinc-600">
+                  <span className="font-semibold text-[#111814]">
+                    {activeDistrictObj.recommendedCrops[0]}
+                  </span>
+                  {" · "}
+                  <span>{activeDistrictObj.soilType}</span>
+                </p>
               </div>
+
+              <span
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold whitespace-nowrap ${sprayBadge.cls}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${sprayBadge.dot}`} />
+                <span>{sprayBadge.label}</span>
+              </span>
+            </div>
+
+            {/* Live Open-Meteo Telemetry Grid + Mandi Rate */}
+            <div className="grid grid-cols-4 gap-2 rounded-xl border border-zinc-200/80 bg-[#F7F9F8]/90 px-2.5 py-2">
+              <div>
+                <div className="text-[10px] text-zinc-500">{tr("Temp", "तापमान", "তাপমাত্রা")}</div>
+                <div className="font-mono text-xs font-bold text-[#111814] tabular-nums">
+                  {telemetry.temp}°C
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] text-zinc-500">{tr("Humid", "नमी", "আর্দ্রতা")}</div>
+                <div className="font-mono text-xs font-bold text-[#111814] tabular-nums">
+                  {telemetry.humidity}%
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] text-zinc-500">{tr("24h Rain", "बारिश", "বৃষ্টি")}</div>
+                <div className="font-mono text-xs font-bold text-[#0369A1] tabular-nums">
+                  {telemetry.rain24h.toFixed(1)}mm
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] text-zinc-500">{tr("Mandi", "मंडी", "মান্ডি")}</div>
+                <div className="num-inr font-mono text-xs font-bold text-[#B45309] tabular-nums">
+                  ₹{activeParcel.mandiRate.toLocaleString("en-IN")}/q
+                </div>
+              </div>
+            </div>
+
+            {/* Quick District Switcher Chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {QUICK_HUD_DISTRICTS.map((d) => {
+                const isSelected = d.id === activeDistrictObj.id;
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => handleSelectHeroDistrict(d.id)}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                      isSelected
+                        ? "border-[#047857] bg-[#047857] text-white shadow-xs"
+                        : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-[#047857]"
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Action Row: Mobile Explore Toggle + Direct District Workspace Link */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => setExplore3d((prev) => !prev)}
+                className="lg:hidden inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3 py-2 text-[11px] font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+              >
+                <Compass className="h-3.5 w-3.5 text-[#047857]" />
+                <span>
+                  {explore3d
+                    ? tr("Exit Full 3D Map", "3D मैप बंद करें", "3D ম্যাপ বন্ধ করুন")
+                    : tr("Explore Full 3D Map", "पूरा 3D नक्शा देखें", "সম্পূর্ণ 3D ম্যাপ")}
+                </span>
+              </button>
+
+              <Link
+                href={`/workspace?tab=overview&district=${activeDistrictObj.id}`}
+                onClick={() => saveActiveDistrictId(activeDistrictObj.id)}
+                className="tap-target inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#047857] px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors"
+              >
+                <span>
+                  {tr("Open District Workspace", "जिला वर्कस्पेस खोलें", "জেলা ওয়ার্কস্পেস খুলুন")}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>
 
         {/* CONTOUR-style Monospace Hero Footer Strip */}
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-zinc-200/70 px-4 py-3 font-mono text-[10px] tracking-wider text-zinc-500 sm:px-6 lg:px-8">
-          <span>SCROLL TO TILT TOPOGRAPHY · LIVE OPEN-METEO + WINDY</span>
-          <span>CONTOUR INTERVAL 5 M · WGS 84</span>
+        <div
+          className={`relative z-[6] pointer-events-none order-4 lg:order-none mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-zinc-200/70 bg-[#F7F9F8]/80 px-4 py-3 font-mono text-[10px] tracking-wider text-zinc-500 backdrop-blur-xs transition-opacity duration-300 sm:px-6 lg:px-8 ${
+            explore3d ? "lg:opacity-0" : "opacity-100"
+          }`}
+        >
+          <span>REAL WEST BENGAL 3D MAP · OPENFREEMAP + OPEN-METEO + WINDY</span>
+          <span>23 DISTRICTS · SEED-TO-SALE ARCS · WGS 84</span>
         </div>
       </section>
 
@@ -787,6 +810,14 @@ export default function HomePage() {
             <div className="agro-card hover:-translate-y-0.5 hover:border-emerald-300/80 transition-all overflow-hidden p-6 sm:p-8 lg:p-10">
               <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-6 grid grid-cols-2 gap-3">
+                  <div className="relative col-span-2 aspect-[16/9] overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100">
+                    <Image
+                      src="/images/hero-paddy-field.jpg"
+                      alt="Lush emerald green paddy fields in rural West Bengal at sunrise"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100">
                     <Image
                       src="/images/harvest-mandi.jpg"
@@ -795,7 +826,7 @@ export default function HomePage() {
                       className="object-cover"
                     />
                   </div>
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 mt-4">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-100 mt-3">
                     <Image
                       src="/images/rural-farmer-field.jpg"
                       alt="West Bengal farmer standing in lush green paddy field"

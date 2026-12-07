@@ -18,8 +18,6 @@ export const HERO_PARCEL_BY_DISTRICT: Record<string, HeroParcelMeta> = {
     elevation: "42 m ASL",
     score: 92,
     mandiRate: 2295,
-    heroLat: 23.79,
-    heroLon: 87.37,
   },
   "purba-bardhaman": {
     code: "WB-02",
@@ -68,6 +66,12 @@ export const HERO_PARCEL_BY_DISTRICT: Record<string, HeroParcelMeta> = {
     elevation: "43 m ASL",
     score: 84,
     mandiRate: 2270,
+  },
+  darjeeling: {
+    code: "WB-10",
+    elevation: "2,042 m ASL",
+    score: 90,
+    mandiRate: 2680,
   },
 };
 
