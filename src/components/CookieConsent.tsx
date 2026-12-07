@@ -66,12 +66,12 @@ export function CookieConsent() {
 
   return (
     <>
-      {/* Non-Intrusive Bottom-Left Cookie Banner (Never collides with bottom-right DualAiDock) */}
+      {/* Non-Intrusive Bottom-Left Cookie Banner (Sits above MobileBottomDock, avoids right-side DualAiDock FAB) */}
       {showBanner && !showModal && (
         <div
           role="region"
           aria-label="Cookie Consent"
-          className="fixed bottom-20 left-3 right-20 z-40 sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-md rounded-2xl border border-zinc-200/90 bg-white/95 p-3.5 sm:p-4 shadow-xl backdrop-blur-md"
+          className="fixed bottom-20 left-3 right-20 z-40 md:bottom-5 md:left-5 md:right-auto md:max-w-md rounded-2xl border border-zinc-200/90 bg-white/95 p-3.5 sm:p-4 shadow-xl backdrop-blur-md"
         >
           <div className="flex items-start gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#047857]">
@@ -104,14 +104,6 @@ export function CookieConsent() {
                   type="button"
                   onClick={() => setShowModal(true)}
                   className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
-                >
-                  <SlidersHorizontal className="h-3 w-3" />
-                  <span>Preferences</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowModal(true)}
-                  className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-zinc-600 hover:text-[#111814] cursor-pointer"
                 >
                   <SlidersHorizontal className="h-3 w-3" />
                   <span>Preferences</span>

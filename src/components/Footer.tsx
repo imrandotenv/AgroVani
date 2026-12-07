@@ -14,7 +14,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative border-t border-zinc-200 bg-white pb-28 md:pb-24">
+    <footer className="relative border-t border-zinc-200 bg-white pb-28 md:pb-16">
       {/* Subtle Emerald Accent Hairline */}
       <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#047857]/40 to-transparent" />
 
@@ -214,7 +214,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-zinc-200/70 pt-6 text-xs text-zinc-500 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-zinc-200/70 pt-6 text-xs text-zinc-500 sm:flex-row md:pr-28">
           <p>
             © 2026 Agro Nova ·{" "}
             {tr("Built for Rural West Bengal", "ग्रामीण पश्चिम बंगाल के लिए निर्मित", "গ্রামীণ পশ্চিমবঙ্গের জন্য নির্মিত")}

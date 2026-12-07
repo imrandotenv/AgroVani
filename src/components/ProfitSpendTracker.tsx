@@ -368,7 +368,7 @@ export function ProfitSpendTracker() {
               <span>{tr("Total Harvest Income", "कुल फसल आय", "মোট ফসল আয়")}</span>
               <TrendingUp className="h-3.5 w-3.5" />
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold text-[#047857] tabular-nums">
+            <div className="num-inr mt-1.5 text-2xl font-bold text-[#047857]">
               ₹{totalIncome.toLocaleString("en-IN")}
             </div>
           </div>
@@ -378,7 +378,7 @@ export function ProfitSpendTracker() {
               <span>{tr("Total Spend / Input Cost", "कुल लागत / खर्च", "মোট খরচ")}</span>
               <TrendingDown className="h-3.5 w-3.5 text-[#B45309]" />
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold text-[#B45309] tabular-nums">
+            <div className="num-inr mt-1.5 text-2xl font-bold text-[#B45309]">
               ₹{totalSpend.toLocaleString("en-IN")}
             </div>
           </div>
@@ -397,7 +397,7 @@ export function ProfitSpendTracker() {
               </span>
             </div>
             <div
-              className={`mt-1.5 font-mono text-2xl font-bold tabular-nums ${
+              className={`num-inr mt-1.5 text-2xl font-bold ${
                 netProfit >= 0 ? "text-[#047857]" : "text-red-600"
               }`}
             >
@@ -539,7 +539,7 @@ export function ProfitSpendTracker() {
                     "যেমন: ইউরিয়া ২ বস্তা"
                   )}
                   required
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -555,7 +555,7 @@ export function ProfitSpendTracker() {
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="1200"
                   required
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -568,15 +568,32 @@ export function ProfitSpendTracker() {
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-[#F7F9F8] px-4 py-3">
+              <div className="text-xs text-zinc-700 min-w-0">
+                <span className="font-semibold text-[#111814]">{category}</span>
+                {description.trim() && (
+                  <span className="text-zinc-500"> · {description.trim()}</span>
+                )}
+                <span className="mx-1.5 text-zinc-400">·</span>
+                <strong
+                  className={`num-inr font-bold ${
+                    mode === "spend" ? "text-[#B45309]" : "text-[#047857]"
+                  }`}
+                >
+                  {mode === "spend" ? "-₹" : "+₹"}
+                  {(Number(amount) > 0 ? Math.round(Number(amount)) : 0).toLocaleString(
+                    "en-IN"
+                  )}
+                </strong>
+              </div>
               <button
                 type="submit"
-                className="tap-target inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#047857] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                className="agro-cta-ripple tap-target inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#047857] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer shrink-0"
               >
                 <Plus className="h-4 w-4" />
                 <span>{tr("Add Entry", "एंट्री जोड़ें", "এন্ট্রি যোগ করুন")}</span>
@@ -636,7 +653,7 @@ export function ProfitSpendTracker() {
                   value={sellQty}
                   onChange={(e) => setSellQty(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -651,7 +668,7 @@ export function ProfitSpendTracker() {
                   value={sellRate}
                   onChange={(e) => setSellRate(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -665,7 +682,7 @@ export function ProfitSpendTracker() {
                   value={sellBuyer}
                   onChange={(e) => setSellBuyer(e.target.value)}
                   placeholder="Memari Mandi"
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -678,7 +695,7 @@ export function ProfitSpendTracker() {
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
@@ -686,8 +703,15 @@ export function ProfitSpendTracker() {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/50 px-4 py-3">
               <div className="space-y-1.5">
                 <div className="text-xs text-zinc-700">
-                  {tr("Total Sale Revenue:", "कुल बिक्री आय:", "মোট বিক্রয় আয়:")}{" "}
-                  <strong className="font-mono text-base font-bold text-[#047857] tabular-nums">
+                  {tr("Sell Harvest:", "फसल बिक्री:", "ফসল বিক্রয়:")}{" "}
+                  <span className="font-semibold text-[#111814]">
+                    {sellCrop} · {Number(sellQty) || 0} Qtl ×{" "}
+                    <span className="num-inr">
+                      ₹{(Number(sellRate) || 0).toLocaleString("en-IN")}
+                    </span>
+                  </span>{" "}
+                  ={" "}
+                  <strong className="num-inr text-base font-bold text-[#047857]">
                     +₹{sellTotalRevenue.toLocaleString("en-IN")}
                   </strong>
                 </div>
@@ -714,7 +738,11 @@ export function ProfitSpendTracker() {
               >
                 <Plus className="h-4 w-4" />
                 <span>
-                  Record Harvest Sale (+₹{sellTotalRevenue.toLocaleString("en-IN")})
+                  Record Harvest Sale (
+                  <span className="num-inr">
+                    +₹{sellTotalRevenue.toLocaleString("en-IN")}
+                  </span>
+                  )
                 </span>
               </button>
             </div>
@@ -785,7 +813,7 @@ export function ProfitSpendTracker() {
                     </span>
                   </td>
                   <td
-                    className={`py-3 text-right font-mono font-bold tabular-nums ${
+                    className={`num-inr py-3 text-right font-bold ${
                       item.type === "income" ? "text-[#047857]" : "text-red-600"
                     }`}
                   >
@@ -828,7 +856,7 @@ export function ProfitSpendTracker() {
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span
-                  className={`font-mono font-bold tabular-nums ${
+                  className={`num-inr font-bold ${
                     item.type === "income" ? "text-[#047857]" : "text-red-600"
                   }`}
                 >

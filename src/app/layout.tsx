@@ -71,7 +71,7 @@ export default function RootLayout({
       <IdentityProvider>
         <ToastProvider>
           <TopBar />
-          <main className="flex-1 pt-[68px]">{children}</main>
+          <main className="flex-1 pt-[64px] lg:pt-[68px]">{children}</main>
           <Footer />
           <UserIdCardModal />
           <AuthModal />

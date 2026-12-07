@@ -229,7 +229,7 @@ export function MandiDirectSell() {
                       {m.grade}
                     </span>
                   </td>
-                  <td className="py-3 text-right font-mono font-bold text-[#111814] tabular-nums">
+                  <td className="num-inr py-3 text-right font-bold text-[#111814]">
                     ₹{m.pricePerQtl.toLocaleString("en-IN")}
                   </td>
                   <td className="py-3 text-right font-mono tabular-nums">
@@ -285,7 +285,7 @@ export function MandiDirectSell() {
                 onChange={(e) => setCrop(e.target.value)}
                 placeholder="Swarna Paddy"
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -300,7 +300,7 @@ export function MandiDirectSell() {
                 onChange={(e) => setQuantityQtl(e.target.value)}
                 placeholder="25"
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -315,7 +315,7 @@ export function MandiDirectSell() {
                 onChange={(e) => setAskPrice(e.target.value)}
                 placeholder="2380"
                 required
-                className="w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -361,7 +361,7 @@ export function MandiDirectSell() {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 px-4 py-3">
             <div className="text-xs text-zinc-700">
               <span>{tr("Estimated Sale Value:", "अनुमानित बिक्री मूल्य:", "আনুমানিক বিক্রয় মূল্য:")} </span>
-              <strong className="font-mono text-base font-bold text-[#047857] tabular-nums">
+              <strong className="num-inr text-base font-bold text-[#047857]">
                 ₹{estimatedTotal.toLocaleString("en-IN")}
               </strong>
             </div>
@@ -400,7 +400,7 @@ export function MandiDirectSell() {
                     </span>
                   )}
                   {lot.buyerBid && lot.status !== "sold" && (
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#B45309] tabular-nums">
+                    <span className="num-inr rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-[#B45309]">
                       FPO Bid: ₹{lot.buyerBid.toLocaleString("en-IN")}/Qtl
                     </span>
                   )}
@@ -413,11 +413,11 @@ export function MandiDirectSell() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                <div className="mr-2 font-mono tabular-nums">
-                  <div className="font-bold text-[#111814]">
+                <div className="mr-2">
+                  <div className="num-inr font-bold text-[#111814]">
                     ₹{lot.askPrice.toLocaleString("en-IN")}/Qtl
                   </div>
-                  <div className="text-[11px] text-zinc-500">
+                  <div className="num-inr text-[11px] text-zinc-500">
                     {lot.quantityQtl} Qtl · ₹
                     {(lot.quantityQtl * lot.askPrice).toLocaleString("en-IN")}
                   </div>

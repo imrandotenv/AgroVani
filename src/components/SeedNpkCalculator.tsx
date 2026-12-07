@@ -241,7 +241,7 @@ export function SeedNpkCalculator() {
             <span className="text-zinc-600">
               {tr("Est. Fertilizer Cost", "अनुमानित खाद खर्च", "আনুমানিক সার খরচ")}
             </span>
-            <strong className="font-mono font-bold text-[#047857] tabular-nums">
+            <strong className="num-inr font-bold text-[#047857]">
               ~₹{estimatedFertCost.toLocaleString("en-IN")}
             </strong>
           </div>

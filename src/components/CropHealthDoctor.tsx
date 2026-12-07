@@ -206,14 +206,14 @@ export function CropHealthDoctor() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
         {/* Left Bento Card: Live Camera Leaf Scanner */}
         <div className="lg:col-span-6">
           <LiveCameraCapture onDiagnosisSaved={saveHistoryItem} />
         </div>
 
         {/* Right Bento Card: Instant Crop Symptom & Pest Diagnostic */}
-        <div className="agro-card p-6 lg:col-span-6 space-y-5">
+        <div className="agro-card h-full p-6 lg:col-span-6 space-y-5">
           <div>
             <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
               <Stethoscope className="h-4 w-4 text-[#047857]" />

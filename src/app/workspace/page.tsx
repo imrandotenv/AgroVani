@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   CloudSun,
@@ -15,6 +15,12 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { WB_DISTRICTS } from "@/data/wbDistricts";
+import {
+  DEFAULT_DISTRICT_ID,
+  getSavedDistrictId,
+  resolveDistrict,
+  saveActiveDistrictId,
+} from "@/lib/activeDistrict";
 import { WeatherRadarPanel } from "@/components/workspace/WeatherRadarPanel";
 import { SmartCropAdvisor } from "@/components/workspace/SmartCropAdvisor";
 import { SeedNpkCalculator } from "@/components/SeedNpkCalculator";
@@ -32,6 +38,7 @@ function WorkspaceContent() {
   const { lang, tr } = useLanguage();
   const [npkMode, setNpkMode] = useState<"advisor" | "calculator">("advisor");
   const [districtMenuOpen, setDistrictMenuOpen] = useState(false);
+  const districtMenuRef = useRef<HTMLDivElement>(null);
   const [liveStatus, setLiveStatus] = useState({
     temp: 24,
     rain: 0,
@@ -39,10 +46,31 @@ function WorkspaceContent() {
   });
 
   const districtParam = searchParams.get("district");
-  const activeDistrict =
-    WB_DISTRICTS.find((d) => d.id === districtParam) ??
-    WB_DISTRICTS.find((d) => d.id === "purba-bardhaman") ??
-    WB_DISTRICTS[0];
+  const [storedDistrictId, setStoredDistrictId] = useState<string>(DEFAULT_DISTRICT_ID);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      if (districtParam && WB_DISTRICTS.some((d) => d.id === districtParam)) {
+        saveActiveDistrictId(districtParam);
+        setStoredDistrictId(districtParam);
+      } else {
+        setStoredDistrictId(getSavedDistrictId());
+      }
+    });
+    const onDistrictChange = (e: Event) => {
+      const nextId = (e as CustomEvent<{ districtId?: string }>).detail?.districtId;
+      if (nextId && WB_DISTRICTS.some((d) => d.id === nextId)) {
+        setStoredDistrictId(nextId);
+      }
+    };
+    window.addEventListener("agronova:district-change", onDistrictChange);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("agronova:district-change", onDistrictChange);
+    };
+  }, [districtParam]);
+
+  const activeDistrict = resolveDistrict(districtParam || storedDistrictId);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,8 +94,33 @@ function WorkspaceContent() {
     };
   }, [activeDistrict.lat, activeDistrict.lon]);
 
+  useEffect(() => {
+    if (!districtMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        districtMenuRef.current &&
+        !districtMenuRef.current.contains(e.target as Node)
+      ) {
+        setDistrictMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDistrictMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [districtMenuOpen]);
+
   const handleQuickDistrictChange = (nextDistrictId: string) => {
     setDistrictMenuOpen(false);
+    saveActiveDistrictId(nextDistrictId);
+    setStoredDistrictId(nextDistrictId);
     const params = new URLSearchParams(searchParams.toString());
     params.set("district", nextDistrictId);
     router.replace(`/workspace?${params.toString()}`, { scroll: false });
@@ -85,6 +138,7 @@ function WorkspaceContent() {
     paramTab && VALID_TABS.includes(paramTab) ? paramTab : "overview";
 
   const handleTabChange = (tab: TabKey) => {
+    setDistrictMenuOpen(false);
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", tab);
     router.replace(`/workspace?${params.toString()}`, { scroll: false });
@@ -133,7 +187,7 @@ function WorkspaceContent() {
           </div>
 
           {/* Live District Field Telemetry Bar + Quick Switch Pill */}
-          <div className="relative w-fit">
+          <div ref={districtMenuRef} className="relative w-fit">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200/90 bg-white px-3.5 py-2 shadow-xs">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70" />
@@ -145,19 +199,21 @@ function WorkspaceContent() {
                 {liveStatus.temp}°C ·{" "}
                 <span className="text-[#047857]">{spraySafe}</span>
               </span>
-              <button
-                type="button"
-                onClick={() => setDistrictMenuOpen((v) => !v)}
-                aria-expanded={districtMenuOpen}
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
-              >
-                <MapPin className="h-3 w-3" />
-                <span>{tr("Switch", "बदलें", "বদলান")}</span>
-                <ChevronDown className="h-3 w-3" />
-              </button>
+              {activeTab !== "overview" && (
+                <button
+                  type="button"
+                  onClick={() => setDistrictMenuOpen((v) => !v)}
+                  aria-expanded={districtMenuOpen}
+                  className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+                >
+                  <MapPin className="h-3 w-3" />
+                  <span>{tr("Switch", "बदलें", "বদলান")}</span>
+                  <ChevronDown className="h-3 w-3" />
+                </button>
+              )}
             </div>
 
-            {districtMenuOpen && (
+            {activeTab !== "overview" && districtMenuOpen && (
               <div className="absolute left-0 sm:left-auto sm:right-0 top-full z-40 mt-1.5 max-h-60 w-64 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
                 {WB_DISTRICTS.map((d) => {
                   const selected = d.id === activeDistrict.id;
@@ -185,7 +241,7 @@ function WorkspaceContent() {
         <div
           role="tablist"
           aria-label="Workspace tools"
-          className="flex w-full sm:w-fit items-center gap-1.5 overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white p-1.5 shadow-xs"
+          className="no-scrollbar snap-x snap-mandatory flex w-full sm:w-fit items-center gap-1.5 overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white p-1.5 shadow-xs"
         >
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
@@ -196,7 +252,7 @@ function WorkspaceContent() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleTabChange(tab.key)}
-                className={`tap-target shrink-0 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`tap-target snap-start shrink-0 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   active
                     ? "bg-[#047857] text-white shadow-xs"
                     : "text-zinc-600 hover:bg-zinc-50 hover:text-[#111814]"

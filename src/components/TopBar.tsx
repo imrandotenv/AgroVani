@@ -3,7 +3,19 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Check, ChevronDown, Globe, Menu, QrCode, X } from "lucide-react";
+import {
+  Calculator,
+  Check,
+  ChevronDown,
+  CloudSun,
+  Globe,
+  Menu,
+  QrCode,
+  Stethoscope,
+  Store,
+  Wallet,
+  X,
+} from "lucide-react";
 import { useIdentity } from "@/context/IdentityContext";
 import { AppLanguage, useLanguage } from "@/context/LanguageContext";
 import { getShortUid } from "@/lib/userIdentity";
@@ -16,11 +28,9 @@ interface NavItem {
   active: boolean;
 }
 
-function useNavItems(): NavItem[] {
+function useTopNavItems(): NavItem[] {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { tr } = useLanguage();
-  const tab = searchParams.get("tab");
 
   return [
     {
@@ -30,60 +40,36 @@ function useNavItems(): NavItem[] {
       active: pathname === "/",
     },
     {
-      href: "/workspace?tab=overview",
-      label: tr("Weather", "मौसम", "আবহাওয়া"),
-      shortLabel: tr("Weather", "मौसम", "আবহাওয়া"),
-      active: pathname === "/workspace" && (!tab || tab === "overview"),
-    },
-    {
-      href: "/workspace?tab=npk",
-      label: tr("Crop AI & NPK", "फसल AI व NPK", "ফসল AI ও NPK"),
-      shortLabel: tr("NPK AI", "NPK AI", "NPK AI"),
-      active: pathname === "/workspace" && tab === "npk",
-    },
-    {
-      href: "/workspace?tab=doctor",
-      label: tr("Doctor", "डॉक्टर", "ডাক্তার"),
-      shortLabel: tr("Doctor", "डॉक्टर", "ডাক্তার"),
-      active: pathname === "/workspace" && tab === "doctor",
-    },
-    {
-      href: "/workspace?tab=mandi",
-      label: tr("Mandi", "मंडी", "মান্ডি"),
-      shortLabel: tr("Mandi", "मंडी", "মান্ডি"),
-      active: pathname === "/workspace" && tab === "mandi",
-    },
-    {
-      href: "/workspace?tab=ledger",
-      label: tr("Ledger", "खाता", "খাতা"),
-      shortLabel: tr("Ledger", "खाता", "খাতা"),
-      active: pathname === "/workspace" && tab === "ledger",
+      href: "/workspace",
+      label: tr("Workspace", "वर्कस्पेस", "ওয়ার্কস্পেস"),
+      shortLabel: tr("Workspace", "वर्कस्पेस", "ওয়ার্কস্পেস"),
+      active: pathname.startsWith("/workspace"),
     },
     {
       href: "/id",
       label: tr("Verify ID", "ID जांचें", "আইডি"),
       shortLabel: tr("Verify ID", "ID", "আইডি"),
-      active: pathname === "/id" || pathname.startsWith("/id/"),
+      active: pathname === "/id",
     },
   ];
 }
 
 function DesktopCenterNav() {
-  const items = useNavItems();
+  const items = useTopNavItems();
   return (
     <nav
       aria-label="Primary Navigation"
-      className="hidden lg:flex items-center gap-0.5 rounded-full border border-zinc-200/80 bg-zinc-100/85 p-1 whitespace-nowrap"
+      className="hidden lg:flex items-center gap-1 rounded-full border border-zinc-200/80 bg-zinc-100/85 p-1 whitespace-nowrap shrink-0"
     >
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 xl:px-3 py-1.5 text-[12px] xl:text-[13px] whitespace-nowrap transition-all ${
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap shrink-0 transition-all ${
             item.active
               ? "bg-[#047857] text-white font-semibold shadow-sm"
-              : "text-zinc-600 hover:text-zinc-950 hover:bg-white/80 font-medium"
+              : "text-zinc-600 hover:bg-white hover:text-zinc-950 font-medium"
           }`}
         >
           {item.active && (
@@ -100,42 +86,150 @@ function DesktopCenterNav() {
 }
 
 function MobileActiveBadge() {
-  const items = useNavItems();
+  const items = useTopNavItems();
   const active = items.find((i) => i.active);
   if (!active) return null;
   return (
-    <span className="lg:hidden inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-semibold text-[#047857] max-w-[56px] sm:max-w-[96px] truncate whitespace-nowrap">
+    <span className="lg:hidden hidden min-[380px]:inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-semibold text-[#047857] max-w-[68px] sm:max-w-[110px] truncate whitespace-nowrap">
       · {active.shortLabel}
     </span>
   );
 }
 
 function MobileSlideMenu({ onClose }: { onClose: () => void }) {
-  const items = useNavItems();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const { tr } = useLanguage();
+  const items = useTopNavItems();
+  const tabParam = searchParams.get("tab");
+  const activeWorkspaceTab =
+    tabParam && ["overview", "npk", "doctor", "mandi", "ledger"].includes(tabParam)
+      ? tabParam
+      : "overview";
+
+  const workspaceTools = [
+    {
+      key: "overview",
+      href: "/workspace?tab=overview",
+      label: tr("Weather & District", "मौसम और जिला", "আবহাওয়া ও জেলা"),
+      icon: <CloudSun className="h-3.5 w-3.5 shrink-0" />,
+    },
+    {
+      key: "npk",
+      href: "/workspace?tab=npk",
+      label: tr("Seed & NPK", "बीज और खाद", "বীজ ও সার"),
+      icon: <Calculator className="h-3.5 w-3.5 shrink-0" />,
+    },
+    {
+      key: "doctor",
+      href: "/workspace?tab=doctor",
+      label: tr("Crop Doctor & Camera", "फसल डॉक्टर", "ফসল ডাক্তার"),
+      icon: <Stethoscope className="h-3.5 w-3.5 shrink-0" />,
+    },
+    {
+      key: "mandi",
+      href: "/workspace?tab=mandi",
+      label: tr("Mandi & Sell", "मंडी और बिक्री", "মান্ডি ও বিক্রয়"),
+      icon: <Store className="h-3.5 w-3.5 shrink-0" />,
+    },
+    {
+      key: "ledger",
+      href: "/workspace?tab=ledger",
+      label: tr("Profit & Spend", "मुनाफा और खर्च", "লাভ ও খরচ"),
+      icon: <Wallet className="h-3.5 w-3.5 shrink-0" />,
+    },
+  ];
+
+  const homeItem = items[0];
+  const workspaceItem = items[1];
+  const verifyIdItem = items[2];
+
   return (
-    <div className="lg:hidden absolute top-full left-0 right-0 border-t border-zinc-200/80 bg-white/95 backdrop-blur-xl px-4 py-3 shadow-lg">
-      <div className="grid grid-cols-2 gap-2">
-        {items.map((item) => (
+    <div className="lg:hidden absolute top-full left-0 right-0 max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-zinc-200/80 bg-white/95 backdrop-blur-xl px-4 py-3 shadow-lg">
+      <div className="flex flex-col gap-2.5">
+        <Link
+          href={homeItem.href}
+          onClick={onClose}
+          aria-current={homeItem.active ? "page" : undefined}
+          className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+            homeItem.active
+              ? "border-[#047857] bg-[#047857] text-white shadow-sm"
+              : "border-zinc-200 bg-[#F7F9F8] text-[#111814] hover:bg-zinc-100"
+          }`}
+        >
+          <span>{homeItem.label}</span>
+          {homeItem.active && (
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-emerald-200 shrink-0"
+            />
+          )}
+        </Link>
+
+        <div className="rounded-2xl border border-zinc-200/90 bg-[#F7F9F8]/80 p-2">
           <Link
-            key={item.href}
-            href={item.href}
+            href={workspaceItem.href}
             onClick={onClose}
-            aria-current={item.active ? "page" : undefined}
+            aria-current={workspaceItem.active ? "page" : undefined}
             className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-              item.active
+              workspaceItem.active
                 ? "border-[#047857] bg-[#047857] text-white shadow-sm"
-                : "border-zinc-200 bg-[#F7F9F8] text-[#111814] hover:bg-zinc-100"
+                : "border-zinc-200 bg-white text-[#111814] hover:bg-zinc-100"
             }`}
           >
-            <span>{item.label}</span>
-            {item.active && (
+            <span>{workspaceItem.label}</span>
+            {workspaceItem.active && (
               <span
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full bg-emerald-200 shrink-0"
               />
             )}
           </Link>
-        ))}
+
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {workspaceTools.map((tool, index) => {
+              const isToolActive =
+                pathname.startsWith("/workspace") && activeWorkspaceTab === tool.key;
+              return (
+                <Link
+                  key={tool.key}
+                  href={tool.href}
+                  onClick={onClose}
+                  aria-current={isToolActive ? "page" : undefined}
+                  className={`flex min-h-[40px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                    index === workspaceTools.length - 1 ? "col-span-2" : ""
+                  } ${
+                    isToolActive
+                      ? "border-emerald-300 bg-emerald-50 text-[#047857]"
+                      : "border-zinc-200/80 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-[#111814]"
+                  }`}
+                >
+                  {tool.icon}
+                  <span className="truncate">{tool.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <Link
+          href={verifyIdItem.href}
+          onClick={onClose}
+          aria-current={verifyIdItem.active ? "page" : undefined}
+          className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+            verifyIdItem.active
+              ? "border-[#047857] bg-[#047857] text-white shadow-sm"
+              : "border-zinc-200 bg-[#F7F9F8] text-[#111814] hover:bg-zinc-100"
+          }`}
+        >
+          <span>{verifyIdItem.label}</span>
+          {verifyIdItem.active && (
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-emerald-200 shrink-0"
+            />
+          )}
+        </Link>
       </div>
     </div>
   );
@@ -169,12 +263,16 @@ export function TopBar() {
   const [langOpen, setLangOpen] = useState(false);
 
   const lastScrollYRef = useRef(0);
+  const scrollAnchorYRef = useRef(0);
+  const scrollDirRef = useRef<1 | -1 | 0>(0);
   const rafIdRef = useRef<number | null>(null);
   const pauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const langPopoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
+    scrollAnchorYRef.current = window.scrollY;
 
     const handleScroll = () => {
       if (pauseTimerRef.current) {
@@ -183,14 +281,25 @@ export function TopBar() {
 
       pauseTimerRef.current = setTimeout(() => {
         setHidden(false);
+        scrollAnchorYRef.current = window.scrollY;
       }, 600);
 
       if (rafIdRef.current !== null) return;
       rafIdRef.current = window.requestAnimationFrame(() => {
         rafIdRef.current = null;
         const currentY = window.scrollY;
-        const deltaY = currentY - lastScrollYRef.current;
+        const frameDelta = currentY - lastScrollYRef.current;
         lastScrollYRef.current = currentY;
+
+        if (frameDelta > 0 && scrollDirRef.current !== 1) {
+          scrollDirRef.current = 1;
+          scrollAnchorYRef.current = Math.max(0, currentY - frameDelta);
+        } else if (frameDelta < 0 && scrollDirRef.current !== -1) {
+          scrollDirRef.current = -1;
+          scrollAnchorYRef.current = currentY - frameDelta;
+        }
+
+        const dirDelta = currentY - scrollAnchorYRef.current;
 
         const maxScroll =
           document.documentElement.scrollHeight - window.innerHeight;
@@ -200,10 +309,12 @@ export function TopBar() {
             : 0;
         setScrollPct(pct);
 
-        if (currentY < 48 || deltaY < -4) {
+        if (currentY < 48 || dirDelta < -4) {
           setHidden(false);
-        } else if (deltaY > 6 && currentY > 80) {
+          scrollAnchorYRef.current = currentY;
+        } else if (dirDelta > 6 && currentY > 80) {
           setHidden(true);
+          scrollAnchorYRef.current = currentY;
         }
       });
     };
@@ -230,18 +341,29 @@ export function TopBar() {
   }, []);
 
   useEffect(() => {
-    if (!langOpen) return;
+    if (!langOpen && !mobileMenuOpen) return;
     const handleOutside = (e: MouseEvent) => {
-      if (
-        langPopoverRef.current &&
-        !langPopoverRef.current.contains(e.target as Node)
-      ) {
+      const target = e.target as Node;
+      if (langOpen && langPopoverRef.current && !langPopoverRef.current.contains(target)) {
         setLangOpen(false);
+      }
+      if (mobileMenuOpen && headerRef.current && !headerRef.current.contains(target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLangOpen(false);
+        setMobileMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, [langOpen]);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [langOpen, mobileMenuOpen]);
 
   const isHeaderVisible =
     !hidden || isAuthModalOpen || isIdModalOpen || mobileMenuOpen || langOpen;
@@ -264,7 +386,8 @@ export function TopBar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 h-[68px] border-b border-zinc-200/80 bg-white/90 backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] transition-transform duration-300 ease-out ${
+      ref={headerRef}
+      className={`fixed top-0 left-0 right-0 z-50 h-[64px] lg:h-[68px] border-b border-zinc-200/80 bg-white/90 backdrop-blur-xl shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] transition-transform duration-300 ease-out ${
         isHeaderVisible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
@@ -273,11 +396,11 @@ export function TopBar() {
         <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
           <Link
             href="/"
-            className="flex items-center gap-1 sm:gap-2 shrink-0 whitespace-nowrap focus:outline-none"
+            className="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap focus:outline-none"
           >
-            <AgroNovaLogo size={32} className="h-6 w-6 sm:h-[34px] sm:w-[34px] shrink-0" />
+            <AgroNovaLogo size={32} className="h-7 w-7 sm:h-8 sm:w-8 lg:h-[34px] lg:w-[34px] shrink-0" />
             <div className="flex flex-col leading-none">
-              <span className="text-[11px] sm:text-[15px] font-bold tracking-tight text-[#111814] whitespace-nowrap">
+              <span className="text-[11.5px] sm:text-[15px] font-bold tracking-tight text-[#111814] whitespace-nowrap">
                 Agro Nova
               </span>
               <span className="hidden xl:inline text-[10px] font-medium uppercase tracking-wider text-[#047857] whitespace-nowrap">
@@ -290,10 +413,8 @@ export function TopBar() {
           </Suspense>
         </div>
 
-        {/* Zone 2 (Center, lg+): 7-Item Active Pill Rail */}
-        <Suspense fallback={<div className="hidden lg:block h-9 w-[460px]" />}>
-          <DesktopCenterNav />
-        </Suspense>
+        {/* Zone 2 (Center, lg+): 3-Item Active Pill Rail */}
+        <DesktopCenterNav />
 
         {/* Zone 3 (Right): Compact Language Dropdown + Auth/Account + Hamburger */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -301,11 +422,14 @@ export function TopBar() {
           <div ref={langPopoverRef} className="relative">
             <button
               type="button"
-              onClick={() => setLangOpen((v) => !v)}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setLangOpen((v) => !v);
+              }}
               aria-label="Language Selector"
               aria-expanded={langOpen}
               aria-haspopup="menu"
-              className="inline-flex min-h-[38px] sm:min-h-[40px] items-center gap-0.5 sm:gap-1 rounded-full border border-zinc-200 bg-zinc-50/90 px-1.5 sm:px-2.5 py-1.5 text-[10.5px] sm:text-xs font-semibold text-[#111814] hover:bg-white transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-0.5 sm:gap-1 rounded-full border border-zinc-200 bg-zinc-50/90 px-2 sm:px-2.5 py-1.5 text-[10.5px] sm:text-xs font-semibold text-[#111814] hover:bg-white transition-colors whitespace-nowrap cursor-pointer"
             >
               <Globe className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#047857] shrink-0" />
               <span>{currentLangChoice.shortCode}</span>
@@ -379,14 +503,14 @@ export function TopBar() {
               <button
                 type="button"
                 onClick={() => openAuthModal("login")}
-                className="inline-flex min-h-[38px] sm:min-h-[44px] items-center justify-center rounded-full border border-zinc-300 bg-white px-1.5 sm:px-3.5 text-[10.5px] sm:text-xs font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-zinc-300 bg-white px-2 sm:px-3.5 text-[10.5px] sm:text-xs font-semibold text-zinc-900 hover:bg-zinc-50 transition-colors whitespace-nowrap cursor-pointer"
               >
                 {tr("Log In", "लॉग इन", "লগ ইন")}
               </button>
               <button
                 type="button"
                 onClick={() => openAuthModal("signup")}
-                className="inline-flex min-h-[38px] sm:min-h-[44px] items-center justify-center rounded-full bg-[#047857] px-1.5 sm:px-3.5 text-[10.5px] sm:text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#047857] px-2 sm:px-3.5 text-[10.5px] sm:text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors whitespace-nowrap cursor-pointer"
               >
                 {tr("Sign Up", "साइन अप", "সাইন আপ")}
               </button>
@@ -396,7 +520,10 @@ export function TopBar() {
           {/* Mobile / Tablet Hamburger Button (< 1024px) */}
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
+            onClick={() => {
+              setLangOpen(false);
+              setMobileMenuOpen((v) => !v);
+            }}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
             className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-zinc-200 bg-white text-[#111814] hover:bg-zinc-50 cursor-pointer"

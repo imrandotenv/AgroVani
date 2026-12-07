@@ -4,6 +4,7 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Droplets, ShieldCheck, Store } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { saveActiveDistrictId } from "@/lib/activeDistrict";
 
 interface DistrictMatrixRow {
   id: string;
@@ -220,10 +221,10 @@ export function InteractiveFieldMatrix() {
   ];
 
   return (
-    <div className="agro-card p-6 sm:p-8 space-y-6">
+    <div className="agro-card p-6 sm:p-8 space-y-6 border-zinc-200/85">
       {/* Header & Interactive Factor Toggle Chips */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
+        <div className="min-w-0">
           <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
           <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111814]">
             {tr("Compare district readiness", "जिलों की तैयारी की तुलना करें", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
@@ -235,7 +236,7 @@ export function InteractiveFieldMatrix() {
         <div
           role="group"
           aria-label="Field Readiness Scoring Factors"
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0"
         >
           {chips.map((c) => {
             const pressed = factors[c.key];
@@ -243,17 +244,18 @@ export function InteractiveFieldMatrix() {
               <button
                 key={c.key}
                 type="button"
+                title={c.meta}
                 aria-pressed={pressed}
                 onClick={() => toggleFactor(c.key)}
-                className={`tap-target inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[44px] lg:min-h-[38px] inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   pressed
-                    ? "border-[#047857] bg-emerald-50 text-[#047857]"
-                    : "border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50"
+                    ? "border-[#047857] bg-emerald-50 text-[#047857] shadow-2xs"
+                    : "border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
                 }`}
               >
                 {c.icon}
                 <span>{c.label}</span>
-                <span className="hidden sm:inline font-mono text-[10px] opacity-75">
+                <span className="hidden 2xl:inline font-mono text-[10px] opacity-75">
                   · {c.meta}
                 </span>
               </button>
@@ -297,9 +299,10 @@ export function InteractiveFieldMatrix() {
                   if (el) rowRefs.current.set(row.id, el);
                   else rowRefs.current.delete(row.id);
                 }}
-                onClick={() =>
-                  router.push(`/workspace?tab=overview&district=${row.id}`)
-                }
+                onClick={() => {
+                  saveActiveDistrictId(row.id);
+                  router.push(`/workspace?tab=overview&district=${row.id}`);
+                }}
                 className="group cursor-pointer hover:bg-emerald-50/40 transition-colors"
               >
                 <td className="sticky left-0 z-10 bg-white group-hover:bg-emerald-50/40 py-3.5 pr-3 font-bold text-[#111814] transition-colors">
@@ -313,7 +316,7 @@ export function InteractiveFieldMatrix() {
                   {row.soilPh}
                 </td>
                 <td className="py-3.5 text-zinc-600">{row.rainRisk}</td>
-                <td className="py-3.5 text-right font-mono font-bold text-[#111814] tabular-nums">
+                <td className="num-inr py-3.5 text-right font-bold text-[#111814]">
                   ₹{row.mandiRate.toLocaleString("en-IN")}
                 </td>
                 <td className="py-3.5 pl-6">

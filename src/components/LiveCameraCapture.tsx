@@ -189,7 +189,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
   };
 
   return (
-    <div className="agro-card p-6 space-y-4">
+    <div className="agro-card h-full flex flex-col justify-between p-6 space-y-4">
       <div>
         <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
           <Camera className="h-4 w-4 text-[#047857]" />
@@ -268,7 +268,13 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
 
       {/* Dashed Daylight Capture Guide (when idle) */}
       {!streaming && !capturedUrl && (
-        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 bg-[#F7F9F8] px-6 py-10 text-center">
+        <div className="relative flex min-h-[240px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 bg-[#F7F9F8] px-6 py-10 text-center">
+          {/* Crisp Emerald Corner Framing Guides */}
+          <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 rounded-tl-md border-t-2 border-l-2 border-[#047857]/75" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-3.5 right-3.5 h-4 w-4 rounded-tr-md border-t-2 border-r-2 border-[#047857]/75" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-[#047857]/75" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 right-3.5 h-4 w-4 rounded-br-md border-b-2 border-r-2 border-[#047857]/75" />
+
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100/80 text-[#047857]">
             <Leaf className="h-6 w-6" />
           </span>

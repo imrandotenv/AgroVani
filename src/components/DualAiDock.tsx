@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Mic,
   MicOff,
@@ -16,6 +16,7 @@ import {
 import { AppLanguage, useLanguage } from "@/context/LanguageContext";
 import { WB_NPK_RATES } from "@/data/npkRates";
 import { CROP_SCHEDULES } from "@/data/cropSchedules";
+import { DEFAULT_DISTRICT_ID, getSavedDistrictId } from "@/lib/activeDistrict";
 import {
   runDeterministicCropAdvisor,
   type CropProfileInput,
@@ -36,17 +37,17 @@ const SATHI_PRESETS = [
     bn: "আমার ফসলের সময়সূচি",
   },
   {
-    en: "NPK for 3 bigha potato",
+    en: "3 Bigha Potato NPK",
     hi: "3 बीघा आलू NPK",
     bn: "৩ বিঘা আলু NPK",
   },
   {
-    en: "Potato late blight remedy",
+    en: "Blight Remedy",
     hi: "आलू झुलसा इलाज",
-    bn: "আলুর ধসা রোগের প্রতিকার",
+    bn: "ধসা রোগ প্রতিকার",
   },
   {
-    en: "Today's weather & spray safety",
+    en: "Weather & Spray",
     hi: "आज का मौसम",
     bn: "আজকের আবহাওয়া",
   },
@@ -54,17 +55,17 @@ const SATHI_PRESETS = [
 
 const VAI_PRESETS = [
   {
-    en: "Today's mandi rates",
+    en: "Today Mandi Rates",
     hi: "आज का मंडी भाव",
     bn: "আজকের মান্ডি দর",
   },
   {
-    en: "Krishak Bandhu / PM Kisan",
-    hi: "कृषक बंधु / पीएम किसान",
+    en: "Krishak Bandhu",
+    hi: "कृषक बंधु योजना",
     bn: "কৃষক বন্ধু প্রকল্প",
   },
   {
-    en: "Total profit & spend",
+    en: "Profit & Spend",
     hi: "कुल मुनाफा",
     bn: "মোট লাভ ও খরচ",
   },
@@ -75,7 +76,7 @@ function buildSavedCropAdvisorReply(lang: AppLanguage): string {
     cropId: "paddy",
     bigha: 3,
     sowingDate: new Date(Date.now() - 24 * 86400000).toISOString().slice(0, 10),
-    districtId: "purba-bardhaman",
+    districtId: getSavedDistrictId() || DEFAULT_DISTRICT_ID,
     irrigationType: "canal",
     soilStatus: "balanced",
     weatherScenario: "live",
@@ -317,10 +318,43 @@ function generateLocalReply(
   };
 }
 
+function DualAiRouteWatcher({
+  expectedNavRef,
+  onExternalNav,
+}: {
+  expectedNavRef: React.MutableRefObject<string | null>;
+  onExternalNav: () => void;
+}) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const routeKey = `${pathname}?${searchParams.toString()}`;
+  const prevRouteRef = useRef(routeKey);
+
+  useEffect(() => {
+    if (prevRouteRef.current === routeKey) return;
+    prevRouteRef.current = routeKey;
+
+    const expected = expectedNavRef.current;
+    if (expected) {
+      expectedNavRef.current = null;
+      const expectedPath = expected.split("?")[0];
+      const expectedTab = new URLSearchParams(expected.split("?")[1] || "").get("tab");
+      const currentTab = searchParams.get("tab");
+      if (pathname === expectedPath && (!expectedTab || currentTab === expectedTab)) {
+        return;
+      }
+    }
+    onExternalNav();
+  }, [routeKey, pathname, searchParams, expectedNavRef, onExternalNav]);
+
+  return null;
+}
+
 export function DualAiDock() {
   const router = useRouter();
   const { lang, setLang, tr } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const expectedNavRef = useRef<string | null>(null);
   const [activeAgent, setActiveAgent] = useState<AgentId>("sathi");
   const [histories, setHistories] = useState<Record<AgentId, ChatMessage[]>>({
     sathi: [
@@ -472,6 +506,7 @@ export function DualAiDock() {
     setSending(false);
 
     if (navTarget) {
+      expectedNavRef.current = navTarget;
       router.push(navTarget);
     }
   };
@@ -520,6 +555,12 @@ export function DualAiDock() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <DualAiRouteWatcher
+          expectedNavRef={expectedNavRef}
+          onExternalNav={() => setIsOpen(false)}
+        />
+      </Suspense>
       {/* ONE Single Sleek Floating Button */}
       <button
         type="button"
@@ -541,7 +582,7 @@ export function DualAiDock() {
         <div
           role="dialog"
           aria-label="Agro AI Unified Assistant"
-          className="fixed bottom-40 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col rounded-3xl border border-zinc-200 bg-white shadow-2xl md:bottom-20 md:right-5 overflow-hidden"
+          className="fixed inset-x-3 bottom-20 z-50 flex max-h-[72dvh] flex-col rounded-3xl border border-zinc-200 bg-white shadow-2xl md:inset-x-auto md:bottom-20 md:right-5 md:w-full md:max-w-sm overflow-hidden"
         >
           {/* Drawer Header */}
           <div
@@ -677,8 +718,8 @@ export function DualAiDock() {
             )}
           </div>
 
-          {/* Quick Preset Chips */}
-          <div className="flex gap-1.5 overflow-x-auto border-t border-zinc-100 bg-white px-3 py-2">
+          {/* Quick Preset Chips (Wrapped cleanly with zero horizontal clip) */}
+          <div className="flex flex-wrap gap-1.5 border-t border-zinc-100 bg-white px-3 py-2.5">
             {presets.map((p, idx) => {
               const label = lang === "hi" ? p.hi : lang === "bn" ? p.bn : p.en;
               return (
@@ -686,7 +727,7 @@ export function DualAiDock() {
                   key={idx}
                   type="button"
                   onClick={() => handleSend(label)}
-                  className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-emerald-50 hover:text-[#047857] cursor-pointer"
+                  className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-emerald-50 hover:text-[#047857] cursor-pointer"
                 >
                   {label}
                 </button>

@@ -17,6 +17,11 @@ import {
 } from "lucide-react";
 import { WB_DISTRICTS, WbDistrict } from "@/data/wbDistricts";
 import { useLanguage } from "@/context/LanguageContext";
+import {
+  getSavedDistrictId,
+  resolveDistrict,
+  saveActiveDistrictId,
+} from "@/lib/activeDistrict";
 
 interface DailyForecastItem {
   date: string;
@@ -35,15 +40,59 @@ interface WeatherData {
   forecast3d: DailyForecastItem[];
 }
 
+interface CachedWeatherEntry {
+  data: WeatherData;
+  cachedAt: number;
+}
+
+const WEATHER_CACHE_STORAGE_KEY = "agronova_weather_cache_v1";
+const WEATHER_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const weatherMemoryCache = new Map<string, CachedWeatherEntry>();
+const loadedRadarKeys = new Set<string>();
+
+function readWeatherCache(cacheKey: string): WeatherData | null {
+  const now = Date.now();
+  const mem = weatherMemoryCache.get(cacheKey);
+  if (mem && now - mem.cachedAt < WEATHER_TTL_MS) {
+    return mem.data;
+  }
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(WEATHER_CACHE_STORAGE_KEY);
+    if (!raw) return null;
+    const all = JSON.parse(raw) as Record<string, CachedWeatherEntry>;
+    const entry = all?.[cacheKey];
+    if (entry && now - entry.cachedAt < WEATHER_TTL_MS) {
+      weatherMemoryCache.set(cacheKey, entry);
+      return entry.data;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeWeatherCache(cacheKey: string, data: WeatherData): void {
+  const entry: CachedWeatherEntry = { data, cachedAt: Date.now() };
+  weatherMemoryCache.set(cacheKey, entry);
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.sessionStorage.getItem(WEATHER_CACHE_STORAGE_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, CachedWeatherEntry>) : {};
+    all[cacheKey] = entry;
+    window.sessionStorage.setItem(WEATHER_CACHE_STORAGE_KEY, JSON.stringify(all));
+  } catch {
+    // ignore storage quota
+  }
+}
+
 export function WeatherRadarPanel() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { lang, tr } = useLanguage();
   const paramDistrictId = searchParams.get("district");
-  const initialDistrict =
-    WB_DISTRICTS.find((d) => d.id === paramDistrictId) ||
-    WB_DISTRICTS.find((d) => d.id === "purba-bardhaman") ||
-    WB_DISTRICTS[0];
+  const initialDistrict = resolveDistrict(paramDistrictId || getSavedDistrictId());
+  const initialKey = `${initialDistrict.lat},${initialDistrict.lon}`;
 
   const [selected, setSelected] = useState<WbDistrict>(initialDistrict);
   const [coords, setCoords] = useState<{ lat: number; lon: number; label: string }>({
@@ -53,22 +102,39 @@ export function WeatherRadarPanel() {
   });
   const [comboOpen, setComboOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [loadedKey, setLoadedKey] = useState<string>("");
-  const [radarLoadedKey, setRadarLoadedKey] = useState<string>("");
+  const [weather, setWeather] = useState<WeatherData | null>(() =>
+    readWeatherCache(`${initialDistrict.id}:${initialKey}`)
+  );
+  const [loadedKey, setLoadedKey] = useState<string>(() =>
+    readWeatherCache(`${initialDistrict.id}:${initialKey}`) ? initialKey : ""
+  );
+  const [radarLoadedKey, setRadarLoadedKey] = useState<string>(() =>
+    loadedRadarKeys.has(initialKey) ? initialKey : ""
+  );
   const comboRef = useRef<HTMLDivElement | null>(null);
 
   const currentKey = `${coords.lat},${coords.lon}`;
-  const loading = loadedKey !== currentKey;
-  const radarLoading = radarLoadedKey !== currentKey;
+  const cacheKey = `${selected.id}:${currentKey}`;
+  const cachedWeather = weather && loadedKey === currentKey ? weather : readWeatherCache(cacheKey);
+  const activeWeather = cachedWeather;
+  const loading = !activeWeather;
+  const radarLoading = radarLoadedKey !== currentKey && !loadedRadarKeys.has(currentKey);
 
   useEffect(() => {
-    if (!paramDistrictId) return;
-    const match = WB_DISTRICTS.find((d) => d.id === paramDistrictId);
-    if (!match) return;
     const id = requestAnimationFrame(() => {
+      const targetId = paramDistrictId || getSavedDistrictId();
+      const match = resolveDistrict(targetId);
+      const nextKey = `${match.lat},${match.lon}`;
       setSelected(match);
       setCoords({ lat: match.lat, lon: match.lon, label: match.name });
+      const cached = readWeatherCache(`${match.id}:${nextKey}`);
+      if (cached) {
+        setWeather(cached);
+        setLoadedKey(nextKey);
+      }
+      if (paramDistrictId && WB_DISTRICTS.some((d) => d.id === paramDistrictId)) {
+        saveActiveDistrictId(paramDistrictId);
+      }
     });
     return () => cancelAnimationFrame(id);
   }, [paramDistrictId]);
@@ -84,6 +150,11 @@ export function WeatherRadarPanel() {
   }, []);
 
   useEffect(() => {
+    const hit = readWeatherCache(cacheKey);
+    if (hit) {
+      return;
+    }
+
     let active = true;
     fetch(
       `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,rain&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Asia/Kolkata&forecast_days=3`
@@ -102,32 +173,36 @@ export function WeatherRadarPanel() {
           rainProb: Math.round(daily?.precipitation_probability_max?.[i] ?? 10),
         }));
 
-        setWeather({
+        const nextWeather: WeatherData = {
           temp: Math.round(cur?.temperature_2m ?? 29),
           humidity: Math.round(cur?.relative_humidity_2m ?? 64),
           windSpeed: Math.round(cur?.wind_speed_10m ?? 8),
           rain24h: Number((cur?.rain ?? 0).toFixed(1)),
           rainProb: Math.round(daily?.precipitation_probability_max?.[0] ?? 15),
           forecast3d,
-        });
+        };
+        writeWeatherCache(cacheKey, nextWeather);
+        setWeather(nextWeather);
         setLoadedKey(currentKey);
       })
       .catch(() => {
         if (!active) return;
-        setWeather({
+        const fallbackWeather: WeatherData = {
           temp: 29,
           humidity: 64,
           windSpeed: 8,
           rain24h: 0,
           rainProb: 15,
           forecast3d: [],
-        });
+        };
+        writeWeatherCache(cacheKey, fallbackWeather);
+        setWeather(fallbackWeather);
         setLoadedKey(currentKey);
       });
     return () => {
       active = false;
     };
-  }, [coords.lat, coords.lon, currentKey]);
+  }, [coords.lat, coords.lon, currentKey, cacheKey]);
 
   const filteredDistricts = WB_DISTRICTS.filter(
     (d) =>
@@ -141,6 +216,7 @@ export function WeatherRadarPanel() {
     setCoords({ lat: d.lat, lon: d.lon, label: d.name });
     setComboOpen(false);
     setSearchQuery("");
+    saveActiveDistrictId(d.id);
     router.replace(`/workspace?tab=overview&district=${d.id}`, { scroll: false });
   };
 
@@ -160,11 +236,13 @@ export function WeatherRadarPanel() {
     );
   };
 
-  const sprayStatus = !weather
+  const sprayStatus = !activeWeather
     ? "safe"
-    : weather.rain24h > 2 || weather.rainProb > 65 || weather.windSpeed > 18
+    : activeWeather.rain24h > 2 ||
+        activeWeather.rainProb > 65 ||
+        activeWeather.windSpeed > 18
       ? "danger"
-      : weather.windSpeed > 12 || weather.rainProb > 35
+      : activeWeather.windSpeed > 12 || activeWeather.rainProb > 35
         ? "caution"
         : "safe";
 
@@ -305,64 +383,71 @@ export function WeatherRadarPanel() {
 
         {/* Live Telemetry Cards */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {loading || !weather ? (
+          {loading || !activeWeather ? (
             Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-20 animate-pulse rounded-xl border border-zinc-200 bg-zinc-100"
+                className="h-[78px] animate-pulse rounded-xl border border-zinc-200 bg-zinc-100"
               />
             ))
           ) : (
             <>
-              <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+              <div className="h-[78px] rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
                 <div className="text-[11px] font-medium text-zinc-500">
                   {tr("Temperature", "तापमान", "তাপমাত্রা")}
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
-                  {weather.temp}°C
+                  {activeWeather.temp}°C
                 </div>
               </div>
-              <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+              <div className="h-[78px] rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
                   <Droplets className="h-3.5 w-3.5 text-sky-600" />
                   <span>{tr("Humidity", "नमी", "আর্দ্রতা")}</span>
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
-                  {weather.humidity}%
+                  {activeWeather.humidity}%
                 </div>
               </div>
-              <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+              <div className="h-[78px] rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
                   <Wind className="h-3.5 w-3.5 text-emerald-700" />
                   <span>{tr("Wind Speed", "हवा की गति", "বাতাসের গতি")}</span>
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
-                  {weather.windSpeed}{" "}
+                  {activeWeather.windSpeed}{" "}
                   <span className="text-xs font-normal text-zinc-500">km/h</span>
                 </div>
               </div>
-              <div className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
+              <div className="h-[78px] rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
                   <CloudRain className="h-3.5 w-3.5 text-sky-700" />
                   <span>{tr("Rain Chance", "बारिश की संभावना", "বৃষ্টির সম্ভাবনা")}</span>
                 </div>
                 <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
-                  {weather.rainProb}%
+                  {activeWeather.rainProb}%
                 </div>
               </div>
             </>
           )}
         </div>
 
-        {/* 3-Day Forecast & Spray Window Strip */}
-        {weather && weather.forecast3d.length > 0 && (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 pt-1">
-            {weather.forecast3d.map((day, idx) => {
+        {/* 3-Day Forecast & Spray Window Strip (0px CLS Fixed Height) */}
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 pt-1">
+          {loading || !activeWeather ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-[62px] animate-pulse rounded-xl border border-zinc-200 bg-zinc-100"
+              />
+            ))
+          ) : activeWeather.forecast3d.length > 0 ? (
+            activeWeather.forecast3d.map((day, idx) => {
               const sprayOk = day.rainProb < 35 && day.rainSum < 2;
               return (
                 <div
                   key={day.date}
-                  className="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-xs"
+                  className="h-[62px] flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-xs"
                 >
                   <div>
                     <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-500">
@@ -397,9 +482,13 @@ export function WeatherRadarPanel() {
                   </div>
                 </div>
               );
-            })}
-          </div>
-        )}
+            })
+          ) : (
+            <div className="h-[62px] sm:col-span-3 flex items-center justify-center rounded-xl border border-zinc-200/70 bg-zinc-50 text-xs text-zinc-500">
+              {tr("3-day forecast ready on live connection", "लाइव कनेक्शन पर 3-दिन का पूर्वानुमान उपलब्ध", "লাইভ সংযোগে ৩ দিনের পূর্বাভাস")}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Soil Profile + Windy Satellite Rain Radar */}
@@ -466,7 +555,10 @@ export function WeatherRadarPanel() {
               key={currentKey}
               title={`Windy Rain Radar for ${coords.label}`}
               src={windyUrl}
-              onLoad={() => setRadarLoadedKey(currentKey)}
+              onLoad={() => {
+                loadedRadarKeys.add(currentKey);
+                setRadarLoadedKey(currentKey);
+              }}
               className="h-full w-full border-0"
               loading="lazy"
             />

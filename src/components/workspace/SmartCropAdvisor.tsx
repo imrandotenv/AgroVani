@@ -24,6 +24,11 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { WB_DISTRICTS } from "@/data/wbDistricts";
+import {
+  DEFAULT_DISTRICT_ID,
+  getSavedDistrictId,
+  saveActiveDistrictId,
+} from "@/lib/activeDistrict";
 import { CROP_SCHEDULES, type CropId } from "@/data/cropSchedules";
 import { emitToast } from "@/components/ToastProvider";
 import {
@@ -192,7 +197,7 @@ export function SmartCropAdvisor() {
 
   const urlDistrict = searchParams.get("district");
   const initialDistrict =
-    WB_DISTRICTS.find((d) => d.id === urlDistrict)?.id ?? "purba-bardhaman";
+    WB_DISTRICTS.find((d) => d.id === urlDistrict)?.id ?? DEFAULT_DISTRICT_ID;
 
   const [cropId, setCropId] = useState<CropId>("paddy");
   const [districtId, setDistrictId] = useState<string>(initialDistrict);
@@ -213,7 +218,7 @@ export function SmartCropAdvisor() {
   const [districtSearch, setDistrictSearch] = useState<string>("");
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Load persisted profile & applied stages on mount (via rAF to satisfy react-hooks/set-state-in-effect)
+  // Load persisted profile & applied stages on mount and sync with active/URL district
   useEffect(() => {
     const id = requestAnimationFrame(() => {
       try {
@@ -221,13 +226,6 @@ export function SmartCropAdvisor() {
         if (savedProfile) {
           const p = JSON.parse(savedProfile) as Partial<CropProfileInput>;
           if (p.cropId && CROP_SCHEDULES[p.cropId]) setCropId(p.cropId);
-          if (
-            p.districtId &&
-            WB_DISTRICTS.some((d) => d.id === p.districtId) &&
-            !urlDistrict
-          ) {
-            setDistrictId(p.districtId);
-          }
           if (p.irrigationType) setIrrigationType(p.irrigationType);
           if (p.soilStatus) setSoilStatus(p.soilStatus);
           if (typeof p.bigha === "number" && p.bigha > 0) setBigha(p.bigha);
@@ -238,6 +236,12 @@ export function SmartCropAdvisor() {
             setSowingDate(p.sowingDate);
           }
         }
+        if (urlDistrict && WB_DISTRICTS.some((d) => d.id === urlDistrict)) {
+          setDistrictId(urlDistrict);
+          saveActiveDistrictId(urlDistrict);
+        } else {
+          setDistrictId(getSavedDistrictId());
+        }
         const savedApplied = window.localStorage.getItem(APPLIED_STORAGE_KEY);
         if (savedApplied) {
           setAppliedStages(JSON.parse(savedApplied) as Record<string, boolean>);
@@ -246,7 +250,19 @@ export function SmartCropAdvisor() {
         // ignore storage errors
       }
     });
-    return () => cancelAnimationFrame(id);
+
+    const onDistrictChange = (e: Event) => {
+      const nextId = (e as CustomEvent<{ districtId?: string }>).detail?.districtId;
+      if (nextId && WB_DISTRICTS.some((d) => d.id === nextId)) {
+        setDistrictId(nextId);
+      }
+    };
+    window.addEventListener("agronova:district-change", onDistrictChange);
+
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("agronova:district-change", onDistrictChange);
+    };
   }, [urlDistrict]);
 
   // Close custom dropdowns on outside click
@@ -345,6 +361,7 @@ export function SmartCropAdvisor() {
     setDistrictId(nextId);
     setOpenMenu(null);
     setDistrictSearch("");
+    saveActiveDistrictId(nextId);
     const params = new URLSearchParams(searchParams.toString());
     params.set("district", nextId);
     router.replace(`/workspace?${params.toString()}`, { scroll: false });
@@ -494,7 +511,7 @@ export function SmartCropAdvisor() {
             <button
               type="button"
               onClick={() => setOpenMenu(openMenu === "crop" ? null : "crop")}
-              className="flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-left text-sm font-medium text-[#111814] hover:bg-white cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-left text-sm font-medium text-[#111814] hover:bg-white cursor-pointer"
             >
               <span className="truncate">
                 {lang === "hi"
@@ -541,7 +558,7 @@ export function SmartCropAdvisor() {
               onClick={() =>
                 setOpenMenu(openMenu === "district" ? null : "district")
               }
-              className="flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-left text-sm font-medium text-[#111814] hover:bg-white cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-left text-sm font-medium text-[#111814] hover:bg-white cursor-pointer"
             >
               <span className="inline-flex items-center gap-2 truncate">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#047857]" />
@@ -599,7 +616,7 @@ export function SmartCropAdvisor() {
                 onClick={() =>
                   setOpenMenu(openMenu === "irrigation" ? null : "irrigation")
                 }
-                className="flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-left text-xs font-medium text-[#111814] hover:bg-white cursor-pointer"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-left text-xs font-medium text-[#111814] hover:bg-white cursor-pointer"
               >
                 <span>
                   {(() => {
@@ -643,7 +660,7 @@ export function SmartCropAdvisor() {
               <button
                 type="button"
                 onClick={() => setOpenMenu(openMenu === "soil" ? null : "soil")}
-                className="flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-left text-xs font-medium text-[#111814] hover:bg-white cursor-pointer"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-left text-xs font-medium text-[#111814] hover:bg-white cursor-pointer"
               >
                 <span className="truncate">
                   {(() => {
@@ -681,23 +698,23 @@ export function SmartCropAdvisor() {
           </div>
 
           {/* Land Area (Bigha) + Quick Chips */}
-          <div>
-            <div className="mb-1 flex items-center justify-between">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="advisor-bigha"
                 className="text-xs font-semibold text-zinc-700"
               >
                 {tr("Land Area (Bigha)", "भूमि क्षेत्र (बीघा)", "জমির পরিমাণ (বিঘা)")}
               </label>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 {[1, 3, 5, 10].map((val) => (
                   <button
                     key={val}
                     type="button"
                     onClick={() => setBigha(val)}
-                    className={`rounded-lg px-2 py-0.5 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
                       bigha === val
-                        ? "bg-[#047857] text-white"
+                        ? "bg-[#047857] text-white shadow-2xs"
                         : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
                     }`}
                   >
@@ -716,7 +733,7 @@ export function SmartCropAdvisor() {
               onChange={(e) =>
                 setBigha(Math.max(0.5, Number(e.target.value) || 1))
               }
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2 font-mono text-sm font-semibold text-[#111814] outline-none focus:border-[#047857] focus:bg-white"
+              className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-sm font-semibold text-[#111814] outline-none focus:border-[#047857] focus:bg-white"
             />
           </div>
 
@@ -738,7 +755,7 @@ export function SmartCropAdvisor() {
                 type="date"
                 value={sowingDate}
                 onChange={(e) => setSowingDate(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2 font-mono text-xs font-semibold text-[#111814] outline-none focus:border-[#047857] focus:bg-white"
+                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2 font-mono text-xs font-semibold text-[#111814] outline-none focus:border-[#047857] focus:bg-white"
               />
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -911,39 +928,82 @@ export function SmartCropAdvisor() {
                     `${bigha} বিঘার জন্য নির্ধারিত মাত্রা`
                   )}
                 </span>
-                <span className="font-mono text-[11px] text-zinc-500">
+                <span className="num-inr text-xs font-semibold text-zinc-600">
                   Est. ₹{estimatedCostInr.toLocaleString("en-IN")}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {[
+              {(() => {
+                const microLabel = currentDose.boronKg > 0 ? "Boron" : "Zinc";
+                const microVal =
+                  currentDose.boronKg > 0
+                    ? currentDose.boronKg
+                    : currentDose.zincSulphateKg;
+                const allNutrients = [
                   { label: "Urea", value: currentDose.ureaKg },
                   { label: "SSP", value: currentDose.sspKg },
                   { label: "MOP", value: currentDose.mopKg },
-                  {
-                    label: currentDose.boronKg > 0 ? "Boron" : "Zinc",
-                    value:
-                      currentDose.boronKg > 0
-                        ? currentDose.boronKg
-                        : currentDose.zincSulphateKg,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3"
-                  >
-                    <div className="text-[11px] font-medium text-zinc-500">
-                      {item.label}
-                    </div>
-                    <div className="mt-1 font-mono text-lg font-bold text-[#111814] tabular-nums">
-                      {item.value.toFixed(1)}{" "}
-                      <span className="text-xs font-normal text-zinc-500">
-                        kg
-                      </span>
-                    </div>
+                  { label: microLabel, value: microVal },
+                ];
+                const nonZero = allNutrients.filter((n) => n.value > 0);
+                const zeroNames = allNutrients
+                  .filter((n) => n.value <= 0)
+                  .map((n) => n.label);
+                const zeroSummary =
+                  zeroNames.length > 1
+                    ? `${zeroNames.slice(0, -1).join(", ")} & ${zeroNames[zeroNames.length - 1]}`
+                    : zeroNames[0];
+
+                return (
+                  <div className="space-y-2.5">
+                    {nonZero.length > 0 && (
+                      <div
+                        className={`grid gap-2.5 ${
+                          nonZero.length === 1
+                            ? "grid-cols-1"
+                            : nonZero.length === 2
+                            ? "grid-cols-2"
+                            : nonZero.length === 3
+                            ? "grid-cols-2 sm:grid-cols-3"
+                            : "grid-cols-2 sm:grid-cols-4"
+                        }`}
+                      >
+                        {nonZero.map((item) => (
+                          <div
+                            key={item.label}
+                            className="rounded-xl border border-emerald-200/80 bg-emerald-50/45 p-3.5"
+                          >
+                            <div className="text-[11px] font-semibold text-zinc-600">
+                              {item.label}
+                            </div>
+                            <div className="mt-1 font-mono text-xl font-bold text-[#111814] tabular-nums">
+                              {item.value.toFixed(1)}{" "}
+                              <span className="text-xs font-normal text-zinc-500">
+                                kg
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {zeroNames.length > 0 && (
+                      <p className="rounded-xl border border-zinc-200/70 bg-zinc-50/80 px-3 py-2 text-[11px] font-medium text-zinc-500">
+                        {zeroNames.length === allNutrients.length
+                          ? tr(
+                              "No soil Urea, SSP, MOP or Zinc needed at this stage — foliar & pest watch only.",
+                              "इस चरण में मिट्टी की खाद की आवश्यकता नहीं — केवल पत्तियों व कीटों की निगरानी करें।",
+                              "এই স্তরে মাটিতে ইউরিয়া, SSP, MOP বা জিঙ্ক প্রয়োজন নেই — কেবল পাতা ও পোকার নজরদারি করুন।"
+                            )
+                          : tr(
+                              `${zeroSummary} not required at this growth stage`,
+                              `इस चरण में ${zeroSummary} की आवश्यकता नहीं है`,
+                              `এই স্তরে ${zeroSummary} প্রয়োজন নেই`
+                            )}
+                      </p>
+                    )}
                   </div>
-                ))}
-              </div>
+                );
+              })()}
             </div>
 
             {/* 7-Day Spray & Fertilizer Window Strip */}
@@ -1193,15 +1253,15 @@ export function SmartCropAdvisor() {
                   onClick={() => toggleStageApplied(stage.stageId)}
                   className={`mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     isApplied
-                      ? "bg-[#047857] text-white"
+                      ? "border border-emerald-300 bg-emerald-100/85 text-[#047857] hover:bg-emerald-100"
                       : "border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50"
                   }`}
                 >
-                  <Check className="h-3.5 w-3.5" />
+                  {isApplied && <Check className="h-3.5 w-3.5" />}
                   <span>
                     {isApplied
-                      ? tr("Applied ✓", "डाला गया ✓", "প্রয়োগ হয়েছে ✓")
-                      : tr("Mark Applied ✓", "डाला गया चिह्नित करें ✓", "প্রয়োগ হয়েছে চিহ্নিত করুন ✓")}
+                      ? tr("Applied", "डाला गया", "প্রয়োগ হয়েছে")
+                      : tr("Mark Applied", "लागू चिह्नित करें", "প্রয়োগ চিহ্নিত করুন")}
                   </span>
                 </button>
               </div>

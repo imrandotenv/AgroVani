@@ -3,7 +3,7 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Home, CloudSun, Camera, Store, Wallet } from "lucide-react";
+import { Home, CloudSun, Sprout, Camera, Wallet } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 function MobileBottomDockInner() {
@@ -26,16 +26,16 @@ function MobileBottomDockInner() {
       active: pathname === "/workspace" && currentTab === "overview",
     },
     {
+      href: "/workspace?tab=npk",
+      label: tr("NPK", "खाद NPK", "সার NPK"),
+      icon: <Sprout className="h-4 w-4" />,
+      active: pathname === "/workspace" && currentTab === "npk",
+    },
+    {
       href: "/workspace?tab=doctor",
       label: tr("Doctor", "डॉक्टर", "ডাক্তার"),
       icon: <Camera className="h-4 w-4" />,
       active: pathname === "/workspace" && currentTab === "doctor",
-    },
-    {
-      href: "/workspace?tab=mandi",
-      label: tr("Mandi", "मंडी", "মান্ডি"),
-      icon: <Store className="h-4 w-4" />,
-      active: pathname === "/workspace" && currentTab === "mandi",
     },
     {
       href: "/workspace?tab=ledger",
@@ -48,7 +48,7 @@ function MobileBottomDockInner() {
   return (
     <nav
       aria-label="Mobile Quick Navigation"
-      className="md:hidden fixed bottom-3 inset-x-3 z-40 grid grid-cols-5 items-center rounded-2xl border border-zinc-200/90 bg-white/92 p-1 shadow-lg backdrop-blur-xl"
+      className="md:hidden fixed bottom-3 inset-x-3 z-40 grid grid-cols-5 items-center rounded-2xl border border-zinc-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-xl"
     >
       {items.map((item) => (
         <Link
