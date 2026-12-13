@@ -1132,7 +1132,7 @@ export function SmartCropAdvisor() {
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-1 font-mono text-[11px] font-medium text-[#4A5544]">
             <Calendar className="h-3.5 w-3.5 text-[#336021]" />
-            Sown: {sowingDate} · {bigha} Bigha
+            Sown: {formatShortDate(sowingDate)} · {bigha} Bigha
           </span>
         </div>
 

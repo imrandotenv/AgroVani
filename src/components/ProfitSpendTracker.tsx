@@ -108,6 +108,17 @@ const DEFAULT_LEDGER_SEED: LedgerTransaction[] = [
 type EntryMode = "spend" | "income" | "sell";
 type FilterMode = "all" | "sales" | "income" | "spend";
 
+function formatLedgerDate(isoDate: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return new Intl.DateTimeFormat("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(parsed);
+}
+
 export function ProfitSpendTracker() {
   const searchParams = useSearchParams();
   const { tr } = useLanguage();
@@ -814,7 +825,7 @@ export function ProfitSpendTracker() {
               {filteredEntries.map((item) => (
                 <tr key={item.id} className="hover:bg-[#F4F2EF]">
                   <td className="py-3 font-mono text-[#6C7566] tabular-nums">
-                    {item.date}
+                    {formatLedgerDate(item.date)}
                   </td>
                   <td className="py-3 font-semibold text-[#172213]">
                     {item.description}
@@ -860,7 +871,7 @@ export function ProfitSpendTracker() {
                   {item.description}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#4A5544]">
-                  <span className="font-mono">{item.date}</span>
+                  <span className="font-mono">{formatLedgerDate(item.date)}</span>
                   <span className="rounded-full bg-white px-2 py-0.5 border border-[#D8D1BD] text-[#172213]">
                     {item.category}
                   </span>

@@ -259,6 +259,7 @@ export function TopBar() {
 
   const [hidden, setHidden] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
+  const [showProgress, setShowProgress] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
 
@@ -273,6 +274,21 @@ export function TopBar() {
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
     scrollAnchorYRef.current = window.scrollY;
+
+    const syncScrollMetrics = (currentY: number) => {
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const pct =
+        maxScroll > 20 && currentY > 4
+          ? Math.min(100, Math.max(0, Math.round((currentY / maxScroll) * 100)))
+          : 0;
+      setScrollPct(pct);
+      setShowProgress(currentY >= 24 && maxScroll > 20);
+    };
+
+    const initRaf = window.requestAnimationFrame(() => {
+      syncScrollMetrics(window.scrollY);
+    });
 
     const handleScroll = () => {
       if (pauseTimerRef.current) {
@@ -301,13 +317,7 @@ export function TopBar() {
 
         const dirDelta = currentY - scrollAnchorYRef.current;
 
-        const maxScroll =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const pct =
-          maxScroll > 20 && currentY > 4
-            ? Math.min(100, Math.max(0, Math.round((currentY / maxScroll) * 100)))
-            : 0;
-        setScrollPct(pct);
+        syncScrollMetrics(currentY);
 
         if (currentY < 48 || dirDelta < -4) {
           setHidden(false);
@@ -329,6 +339,7 @@ export function TopBar() {
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
     return () => {
+      window.cancelAnimationFrame(initRaf);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("mousemove", handleMouseMove);
       if (rafIdRef.current !== null) {
@@ -374,12 +385,15 @@ export function TopBar() {
       ? tr("Seller", "विक्रेता", "বিক্রেতা")
       : tr("Buyer", "खरीदार", "ক্রেতা");
 
-  const initials = identity.name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const initials =
+    identity.name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "U";
 
   const currentLangChoice =
     LANGUAGE_CHOICES.find((c) => c.code === lang) ?? LANGUAGE_CHOICES[0];
@@ -391,9 +405,9 @@ export function TopBar() {
         isHeaderVisible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-1 sm:gap-2 px-2 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-1 sm:gap-2 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:px-8">
         {/* Zone 1 (Left): Brand Logo + Mobile Active Page Indicator */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 lg:justify-self-start">
           <Link
             href="/"
             className="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap focus:outline-none"
@@ -414,10 +428,12 @@ export function TopBar() {
         </div>
 
         {/* Zone 2 (Center, lg+): 3-Item Active Pill Rail */}
-        <DesktopCenterNav />
+        <div className="hidden lg:flex lg:justify-self-center">
+          <DesktopCenterNav />
+        </div>
 
         {/* Zone 3 (Right): Compact Language Dropdown + Auth/Account + Hamburger */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0 lg:justify-self-end">
           {/* Language Dropdown Pill */}
           <div ref={langPopoverRef} className="relative">
             <button
@@ -473,30 +489,20 @@ export function TopBar() {
             <button
               type="button"
               onClick={() => setIsIdModalOpen(true)}
-              className="btn-secondary flex min-h-[40px] sm:min-h-[44px] items-center gap-1.5 sm:gap-2 rounded-full pl-1.5 pr-2 sm:pr-3 py-1 shadow-xs hover:border-[#336021] cursor-pointer"
+              className="flex min-h-[42px] items-center gap-2.5 rounded-full border border-[#D8D1BD] bg-white py-1 pl-1.5 pr-3 shadow-xs transition-colors hover:border-[#336021] hover:bg-[#ECE8DF]/40 cursor-pointer"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#336021] text-[11px] font-bold text-white shrink-0">
+              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#336021] text-[11px] font-bold text-white shrink-0">
                 {initials}
               </span>
               <span className="hidden sm:flex flex-col items-start leading-tight text-left">
-                <span className="text-xs font-semibold text-[#172213] max-w-[110px] truncate">
+                <span className="capitalize text-[13px] font-semibold text-[#172213] max-w-[135px] truncate">
                   {identity.name}
                 </span>
-                <span className="flex items-center gap-1 text-[10px] font-mono text-[#6C7566] tabular-nums">
-                  <span
-                    className={`font-sans font-semibold ${
-                      identity.role === "seller"
-                        ? "text-[#336021]"
-                        : "text-[#9A4A0B]"
-                    }`}
-                  >
-                    {roleLabel}
-                  </span>
-                  <span>·</span>
-                  <span>{shortId}</span>
+                <span className="text-[11px] font-mono text-[#4A5544] tabular-nums whitespace-nowrap">
+                  {roleLabel} · {shortId}
                 </span>
               </span>
-              <QrCode className="h-3.5 w-3.5 text-[#336021] shrink-0" />
+              <QrCode className="h-4 w-4 text-[#336021] shrink-0" />
             </button>
           ) : (
             <div className="flex items-center gap-1 sm:gap-1.5">
@@ -545,7 +551,9 @@ export function TopBar() {
         aria-hidden="true"
         data-testid="scroll-progress-bar"
         style={{ width: `${scrollPct}%` }}
-        className="pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[#336021] transition-[width] duration-75"
+        className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[#336021] transition-[width,opacity] duration-200 ${
+          showProgress ? "opacity-100" : "opacity-0"
+        }`}
       />
     </header>
   );

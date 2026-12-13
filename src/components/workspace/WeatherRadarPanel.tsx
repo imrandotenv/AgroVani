@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   MapPin,
@@ -84,6 +85,16 @@ function writeWeatherCache(cacheKey: string, data: WeatherData): void {
   } catch {
     // ignore storage quota
   }
+}
+
+function formatForecastDate(isoDate: string): string {
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return new Intl.DateTimeFormat("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(parsed);
 }
 
 export function WeatherRadarPanel() {
@@ -251,7 +262,7 @@ export function WeatherRadarPanel() {
   return (
     <div className="space-y-5">
       {/* Top Bar: Custom Searchable 23-District Combobox + GPS Button */}
-      <div className="agro-card p-5 space-y-4">
+      <div className="bg-white border border-[#D8D1BD] rounded-2xl shadow-[0_1px_2px_rgba(23,34,19,0.04)] p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-[#172213]">
@@ -447,7 +458,11 @@ export function WeatherRadarPanel() {
               return (
                 <div
                   key={day.date}
-                  className="h-[62px] flex items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] px-3.5 py-2.5 text-xs"
+                  className={`min-h-[66px] flex items-center justify-between rounded-xl border bg-[#FFFFFF] px-3.5 py-2.5 text-xs ${
+                    !sprayOk && day.rainSum > 5
+                      ? "border-[#E68C3A]/40"
+                      : "border-[#D8D1BD]"
+                  }`}
                 >
                   <div>
                     <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#4A5544]">
@@ -457,7 +472,7 @@ export function WeatherRadarPanel() {
                           ? tr("Today", "आज", "আজ")
                           : idx === 1
                             ? tr("Tomorrow", "कल", "আগামীকাল")
-                            : day.date}
+                            : formatForecastDate(day.date)}
                       </span>
                     </div>
                     <div className="mt-0.5 font-mono font-bold text-[#172213] tabular-nums">
@@ -476,7 +491,11 @@ export function WeatherRadarPanel() {
                         ? tr("Spray OK", "स्प्रे ठीक", "স্প্রে উপযুক্ত")
                         : tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}
                     </span>
-                    <div className="mt-0.5 font-mono text-[10px] text-[#6C7566] tabular-nums">
+                    <div
+                      className={`mt-0.5 text-[12px] font-medium num-inr tabular-nums ${
+                        sprayOk ? "text-[#4A5544]" : "text-[#9A4A0B]"
+                      }`}
+                    >
                       {day.rainSum} mm · {day.rainProb}%
                     </div>
                   </div>
@@ -493,56 +512,100 @@ export function WeatherRadarPanel() {
 
       {/* Soil Profile + Windy Satellite Rain Radar */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="agro-card p-5 lg:col-span-4 space-y-4">
-          <h3 className="text-sm font-bold text-[#172213]">
-            {tr("District Soil & Crop Profile", "जिला मिट्टी और फसल प्रोफ़ाइल", "জেলার মাটি ও ফসল তথ্য")}
-          </h3>
-          <div className="space-y-2.5 text-xs">
-            <div className="flex justify-between border-b border-[#D8D1BD]/60 pb-2">
-              <span className="text-[#6C7566]">{tr("Soil Type", "मिट्टी का प्रकार", "মাটির ধরন")}</span>
-              <span className="font-semibold text-[#172213] text-right">
-                {selected.soilType}
-              </span>
+        <div className="lg:col-span-4 lg:h-full flex flex-col justify-between bg-white border border-[#D8D1BD] rounded-2xl shadow-[0_1px_2px_rgba(23,34,19,0.04)] p-5">
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold text-[#172213]">
+              {tr("District Soil & Crop Profile", "जिला मिट्टी और फसल प्रोफ़ाइल", "জেলার মাটি ও ফসল তথ্য")}
+            </h3>
+            <div className="space-y-2.5 text-xs">
+              <div className="flex justify-between gap-3 border-b border-[#D8D1BD]/60 pb-2">
+                <span className="text-[#6C7566] shrink-0">{tr("Soil Type", "मिट्टी का प्रकार", "মাটির ধরন")}</span>
+                <span className="font-semibold text-[#172213] text-right">
+                  {selected.soilType}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-[#D8D1BD]/60 pb-2">
+                <span className="text-[#6C7566] shrink-0">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</span>
+                <span className="font-mono font-semibold text-[#172213] tabular-nums">
+                  {selected.phRange}
+                </span>
+              </div>
+              <div className="flex justify-between gap-3 border-b border-[#D8D1BD]/60 pb-2">
+                <span className="text-[#6C7566] shrink-0">{tr("Irrigation", "सिंचाई", "সেচ ব্যবস্থা")}</span>
+                <span className="font-semibold text-[#172213] text-right">
+                  {selected.irrigation}
+                </span>
+              </div>
             </div>
-            <div className="flex justify-between border-b border-[#D8D1BD]/60 pb-2">
-              <span className="text-[#6C7566]">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</span>
-              <span className="font-mono font-semibold text-[#172213] tabular-nums">
-                {selected.phRange}
-              </span>
+            <div>
+              <div className="text-xs font-medium text-[#6C7566] mb-2">
+                {tr("Recommended Crops", "उपयुक्त फसलें", "উপযুক্ত ফসল")}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {selected.recommendedCrops.map((crop) => (
+                  <span
+                    key={crop}
+                    className="rounded-full border border-[#336021]/25 bg-[#EBF2E7] px-2.5 py-1 text-[11px] font-medium text-[#336021]"
+                  >
+                    {crop}
+                  </span>
+                ))}
+              </div>
             </div>
-            <div className="flex justify-between border-b border-[#D8D1BD]/60 pb-2">
-              <span className="text-[#6C7566]">{tr("Irrigation", "सिंचाई", "সেচ ব্যবস্থা")}</span>
-              <span className="font-semibold text-[#172213] text-right">
-                {selected.irrigation}
+
+            {/* Agro Advisory Note */}
+            <div className="rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs leading-relaxed text-[#4A5544]">
+              <span className="font-semibold text-[#172213]">
+                {tr("Agro Advisory:", "कृषि सलाह:", "কৃষি পরামর্শ:")}{" "}
               </span>
+              {sprayStatus === "danger"
+                ? tr(
+                    `${selected.soilType} — avoid nitrogen top-dressing or foliar spray during ${activeWeather?.rainProb ?? 0}% rain risk.`,
+                    `${selected.soilType} — ${activeWeather?.rainProb ?? 0}% बारिश के जोखिम के दौरान नाइट्रोजन टॉप-ड्रेसिंग या छिड़काव से बचें।`,
+                    `${selected.soilType} — ${activeWeather?.rainProb ?? 0}% বৃষ্টির ঝুঁকির সময় নাইট্রোজেন বা স্প্রে এড়িয়ে চলুন।`
+                  )
+                : sprayStatus === "caution"
+                  ? tr(
+                      `${selected.soilType} — moderate wind/rain window; schedule foliar spray for calm morning hours.`,
+                      `${selected.soilType} — मध्यम हवा/बारिश स्थिति; सुबह शांत समय में छिड़काव करें।`,
+                      `${selected.soilType} — মাঝারি বাতাস/বৃষ্টি; শান্ত সকালের দিকে স্প্রে করার পরিকল্পনা করুন।`
+                    )
+                  : tr(
+                      `${selected.soilType} (pH ${selected.phRange}) — clear spray & basal NPK window under ${selected.irrigation}.`,
+                      `${selected.soilType} (pH ${selected.phRange}) — ${selected.irrigation} के साथ छिड़काव और NPK के लिए अनुकूल समय।`,
+                      `${selected.soilType} (pH ${selected.phRange}) — ${selected.irrigation}-সহ স্প্রে ও NPK প্রয়োগের অনুকূল সময়।`
+                    )}
             </div>
           </div>
-          <div>
-            <div className="text-xs font-medium text-[#6C7566] mb-2">
-              {tr("Recommended Crops", "उपयुक्त फसलें", "উপযুক্ত ফসল")}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {selected.recommendedCrops.map((crop) => (
-                <span
-                  key={crop}
-                  className="rounded-full border border-[#336021]/25 bg-[#EBF2E7] px-2.5 py-1 text-[11px] font-medium text-[#336021]"
-                >
-                  {crop}
-                </span>
-              ))}
-            </div>
+
+          {/* Next Step Action Footer */}
+          <div className="border-t border-[#ECE8DF] pt-4 mt-4 grid grid-cols-2 gap-2.5">
+            <Link
+              href={`/workspace?tab=npk&district=${selected.id}`}
+              className="inline-flex items-center justify-center rounded-xl border border-[#336021]/25 bg-[#EBF2E7] px-3 py-2 text-center text-xs font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors"
+            >
+              {tr("Plan NPK Schedule →", "NPK योजना बनाएं →", "NPK সময়সূচি দেখুন →")}
+            </Link>
+            <Link
+              href={`/workspace?tab=mandi&district=${selected.id}`}
+              className="inline-flex items-center justify-center rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-2 text-center text-xs font-semibold text-[#172213] hover:bg-[#ECE8DF] transition-colors"
+            >
+              {tr("Check Mandi Rates →", "मंडी भाव देखें →", "মান্ডি দর দেখুন →")}
+            </Link>
           </div>
         </div>
 
-        <div className="agro-card overflow-hidden lg:col-span-8">
-          <div className="flex items-center justify-between border-b border-[#D8D1BD]/60 px-5 py-3">
-            <span className="text-xs font-bold text-[#172213]">
+        <div className="lg:col-span-8 bg-white border border-[#D8D1BD] rounded-2xl shadow-[0_1px_2px_rgba(23,34,19,0.04)] p-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-bold text-[#172213]">
               {tr("Windy Satellite Rain Radar", "विंडी सैटेलाइट बारिश रडार", "উইন্ডি স্যাটেলাইট বৃষ্টি রাডার")} ·{" "}
               {coords.label}
             </span>
-            <span className="text-[11px] font-mono text-[#336021]">ECMWF Live</span>
+            <span className="inline-flex items-center rounded-full bg-[#EBF2E7] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#336021] shrink-0">
+              ECMWF · LIVE
+            </span>
           </div>
-          <div className="relative h-[340px] w-full bg-[#F4F2EF]">
+          <div className="relative h-[340px] lg:flex-1 lg:min-h-[340px] w-full rounded-xl overflow-hidden border border-[#D8D1BD] bg-[#F4F2EF]">
             {radarLoading && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#F4F2EF]/95">
                 <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#D8D1BD] border-t-[#336021]" />

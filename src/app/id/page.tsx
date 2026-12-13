@@ -48,6 +48,17 @@ const DEMO_BUYER: AgroUserIdentity = {
   joinedAt: "2026-01-11",
 };
 
+function formatMemberDate(isoDate: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate;
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(parsed);
+}
+
 function VerifiedIdContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -223,7 +234,7 @@ function VerifiedIdContent() {
                       <span>{tr("Member Since", "सदस्य तिथि", "সদস্য হয়েছেন")}</span>
                     </span>
                     <span className="font-mono font-semibold text-[#172213] tabular-nums">
-                      {user.joinedAt}
+                      {formatMemberDate(user.joinedAt)}
                     </span>
                   </div>
 
@@ -257,7 +268,7 @@ function VerifiedIdContent() {
 
                     <Link
                       href="/workspace"
-                      className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#172213] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#336021] transition-colors"
+                      className="btn-secondary tap-target inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
                     >
                       <span>{tr("Open Workspace", "वर्कस्पेस खोलें", "ওয়ার্কস্পেস খুলুন")}</span>
                     </Link>
@@ -312,12 +323,12 @@ function VerifiedIdContent() {
                     value={pasteValue}
                     onChange={(e) => setPasteValue(e.target.value)}
                     placeholder="https://.../id?data=..."
-                    className="w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] pl-8 pr-3 py-2.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
+                    className="h-11 min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF]/60 pl-8 pr-3 py-2.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="tap-target rounded-xl bg-[#172213] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#336021] transition-colors cursor-pointer"
+                  className="btn-primary tap-target h-11 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   {tr("Verify Now", "जांचें", "যাচাই")}
                 </button>

@@ -104,14 +104,22 @@ function buildSavedCropAdvisorReply(lang: AppLanguage): string {
   const d = out.currentStage.doseForBigha;
   const doseStr = `Urea ${d.ureaKg.toFixed(1)} kg · SSP ${d.sspKg.toFixed(1)} kg · MOP ${d.mopKg.toFixed(1)} kg`;
   const headline = out.headlineI18n[lang];
+  const parsedRecDate = new Date(`${out.recommendedDate}T00:00:00`);
+  const formattedRecDate = Number.isNaN(parsedRecDate.getTime())
+    ? out.recommendedDate
+    : new Intl.DateTimeFormat("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      }).format(parsedRecDate);
 
   if (lang === "hi") {
-    return `${hasSaved ? "आपकी सहेजी गई फसल" : "डिफ़ॉल्ट फसल"} (${cropName}, ${profile.bigha} बीघा, दिन ${out.cropAgeDays} · ${stageName}): ${headline}। खुराक: ${doseStr}। अनुशंसित तारीख: ${out.recommendedDate}।`;
+    return `${hasSaved ? "आपकी सहेजी गई फसल" : "डिफ़ॉल्ट फसल"} (${cropName}, ${profile.bigha} बीघा, दिन ${out.cropAgeDays} · ${stageName}): ${headline}। खुराक: ${doseStr}। अनुशंसित तारीख: ${formattedRecDate}।`;
   }
   if (lang === "bn") {
-    return `${hasSaved ? "আপনার সংরক্ষিত ফসল" : "ডিফল্ট ফসল"} (${cropName}, ${profile.bigha} বিঘা, দিন ${out.cropAgeDays} · ${stageName}): ${headline}। মাত্রা: ${doseStr}। নির্ধারিত তারিখ: ${out.recommendedDate}।`;
+    return `${hasSaved ? "আপনার সংরক্ষিত ফসল" : "ডিফল্ট ফসল"} (${cropName}, ${profile.bigha} বিঘা, দিন ${out.cropAgeDays} · ${stageName}): ${headline}। মাত্রা: ${doseStr}। নির্ধারিত তারিখ: ${formattedRecDate}।`;
   }
-  return `${hasSaved ? "Saved Crop Plan" : "Sample Crop Plan"} (${cropName}, ${profile.bigha} Bigha, Day ${out.cropAgeDays} · ${stageName}): ${headline}. Dose: ${doseStr}. Recommended Date: ${out.recommendedDate}.`;
+  return `${hasSaved ? "Saved Crop Plan" : "Sample Crop Plan"} (${cropName}, ${profile.bigha} Bigha, Day ${out.cropAgeDays} · ${stageName}): ${headline}. Dose: ${doseStr}. Recommended Date: ${formattedRecDate}.`;
 }
 
 function generateLocalReply(
@@ -587,11 +595,11 @@ export function DualAiDock() {
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         aria-label="Open Agro AI Assistant"
-        className="fixed bottom-20 right-4 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#274B18] bg-[#336021] text-white shadow-[0_6px_18px_rgba(23,34,19,0.18)] hover:bg-[#274B18] transition-colors cursor-pointer md:bottom-5 md:right-5 md:h-auto md:w-auto md:gap-2 md:px-4 md:py-2.5"
+        className="fixed bottom-20 right-4 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#336021] text-white ring-1 ring-[#172213]/10 shadow-[0_8px_24px_rgba(23,34,19,0.18)] hover:bg-[#274B18] transition-colors cursor-pointer md:bottom-5 md:right-5 md:h-auto md:w-auto md:gap-2 md:px-4 md:py-2.5"
       >
         <span className="relative flex items-center justify-center">
           <Sparkles className="h-5 w-5 md:h-4 md:w-4 text-white" />
-          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#E68C3A] ring-2 ring-[#336021]" />
+          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#E68C3A] ring-2 ring-[#336021] animate-pulse" />
         </span>
         <span className="hidden md:inline text-xs font-semibold text-white">
           Agro AI
