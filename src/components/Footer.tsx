@@ -14,10 +14,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative border-t border-zinc-200 bg-white pb-28 md:pb-16">
-      {/* Subtle Emerald Accent Hairline */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#047857]/40 to-transparent" />
-
+    <footer className="relative border-t border-[#D8D1BD] bg-[#FAF9F6] pb-28 md:pb-16">
       <div className="mx-auto max-w-7xl px-4 pt-12 pb-6 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Column 1: Brand & Open Source */}
@@ -25,23 +22,23 @@ export function Footer() {
             <div className="flex items-center gap-2.5">
               <AgroNovaLogo size={36} />
               <div>
-                <div className="text-sm font-bold text-[#111814]">
+                <div className="text-sm font-bold text-[#172213]">
                   Agro Nova
                 </div>
-                <div className="text-[10px] font-medium uppercase tracking-wider text-emerald-700">
+                <div className="text-[10px] font-medium uppercase tracking-wider text-[#336021]">
                   Seed to Sale
                 </div>
               </div>
             </div>
-            <p className="text-xs leading-relaxed text-zinc-600 max-w-xs">
+            <p className="text-xs leading-relaxed text-[#4A5544] max-w-xs">
               {tr(
                 "Precision weather, Bigha-native planning, live crop diagnostics, and zero-commission mandi trade for rural West Bengal.",
                 "ग्रामीण किसानों के लिए सटीक मौसम, बीघा-आधारित योजना, लाइव फसल डॉक्टर और शून्य कमीशन मंडी व्यापार।",
                 "গ্রামীণ পশ্চিমবঙ্গের কৃষকদের জন্য নিখুঁত আবহাওয়া, বিঘা-ভিত্তিক পরিকল্পনা, ফসল ডাক্তার এবং সরাসরি মান্ডি বাণিজ্য।"
               )}
             </p>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-[#047857]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#047857]" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D1BD] bg-[#EBF2E7] px-2.5 py-1 text-[10px] font-semibold text-[#336021]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#336021]" />
               <span>23 WB Districts · Open-Meteo + Windy</span>
             </div>
             <div>
@@ -49,7 +46,7 @@ export function Footer() {
                 href="https://github.com/imrandotenv/AgroVani"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-[#F7F9F8] px-3.5 py-1.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors"
+                className="btn-secondary inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold hover:border-[#336021] transition-colors"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -64,21 +61,21 @@ export function Footer() {
                   />
                 </svg>
                 <span>GitHub Repository</span>
-                <ExternalLink className="h-3 w-3 text-zinc-400" />
+                <ExternalLink className="h-3 w-3 text-[#6C7566]" />
               </a>
             </div>
           </div>
 
           {/* Column 2: Farmer Tools */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111814]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#172213]">
               {tr("Farmer Tools", "किसान टूल्स", "কৃষক টুলস")}
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-zinc-600">
+            <ul className="mt-3 space-y-2 text-xs text-[#4A5544]">
               <li>
                 <Link
                   href="/workspace?tab=overview"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Live Weather & Radar", "मौसम और बारिश रडार", "আবহাওয়া ও বৃষ্টি রাডার")}
                 </Link>
@@ -86,7 +83,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/workspace?tab=npk"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Seed & NPK Planner", "बीघा बीज और खाद कैलकुलेटर", "বিঘা বীজ ও সার ক্যালকুলেটর")}
                 </Link>
@@ -94,7 +91,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/workspace?tab=doctor"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Crop Doctor & Camera", "लाइव कैमरा फसल डॉक्टर", "লাইভ ক্যামেরা ফসল ডাক্তার")}
                 </Link>
@@ -102,7 +99,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/workspace?tab=mandi"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Direct Mandi", "सीधी मंडी", "সরাসরি মান্ডি")}
                 </Link>
@@ -110,7 +107,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/workspace?tab=ledger"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Profit & Spend", "मुनाफा और खर्च खाता", "লাভ ও খরচের খাতা")}
                 </Link>
@@ -120,23 +117,23 @@ export function Footer() {
 
           {/* Column 3: Trust & Platform */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111814]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#172213]">
               {tr("Trust & Platform", "भरोसा और मंच", "বিশ্বাস ও প্ল্যাটফর্ম")}
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-zinc-600">
+            <ul className="mt-3 space-y-2 text-xs text-[#4A5544]">
               <li>
                 <Link
                   href="/id"
-                  className="hover:text-[#047857] transition-colors inline-flex items-center gap-1"
+                  className="hover:text-[#336021] transition-colors inline-flex items-center gap-1"
                 >
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#336021]" />
                   <span>{tr("Buyer / Seller QR Verify", "खरीदार / विक्रेता QR जांच", "ক্রেতা/বিক্রেতা QR যাচাই")}</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/#field-matrix"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Field Matrix", "फील्ड मैट्रिक्स", "ফিল্ড ম্যাট্রিক্স")}
                 </Link>
@@ -144,7 +141,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/#rural-impact"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Rural Impact", "ग्रामीण प्रभाव", "গ্রামীণ প্রভাব")}
                 </Link>
@@ -152,7 +149,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/admin"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Admin Portal", "एडमिन पोर्टल", "অ্যাডমিন পোর্টাল")}
                 </Link>
@@ -162,14 +159,14 @@ export function Footer() {
 
           {/* Column 4: Legal & Compliance */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111814]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#172213]">
               {tr("Legal & Compliance", "कानूनी और नियम", "আইনি ও নীতি")}
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-zinc-600">
+            <ul className="mt-3 space-y-2 text-xs text-[#4A5544]">
               <li>
                 <Link
                   href="/privacy"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Privacy Policy", "गोपनीयता नीति", "গোপনীয়তা নীতি")}
                 </Link>
@@ -177,7 +174,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/terms"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Terms of Service", "सेवा की शर्तें", "পরিষেবার শর্তাবলী")}
                 </Link>
@@ -185,7 +182,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/cookies"
-                  className="hover:text-[#047857] transition-colors"
+                  className="hover:text-[#336021] transition-colors"
                 >
                   {tr("Cookie Policy", "कुकी नीति", "কুকি নীতি")}
                 </Link>
@@ -194,7 +191,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={openCookieSettings}
-                  className="hover:text-[#047857] transition-colors cursor-pointer"
+                  className="hover:text-[#336021] transition-colors cursor-pointer"
                 >
                   {tr("Cookie Settings", "कुकी सेटिंग्स", "কুকি সেটিংস")}
                 </button>
@@ -204,7 +201,7 @@ export function Footer() {
                   href="https://github.com/imrandotenv/AgroVani"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#047857] transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#336021] transition-colors"
                 >
                   <span>GitHub Source</span>
                   <ExternalLink className="h-3 w-3" />
@@ -214,26 +211,26 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-zinc-200/70 pt-6 text-xs text-zinc-500 sm:flex-row md:pr-28">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#D8D1BD] pt-6 text-xs text-[#6C7566] sm:flex-row md:pr-28">
           <p>
             © 2026 Agro Nova ·{" "}
             {tr("Built for Rural West Bengal", "ग्रामीण पश्चिम बंगाल के लिए निर्मित", "গ্রামীণ পশ্চিমবঙ্গের জন্য নির্মিত")}
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-zinc-800">
+            <Link href="/privacy" className="hover:text-[#336021] transition-colors">
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-zinc-800">
+            <Link href="/terms" className="hover:text-[#336021] transition-colors">
               Terms
             </Link>
-            <Link href="/cookies" className="hover:text-zinc-800">
+            <Link href="/cookies" className="hover:text-[#336021] transition-colors">
               Cookies
             </Link>
             <a
               href="https://github.com/imrandotenv/AgroVani"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-zinc-800"
+              className="hover:text-[#336021] transition-colors"
             >
               GitHub
             </a>

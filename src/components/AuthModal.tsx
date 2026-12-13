@@ -275,18 +275,18 @@ export function AuthModal() {
       role="dialog"
       aria-modal="true"
       aria-label="Agro Nova Authentication"
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#172213]/45 backdrop-blur-xs p-4"
     >
-      <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div className="w-full max-w-md rounded-3xl border border-[#D8D1BD] bg-white p-6 shadow-[0_20px_50px_rgba(23,34,19,0.18)] max-h-[92vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-100 pb-3.5">
+        <div className="flex items-center justify-between border-b border-[#D8D1BD] pb-3.5">
           <div className="flex items-center gap-2.5">
             <AgroNovaLogo size={34} />
             <div>
-              <h2 className="text-sm font-bold text-[#111814]">
+              <h2 className="text-sm font-bold text-[#172213]">
                 {t("Agro Nova Account", "অ্যাগ্রো নোভা অ্যাকাউন্ট", "एग्रो नोवा खाता")}
               </h2>
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-[11px] text-[#6C7566]">
                 {t("MSG91 +91 OTP · Clerk Google Auth", "MSG91 +91 OTP · Google সাইন ইন")}
               </p>
             </div>
@@ -295,7 +295,7 @@ export function AuthModal() {
             type="button"
             onClick={() => setIsAuthModalOpen(false)}
             aria-label="Close auth modal"
-            className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+            className="rounded-full p-2 text-[#6C7566] hover:bg-[#ECE8DF] hover:text-[#172213] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -305,7 +305,7 @@ export function AuthModal() {
         <div
           role="tablist"
           aria-label="Authentication Mode"
-          className="mt-4 grid grid-cols-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1"
+          className="mt-4 grid grid-cols-2 rounded-xl border border-[#D8D1BD] bg-[#ECE8DF] p-1"
         >
           <button
             type="button"
@@ -317,8 +317,8 @@ export function AuthModal() {
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
               authModalTab === "login"
-                ? "bg-white text-[#111814] shadow-xs"
-                : "text-zinc-500 hover:text-zinc-800"
+                ? "bg-white text-[#172213] shadow-xs"
+                : "text-[#4A5544] hover:text-[#172213]"
             }`}
           >
             {t("Log In", "লগ ইন")}
@@ -333,8 +333,8 @@ export function AuthModal() {
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
               authModalTab === "signup"
-                ? "bg-white text-[#047857] shadow-xs"
-                : "text-zinc-500 hover:text-zinc-800"
+                ? "bg-white text-[#336021] shadow-xs"
+                : "text-[#4A5544] hover:text-[#172213]"
             }`}
           >
             {t("Sign Up", "সাইন আপ")}
@@ -346,10 +346,16 @@ export function AuthModal() {
           <div className="mt-4 space-y-3">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-semibold text-zinc-700">
+                <label className="text-xs font-semibold text-[#172213]">
                   {t("Select Your Role", "আপনার ভূমিকা নির্বাচন করুন")}
                 </label>
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-[#047857] tabular-nums">
+                <span
+                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                    role === "seller"
+                      ? "border-[#336021]/30 bg-[#EBF2E7] text-[#336021]"
+                      : "border-[#E68C3A]/50 bg-[#FDF2E6] text-[#9A4A0B]"
+                  }`}
+                >
                   {liveIdPrefix}-••••••
                 </span>
               </div>
@@ -360,8 +366,8 @@ export function AuthModal() {
                   onClick={() => setRole("seller")}
                   className={`tap-target rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                     role === "seller"
-                      ? "border-[#047857] bg-emerald-50 text-[#047857] shadow-xs"
-                      : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                      ? "border-[#336021] ring-1 ring-[#336021] bg-[#EBF2E7] text-[#336021] shadow-xs"
+                      : "border-[#D8D1BD] bg-white text-[#4A5544] hover:bg-[#ECE8DF]"
                   }`}
                 >
                   {t("Seller / Farmer", "বিক্রেতা / কৃষক")}
@@ -372,8 +378,8 @@ export function AuthModal() {
                   onClick={() => setRole("buyer")}
                   className={`tap-target rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                     role === "buyer"
-                      ? "border-[#047857] bg-emerald-50 text-[#047857] shadow-xs"
-                      : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                      ? "border-[#E68C3A] ring-1 ring-[#E68C3A] bg-[#FDF2E6] text-[#9A4A0B] shadow-xs"
+                      : "border-[#D8D1BD] bg-white text-[#4A5544] hover:bg-[#ECE8DF]"
                   }`}
                 >
                   {t("Buyer / FPO", "ক্রেতা / FPO")}
@@ -383,7 +389,7 @@ export function AuthModal() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-xs font-medium text-zinc-600">
+                <label className="text-xs font-medium text-[#4A5544]">
                   {t("Full Name", "পুরো নাম")}
                 </label>
                 <input
@@ -391,34 +397,34 @@ export function AuthModal() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Subhashis Mondal"
-                  className="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-2.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
                 />
               </div>
 
               {/* Searchable Custom Light-Mode District Dropdown (NO native <select>) */}
               <div ref={districtMenuRef} className="relative">
-                <label className="text-xs font-medium text-zinc-600">
+                <label className="text-xs font-medium text-[#4A5544]">
                   {t("WB District", "জেলা")}
                 </label>
                 <button
                   type="button"
                   aria-expanded={districtMenuOpen}
                   onClick={() => setDistrictMenuOpen((v) => !v)}
-                  className="mt-1 flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs font-medium text-[#111814] hover:bg-white cursor-pointer"
+                  className="mt-1 flex w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-2.5 text-xs font-medium text-[#172213] hover:bg-white cursor-pointer"
                 >
                   <span className="truncate">{district}</span>
-                  <ChevronDown className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+                  <ChevronDown className="h-3.5 w-3.5 text-[#6C7566] shrink-0" />
                 </button>
                 {districtMenuOpen && (
-                  <div className="absolute right-0 z-30 mt-1 w-full rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl">
-                    <div className="mb-1 flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1">
-                      <Search className="h-3 w-3 text-zinc-400 shrink-0" />
+                  <div className="absolute right-0 z-30 mt-1 w-full rounded-xl border border-[#D8D1BD] bg-white p-1.5 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
+                    <div className="mb-1 flex items-center gap-1.5 rounded-lg border border-[#D8D1BD] bg-[#F4F2EF] px-2 py-1">
+                      <Search className="h-3 w-3 text-[#6C7566] shrink-0" />
                       <input
                         type="text"
                         value={districtQuery}
                         onChange={(e) => setDistrictQuery(e.target.value)}
                         placeholder={t("Search district...", "জেলা খুঁজুন...")}
-                        className="w-full bg-transparent text-[11px] text-[#111814] outline-none"
+                        className="w-full bg-transparent text-[11px] text-[#172213] placeholder:text-[#6C7566] outline-none"
                       />
                     </div>
                     <div className="max-h-40 overflow-y-auto space-y-0.5">
@@ -433,8 +439,8 @@ export function AuthModal() {
                           }}
                           className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs cursor-pointer ${
                             district === d.name
-                              ? "bg-emerald-50 font-semibold text-[#047857]"
-                              : "text-zinc-700 hover:bg-zinc-50"
+                              ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                              : "text-[#4A5544] hover:bg-[#ECE8DF]"
                           }`}
                         >
                           <span className="truncate">{d.name}</span>
@@ -453,7 +459,7 @@ export function AuthModal() {
         <button
           type="button"
           onClick={handleGoogleContinue}
-          className="tap-target mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] shadow-xs hover:bg-zinc-50 cursor-pointer"
+          className="btn-secondary tap-target mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-xs cursor-pointer"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -476,30 +482,30 @@ export function AuthModal() {
           <span>{t("Continue with Google", "Google দিয়ে চালিয়ে যান")}</span>
         </button>
 
-        <div className="my-4 flex items-center gap-3 text-[11px] text-zinc-400">
-          <div className="h-px flex-1 bg-zinc-200" />
+        <div className="my-4 flex items-center gap-3 text-[11px] text-[#6C7566]">
+          <div className="h-px flex-1 bg-[#D8D1BD]" />
           <span>{t("OR +91 MOBILE OTP", "অথবা +৯১ মোবাইল OTP")}</span>
-          <div className="h-px flex-1 bg-zinc-200" />
+          <div className="h-px flex-1 bg-[#D8D1BD]" />
         </div>
 
         {/* +91 Indian Mobile OTP (MSG91) */}
         <form onSubmit={handleVerifyOtp} className="space-y-3">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6C7566]" />
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98300 00000"
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] pl-8 pr-3 py-2.5 text-xs font-mono text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
               />
             </div>
             <button
               type="button"
               onClick={handleSendOtp}
               disabled={resendTimer > 0}
-              className="tap-target rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 disabled:opacity-60 whitespace-nowrap cursor-pointer"
+              className="tap-target rounded-xl border border-[#336021]/30 bg-[#EBF2E7] px-3 py-2.5 text-xs font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors disabled:opacity-60 whitespace-nowrap cursor-pointer"
             >
               {resendTimer > 0
                 ? `${resendTimer}s`
@@ -510,19 +516,19 @@ export function AuthModal() {
           {otpSent && (
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+                <Smartphone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6C7566]" />
                 <input
                   type="text"
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
                   placeholder={t("Enter OTP (123456)", "OTP দিন (123456)")}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-3 py-2.5 text-xs font-mono text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] pl-8 pr-3 py-2.5 text-xs font-mono text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60 cursor-pointer"
+                className="btn-primary tap-target inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold disabled:opacity-60 cursor-pointer"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>{loading ? "..." : t("Verify", "যাচাই")}</span>
@@ -534,8 +540,8 @@ export function AuthModal() {
             <p
               className={`rounded-xl px-3 py-2 text-[11px] ${
                 statusMsg.type === "error"
-                  ? "bg-red-50 text-red-800 border border-red-200"
-                  : "bg-emerald-50/80 text-emerald-900 border border-emerald-200"
+                  ? "bg-[#FDF2E6] text-[#9A4A0B] border border-[#E68C3A]"
+                  : "bg-[#EBF2E7] text-[#336021] border border-[#336021]/30"
               }`}
             >
               {statusMsg.text}

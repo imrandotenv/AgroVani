@@ -215,8 +215,8 @@ export function CropHealthDoctor() {
         {/* Right Bento Card: Instant Crop Symptom & Pest Diagnostic */}
         <div className="agro-card h-full p-6 lg:col-span-6 space-y-5">
           <div>
-            <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
-              <Stethoscope className="h-4 w-4 text-[#047857]" />
+            <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
+              <Stethoscope className="h-4 w-4 text-[#336021]" />
               <span>
                 {tr(
                   "Instant Crop Symptom & Pest Diagnostic",
@@ -225,7 +225,7 @@ export function CropHealthDoctor() {
                 )}
               </span>
             </h2>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-[#4A5544]">
               {tr(
                 "Select observed leaf or stem symptoms for exact chemical & organic remedies",
                 "सटीक रासायनिक और जैविक उपचार के लिए पत्ती या तने के लक्षण चुनें",
@@ -236,7 +236,7 @@ export function CropHealthDoctor() {
 
           {/* Custom Light-Mode Observed Field Symptom Dropdown */}
           <div ref={dropdownRef} className="relative space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700">
+            <label className="text-xs font-semibold text-[#4A5544]">
               {tr("Observed Field Symptom", "खेत में दिखा लक्षण", "মাঠে দেখা লক্ষণ")}
             </label>
             <button
@@ -244,14 +244,14 @@ export function CropHealthDoctor() {
               onClick={() => setDropdownOpen((o) => !o)}
               aria-expanded={dropdownOpen}
               aria-label="Observed Field Symptom"
-              className="tap-target flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-left text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+              className="tap-target flex w-full items-center justify-between gap-2 rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-left text-xs font-semibold text-[#172213] hover:border-[#336021] cursor-pointer"
             >
               <span className="truncate">{currentSymptom.label}</span>
-              <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+              <ChevronDown className="h-4 w-4 text-[#6C7566] shrink-0" />
             </button>
 
             {dropdownOpen && (
-              <div className="absolute left-0 z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+              <div className="absolute left-0 z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-2xl border border-[#D8D1BD] bg-white p-1.5 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
                 {SYMPTOM_OPTIONS.map((opt) => {
                   const active = opt.id === selectedId;
                   return (
@@ -264,8 +264,8 @@ export function CropHealthDoctor() {
                       }}
                       className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs transition-colors cursor-pointer ${
                         active
-                          ? "bg-emerald-50 font-semibold text-[#047857]"
-                          : "text-zinc-700 hover:bg-zinc-50"
+                          ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                          : "text-[#4A5544] hover:bg-[#ECE8DF]"
                       }`}
                     >
                       <span>{opt.label}</span>
@@ -293,8 +293,8 @@ export function CropHealthDoctor() {
                   }}
                   className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                     active
-                      ? "border-[#047857] bg-emerald-50 text-[#047857]"
-                      : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300"
+                      ? "border-[#336021] bg-[#EBF2E7] text-[#336021]"
+                      : "border-[#D8D1BD] bg-[#ECE8DF] text-[#4A5544] hover:border-[#336021] hover:text-[#172213]"
                   }`}
                 >
                   {opt.chipLabel}
@@ -306,20 +306,20 @@ export function CropHealthDoctor() {
           <button
             type="button"
             onClick={() => triggerDiagnose(currentSymptom)}
-            className="tap-target w-full rounded-xl bg-[#047857] px-5 py-3 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 transition-colors cursor-pointer"
+            className="btn-primary tap-target w-full rounded-xl px-5 py-3 text-xs font-semibold shadow-xs cursor-pointer"
           >
             {tr("Diagnose & View Remedy", "जांचें और उपचार देखें", "রোগ নির্ণয় ও প্রতিকার দেখুন")}
           </button>
 
           {/* Structured Remedy Card */}
           {diagnosed && (
-            <div className="rounded-2xl border border-zinc-200 bg-[#F7F9F8] p-4 space-y-3.5">
+            <div className="rounded-2xl border border-[#D8D1BD] bg-[#F4F2EF] p-4 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#336021]">
                     {tr("Identified Issue", "पहचानी गई समस्या", "শনাক্তকৃত সমস্যা")}
                   </span>
-                  <h3 className="text-sm font-bold text-[#111814]">
+                  <h3 className="text-sm font-bold text-[#172213]">
                     {diagnosed.issue}
                   </h3>
                 </div>
@@ -332,41 +332,41 @@ export function CropHealthDoctor() {
                       diagnosed.organic
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50 cursor-pointer"
+                  className="btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer"
                 >
-                  <Volume2 className="h-3.5 w-3.5 text-[#047857]" />
+                  <Volume2 className="h-3.5 w-3.5 text-[#336021]" />
                   <span>{tr("Listen Audio", "सुनें", "শুনুন")}</span>
                 </button>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <div className="rounded-xl border border-sky-200 bg-white p-3.5 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-[#0369A1]">
+                <div className="rounded-xl border border-[#1E5668]/25 bg-[#EAF2F5] p-3.5 text-xs">
+                  <div className="flex items-center gap-1.5 font-bold text-[#1E5668]">
                     <FlaskConical className="h-3.5 w-3.5" />
                     <span>{tr("Exact Chemical Dosage", "सटीक रासायनिक खुराक", "সঠিক রাসায়নিক ডোজ")}</span>
                   </div>
-                  <p className="mt-1.5 leading-relaxed text-zinc-700">
+                  <p className="mt-1.5 leading-relaxed text-[#172213]">
                     {diagnosed.chemical}
                   </p>
                 </div>
-                <div className="rounded-xl border border-emerald-200 bg-white p-3.5 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-[#047857]">
+                <div className="rounded-xl border border-[#336021]/25 bg-[#EBF2E7] p-3.5 text-xs">
+                  <div className="flex items-center gap-1.5 font-bold text-[#336021]">
                     <Leaf className="h-3.5 w-3.5" />
                     <span>{tr("Organic / Bio-First Remedy", "जैविक उपचार", "জৈব প্রতিকার")}</span>
                   </div>
-                  <p className="mt-1.5 leading-relaxed text-zinc-700">
+                  <p className="mt-1.5 leading-relaxed text-[#172213]">
                     {diagnosed.organic}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-[11px] text-emerald-900">
-                <ShieldCheck className="h-4 w-4 text-[#047857] shrink-0" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#E68C3A]/45 bg-[#FDF2E6] px-3 py-2 text-[11px] text-[#9A4A0B]">
+                <ShieldCheck className="h-4 w-4 text-[#9A4A0B] shrink-0" />
                 <span>
                   {tr(
-                    "Spray Safety Check: Calm wind (< 12 km/h) & dry canopy recommended before foliar spray.",
-                    "छिड़काव सुरक्षा: स्प्रे से पहले हल्की हवा (< 12 km/h) और सूखी पत्तियां सुनिश्चित करें।",
-                    "স্প্রে নিরাপত্তা: পাতায় স্প্রে করার আগে বাতাস কম (< ১২ কিমি/ঘ) ও শুকনো পাতা নিশ্চিত করুন।"
+                    "Spray Safety & Wait Period: Calm wind (< 12 km/h), dry canopy, and 7–10 days pre-harvest wait recommended.",
+                    "छिड़काव सुरक्षा: हल्की हवा (< 12 km/h), सूखी पत्तियां और कटाई से 7–10 दिन पहले छिड़काव बंद रखें।",
+                    "স্প্রে নিরাপত্তা: কম বাতাস (< ১২ কিমি/ঘ), শুকনো পাতা এবং কাটার ৭–১০ দিন আগে স্প্রে বন্ধ রাখুন।"
                   )}
                 </span>
               </div>
@@ -379,8 +379,8 @@ export function CropHealthDoctor() {
       {history.length > 0 && (
         <div className="agro-card p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#111814]">
-              <Clock className="h-4 w-4 text-[#047857]" />
+            <div className="flex items-center gap-2 text-xs font-bold text-[#172213]">
+              <Clock className="h-4 w-4 text-[#336021]" />
               <span>
                 {tr(
                   "Recent Diagnostics History",
@@ -392,34 +392,34 @@ export function CropHealthDoctor() {
             <button
               type="button"
               onClick={clearHistory}
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-zinc-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#D8D1BD] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4A5544] hover:border-[#9E2A2B]/40 hover:bg-[#FBECEB] hover:text-[#9E2A2B] transition-colors cursor-pointer"
             >
               <Trash2 className="h-3 w-3" />
-              <span>{tr("Clear History", "इतिहास साफ करें", "ইতিহাস মুছুন")}</span>
+              <span>{tr("Clear History", "इतिहास साफ करें", "ইतिহাস মুছুন")}</span>
             </button>
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {history.map((h) => (
               <div
                 key={h.id}
-                className="rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3 text-xs space-y-1.5"
+                className="rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] p-3 text-xs space-y-1.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-700 border border-zinc-200">
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase text-[#336021] border border-[#D8D1BD]">
                     {h.source}
                   </span>
-                  <span className="font-mono text-[10px] text-zinc-500">
+                  <span className="font-mono text-[10px] text-[#6C7566]">
                     {h.timestamp}
                   </span>
                 </div>
-                <div className="font-bold text-[#111814]">{h.issue}</div>
-                <p className="text-[11px] text-zinc-600 line-clamp-2">
+                <div className="font-bold text-[#172213]">{h.issue}</div>
+                <p className="text-[11px] text-[#4A5544] line-clamp-2">
                   {h.chemical}
                 </p>
                 <button
                   type="button"
                   onClick={() => speakDiagnostic(h.issue, h.chemical, h.organic)}
-                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#047857] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#336021] hover:underline cursor-pointer"
                 >
                   <Volume2 className="h-3 w-3" />
                   <span>{tr("Listen Audio", "सुनें", "শুনুন")}</span>

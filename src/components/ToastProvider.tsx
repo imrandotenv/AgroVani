@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      {/* Non-blocking Top-Center Light-Mode Emerald Toast Stack */}
+      {/* Non-blocking Top-Center Warm Editorial Toast Stack */}
       <div
         aria-live="polite"
         className="pointer-events-none fixed top-20 left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 flex-col items-center gap-2"
@@ -72,26 +72,26 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => {
           const icon =
             toast.variant === "warning" ? (
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+              <AlertTriangle className="h-4 w-4 shrink-0 text-[#9A4A0B]" />
             ) : toast.variant === "info" ? (
-              <Info className="h-4 w-4 shrink-0 text-[#0369A1]" />
+              <Info className="h-4 w-4 shrink-0 text-[#336021]" />
             ) : (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#047857]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#336021]" />
             );
 
           const borderCls =
             toast.variant === "warning"
-              ? "border-amber-200 bg-white/95"
+              ? "border-[#E68C3A] bg-[#FDF2E6]/95"
               : toast.variant === "info"
-              ? "border-sky-200 bg-white/95"
-              : "border-emerald-200 bg-white/95";
+              ? "border-[#D8D1BD] bg-white/95"
+              : "border-[#336021]/35 bg-[#EBF2E7]/95";
 
           return (
             <div
               key={toast.id}
               role="status"
               data-testid="agronova-toast"
-              className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold text-[#111814] shadow-xl backdrop-blur-md ${borderCls}`}
+              className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold text-[#172213] shadow-[0_8px_24px_rgba(23,34,19,0.12)] backdrop-blur-md ${borderCls}`}
             >
               {icon}
               <span>{toast.message}</span>

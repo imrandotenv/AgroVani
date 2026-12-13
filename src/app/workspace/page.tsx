@@ -126,12 +126,13 @@ function WorkspaceContent() {
     router.replace(`/workspace?${params.toString()}`, { scroll: false });
   };
 
-  const spraySafe =
-    liveStatus.rain > 2 || liveStatus.wind > 18
-      ? tr("Hold Spray", "छिड़काव रोकें", "স্প্রে বন্ধ")
-      : liveStatus.wind > 12
-      ? tr("Caution", "सावधानी", "সতর্কতা")
-      : tr("Safe Spray", "सुरक्षित छिड़काव", "স্প্রে নিরাপদ");
+  const isHoldSpray = liveStatus.rain > 2 || liveStatus.wind > 18;
+  const isCautionSpray = !isHoldSpray && liveStatus.wind > 12;
+  const spraySafe = isHoldSpray
+    ? tr("Hold Spray", "छिड़काव रोकें", "স্প্রে বন্ধ")
+    : isCautionSpray
+    ? tr("Caution", "सावधानी", "সতর্কতা")
+    : tr("Safe Spray", "सुरक्षित छिड़काव", "স্প্রে নিরাপদ");
 
   const paramTab = searchParams.get("tab") as TabKey | null;
   const activeTab: TabKey =
@@ -178,33 +179,43 @@ function WorkspaceContent() {
       <div className="mb-6 flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#336021]/20 bg-[#EBF2E7] px-3 py-1 text-[11px] font-semibold text-[#336021]">
               {tr("Farmer & Buyer Workspace", "किसान और खरीदार वर्कस्पेस", "কৃষক ও ক্রেতা ওয়ার্কস্পেস")}
             </span>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#111814]">
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#172213]">
               {tr("Seed to Sale Command Center", "बीज से बिक्री नियंत्रण केंद्र", "বীজ থেকে বিক্রয় নিয়ন্ত্রণ কেন্দ্র")}
             </h1>
           </div>
 
           {/* Live District Field Telemetry Bar + Quick Switch Pill */}
           <div ref={districtMenuRef} className="relative w-fit">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200/90 bg-white px-3.5 py-2 shadow-xs">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl border border-[#D8D1BD] bg-[#FFFFFF] px-3.5 py-2 shadow-xs">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-70" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#047857]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#336021] opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#336021]" />
               </span>
-              <span className="font-mono text-xs font-semibold text-[#111814] tabular-nums">
+              <span className="font-mono text-xs font-semibold text-[#172213] tabular-nums">
                 {tr("Live District:", "जिला:", "জেলা:")}{" "}
                 {lang === "bn" ? activeDistrict.bnName : activeDistrict.name} ·{" "}
                 {liveStatus.temp}°C ·{" "}
-                <span className="text-[#047857]">{spraySafe}</span>
+                <span
+                  className={
+                    isHoldSpray
+                      ? "text-[#9E2A2B]"
+                      : isCautionSpray
+                      ? "text-[#9A4A0B]"
+                      : "text-[#336021]"
+                  }
+                >
+                  {spraySafe}
+                </span>
               </span>
               {activeTab !== "overview" && (
                 <button
                   type="button"
                   onClick={() => setDistrictMenuOpen((v) => !v)}
                   aria-expanded={districtMenuOpen}
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#336021]/25 bg-[#EBF2E7] px-2.5 py-0.5 text-[11px] font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors cursor-pointer"
                 >
                   <MapPin className="h-3 w-3" />
                   <span>{tr("Switch", "बदलें", "বদলান")}</span>
@@ -214,7 +225,7 @@ function WorkspaceContent() {
             </div>
 
             {activeTab !== "overview" && districtMenuOpen && (
-              <div className="absolute left-0 sm:left-auto sm:right-0 top-full z-40 mt-1.5 max-h-60 w-64 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+              <div className="absolute left-0 sm:left-auto sm:right-0 top-full z-40 mt-1.5 max-h-60 w-64 overflow-y-auto rounded-2xl border border-[#D8D1BD] bg-white p-1.5 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
                 {WB_DISTRICTS.map((d) => {
                   const selected = d.id === activeDistrict.id;
                   return (
@@ -222,14 +233,14 @@ function WorkspaceContent() {
                       key={d.id}
                       type="button"
                       onClick={() => handleQuickDistrictChange(d.id)}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer ${
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                         selected
-                          ? "bg-emerald-50 font-semibold text-[#047857]"
-                          : "text-zinc-700 hover:bg-zinc-50"
+                          ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                          : "text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
                       }`}
                     >
                       <span>{lang === "bn" ? d.bnName : d.name}</span>
-                      {selected && <Check className="h-3.5 w-3.5 text-[#047857]" />}
+                      {selected && <Check className="h-3.5 w-3.5 text-[#336021]" />}
                     </button>
                   );
                 })}
@@ -241,7 +252,7 @@ function WorkspaceContent() {
         <div
           role="tablist"
           aria-label="Workspace tools"
-          className="no-scrollbar snap-x snap-mandatory flex w-full sm:w-fit items-center gap-1.5 overflow-x-auto rounded-2xl border border-zinc-200/80 bg-white p-1.5 shadow-xs"
+          className="no-scrollbar snap-x snap-mandatory flex w-full sm:w-fit items-center gap-1.5 overflow-x-auto rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF] p-1.5 shadow-xs"
         >
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
@@ -254,8 +265,8 @@ function WorkspaceContent() {
                 onClick={() => handleTabChange(tab.key)}
                 className={`tap-target snap-start shrink-0 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#047857] text-white shadow-xs"
-                    : "text-zinc-600 hover:bg-zinc-50 hover:text-[#111814]"
+                    ? "bg-[#336021] text-[#FFFFFF] shadow-xs"
+                    : "text-[#4A5544] hover:bg-[#FFFFFF] hover:text-[#172213]"
                 }`}
               >
                 {tab.icon}
@@ -274,7 +285,7 @@ function WorkspaceContent() {
             <div
               role="tablist"
               aria-label="Seed and NPK modes"
-              className="inline-flex w-full sm:w-auto rounded-2xl border border-zinc-200/80 bg-white p-1 shadow-xs"
+              className="inline-flex w-full sm:w-auto rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF] p-1 shadow-xs"
             >
               <button
                 type="button"
@@ -283,8 +294,8 @@ function WorkspaceContent() {
                 onClick={() => setNpkMode("advisor")}
                 className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   npkMode === "advisor"
-                    ? "bg-[#047857] text-white shadow-xs"
-                    : "text-zinc-600 hover:bg-zinc-50 hover:text-[#111814]"
+                    ? "bg-[#336021] text-[#FFFFFF] shadow-xs"
+                    : "text-[#4A5544] hover:bg-[#FFFFFF] hover:text-[#172213]"
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -303,8 +314,8 @@ function WorkspaceContent() {
                 onClick={() => setNpkMode("calculator")}
                 className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   npkMode === "calculator"
-                    ? "bg-[#111814] text-white shadow-xs"
-                    : "text-zinc-600 hover:bg-zinc-50 hover:text-[#111814]"
+                    ? "bg-[#336021] text-[#FFFFFF] shadow-xs"
+                    : "text-[#4A5544] hover:bg-[#FFFFFF] hover:text-[#172213]"
                 }`}
               >
                 <Calculator className="h-3.5 w-3.5" />
@@ -334,7 +345,7 @@ export default function WorkspacePage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="h-96 animate-pulse rounded-3xl border border-zinc-200 bg-white" />
+          <div className="h-96 animate-pulse rounded-3xl border border-[#D8D1BD] bg-[#ECE8DF]" />
         </div>
       }
     >

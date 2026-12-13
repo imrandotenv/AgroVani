@@ -154,38 +154,38 @@ function getDecisionBannerStyle(
   switch (status) {
     case "APPLY_NOW":
       return {
-        wrapper: "border-emerald-200 bg-emerald-50/80 text-emerald-950",
-        badge: "bg-[#047857] text-white",
+        wrapper: "border-[#336021]/30 bg-[#EBF2E7] text-[#172213]",
+        badge: "bg-[#336021] text-white",
         badgeText: tr("APPLY NOW", "अभी डालें", "এখনই দিন"),
-        icon: <CheckCircle2 className="h-5 w-5 text-[#047857]" />,
+        icon: <CheckCircle2 className="h-5 w-5 text-[#336021]" />,
       };
     case "DELAY_RESCHEDULE":
       return {
-        wrapper: "border-amber-300 bg-amber-50/90 text-amber-950",
-        badge: "bg-[#B45309] text-white",
+        wrapper: "border-[#E68C3A] bg-[#FDF2E6] text-[#9A4A0B]",
+        badge: "bg-[#E68C3A] text-[#172213]",
         badgeText: tr("DELAY & RESCHEDULE", "टालें और आगे बढ़ाएं", "পিছিয়ে দিন"),
-        icon: <CloudRain className="h-5 w-5 text-[#B45309]" />,
+        icon: <CloudRain className="h-5 w-5 text-[#9A4A0B]" />,
       };
     case "IRRIGATE_FIRST":
       return {
-        wrapper: "border-sky-300 bg-sky-50/90 text-sky-950",
-        badge: "bg-[#0369A1] text-white",
+        wrapper: "border-[#1E5668]/30 bg-[#EAF2F5] text-[#1E5668]",
+        badge: "bg-[#1E5668] text-white",
         badgeText: tr("IRRIGATE FIRST", "पहले सिंचाई करें", "আগে সেচ দিন"),
-        icon: <Flame className="h-5 w-5 text-[#0369A1]" />,
+        icon: <Flame className="h-5 w-5 text-[#1E5668]" />,
       };
     case "FUNGAL_CAUTION":
       return {
-        wrapper: "border-rose-300 bg-rose-50/90 text-rose-950",
-        badge: "bg-rose-700 text-white",
+        wrapper: "border-[#E68C3A] bg-[#FDF2E6] text-[#9A4A0B]",
+        badge: "bg-[#E68C3A] text-[#172213]",
         badgeText: tr("FUNGAL CAUTION", "फफूंद चेतावनी", "ছত্রাক সতর্কতা"),
-        icon: <AlertTriangle className="h-5 w-5 text-rose-700" />,
+        icon: <AlertTriangle className="h-5 w-5 text-[#9A4A0B]" />,
       };
     default:
       return {
-        wrapper: "border-zinc-200 bg-zinc-50 text-[#111814]",
-        badge: "bg-zinc-800 text-white",
+        wrapper: "border-[#D8D1BD] bg-[#ECE8DF] text-[#172213]",
+        badge: "bg-[#172213] text-white",
         badgeText: tr("ON TRACK", "सही गति", "সঠিক পথে"),
-        icon: <Clock className="h-5 w-5 text-zinc-700" />,
+        icon: <Clock className="h-5 w-5 text-[#4A5544]" />,
       };
   }
 }
@@ -490,7 +490,7 @@ export function SmartCropAdvisor() {
               <span className="kicker-mono">
                 {tr("MY CROP PROFILE", "मेरी फसल प्रोफाइल", "আমার ফসলের তথ্য")}
               </span>
-              <h2 className="mt-1 text-lg font-bold text-[#111814]">
+              <h2 className="mt-1 text-lg font-bold text-[#172213]">
                 {tr(
                   "Field & Sowing Setup",
                   "खेत और बुवाई विवरण",
@@ -498,20 +498,20 @@ export function SmartCropAdvisor() {
                 )}
               </h2>
             </div>
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#047857]">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EBF2E7] text-[#336021]">
               <Sprout className="h-4 w-4" />
             </span>
           </div>
 
           {/* Crop Custom Dropdown */}
           <div className="relative">
-            <label className="mb-1 block text-xs font-semibold text-zinc-700">
+            <label className="mb-1 block text-xs font-semibold text-[#4A5544]">
               {tr("Crop", "फसल", "ফসল")}
             </label>
             <button
               type="button"
               onClick={() => setOpenMenu(openMenu === "crop" ? null : "crop")}
-              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-left text-sm font-medium text-[#111814] hover:bg-white cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-left text-sm font-medium text-[#172213] hover:bg-white cursor-pointer"
             >
               <span className="truncate">
                 {lang === "hi"
@@ -520,10 +520,10 @@ export function SmartCropAdvisor() {
                   ? activeCropOption.bn
                   : activeCropOption.label}
               </span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-zinc-500" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#6C7566]" />
             </button>
             {openMenu === "crop" && (
-              <div className="absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+              <div className="absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-[#D8D1BD] bg-white p-1.5 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
                 {CROP_OPTIONS.map((c) => (
                   <button
                     key={c.id}
@@ -534,8 +534,8 @@ export function SmartCropAdvisor() {
                     }}
                     className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium cursor-pointer ${
                       c.id === cropId
-                        ? "bg-emerald-50 text-[#047857] font-semibold"
-                        : "text-zinc-700 hover:bg-zinc-50"
+                        ? "bg-[#EBF2E7] text-[#336021] font-semibold"
+                        : "text-[#4A5544] hover:bg-[#ECE8DF]"
                     }`}
                   >
                     <span>
@@ -550,7 +550,7 @@ export function SmartCropAdvisor() {
 
           {/* Searchable 23-District Custom Dropdown */}
           <div className="relative">
-            <label className="mb-1 block text-xs font-semibold text-zinc-700">
+            <label className="mb-1 block text-xs font-semibold text-[#4A5544]">
               {tr("West Bengal District", "पश्चिम बंगाल जिला", "পশ্চিমবঙ্গের জেলা")}
             </label>
             <button
@@ -558,26 +558,26 @@ export function SmartCropAdvisor() {
               onClick={() =>
                 setOpenMenu(openMenu === "district" ? null : "district")
               }
-              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-left text-sm font-medium text-[#111814] hover:bg-white cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-left text-sm font-medium text-[#172213] hover:bg-white cursor-pointer"
             >
               <span className="inline-flex items-center gap-2 truncate">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#047857]" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#336021]" />
                 <span className="truncate">
                   {activeDistrict.name} ({activeDistrict.bnName})
                 </span>
               </span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-zinc-500" />
+              <ChevronDown className="h-4 w-4 shrink-0 text-[#6C7566]" />
             </button>
             {openMenu === "district" && (
-              <div className="absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl">
-                <div className="mb-1.5 flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5">
-                  <Search className="h-3.5 w-3.5 text-zinc-400" />
+              <div className="absolute left-0 right-0 z-30 mt-1.5 rounded-xl border border-[#D8D1BD] bg-white p-2 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
+                <div className="mb-1.5 flex items-center gap-2 rounded-lg border border-[#D8D1BD] bg-[#F4F2EF] px-2.5 py-1.5">
+                  <Search className="h-3.5 w-3.5 text-[#6C7566]" />
                   <input
                     type="text"
                     value={districtSearch}
                     onChange={(e) => setDistrictSearch(e.target.value)}
                     placeholder="Search 23 WB districts..."
-                    className="w-full bg-transparent text-xs text-[#111814] outline-none"
+                    className="w-full bg-transparent text-xs text-[#172213] placeholder:text-[#6C7566] outline-none"
                   />
                 </div>
                 <div className="max-h-48 overflow-y-auto space-y-0.5">
@@ -588,13 +588,13 @@ export function SmartCropAdvisor() {
                       onClick={() => handleDistrictSelect(d.id)}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs cursor-pointer ${
                         d.id === districtId
-                          ? "bg-emerald-50 font-semibold text-[#047857]"
-                          : "text-zinc-700 hover:bg-zinc-50"
+                          ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                          : "text-[#4A5544] hover:bg-[#ECE8DF]"
                       }`}
                     >
                       <span>
                         {d.name}{" "}
-                        <span className="text-zinc-400">· {d.region}</span>
+                        <span className="text-[#6C7566]">· {d.region}</span>
                       </span>
                       {d.id === districtId && <Check className="h-3.5 w-3.5" />}
                     </button>
@@ -608,7 +608,7 @@ export function SmartCropAdvisor() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* Irrigation Custom Dropdown */}
             <div className="relative">
-              <label className="mb-1 block text-xs font-semibold text-zinc-700">
+              <label className="mb-1 block text-xs font-semibold text-[#4A5544]">
                 {tr("Irrigation Source", "सिंचाई स्रोत", "সেচের উৎস")}
               </label>
               <button
@@ -616,7 +616,7 @@ export function SmartCropAdvisor() {
                 onClick={() =>
                   setOpenMenu(openMenu === "irrigation" ? null : "irrigation")
                 }
-                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-left text-xs font-medium text-[#111814] hover:bg-white cursor-pointer"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-2 text-left text-xs font-medium text-[#172213] hover:bg-white cursor-pointer"
               >
                 <span>
                   {(() => {
@@ -624,10 +624,10 @@ export function SmartCropAdvisor() {
                     return opt ? (lang === "hi" ? opt.hi : lang === "bn" ? opt.bn : opt.label) : "";
                   })()}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-zinc-500" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#6C7566]" />
               </button>
               {openMenu === "irrigation" && (
-                <div className="absolute left-0 right-0 z-30 mt-1 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl">
+                <div className="absolute left-0 right-0 z-30 mt-1 rounded-xl border border-[#D8D1BD] bg-white p-1 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
                   {IRRIGATION_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
@@ -638,8 +638,8 @@ export function SmartCropAdvisor() {
                       }}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs cursor-pointer ${
                         opt.id === irrigationType
-                          ? "bg-emerald-50 font-semibold text-[#047857]"
-                          : "text-zinc-700 hover:bg-zinc-50"
+                          ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                          : "text-[#4A5544] hover:bg-[#ECE8DF]"
                       }`}
                     >
                       <span>{lang === "hi" ? opt.hi : lang === "bn" ? opt.bn : opt.label}</span>
@@ -654,13 +654,13 @@ export function SmartCropAdvisor() {
 
             {/* Soil Condition Custom Dropdown */}
             <div className="relative">
-              <label className="mb-1 block text-xs font-semibold text-zinc-700">
+              <label className="mb-1 block text-xs font-semibold text-[#4A5544]">
                 {tr("Soil Condition", "मिट्टी की स्थिति", "মাটির অবস্থা")}
               </label>
               <button
                 type="button"
                 onClick={() => setOpenMenu(openMenu === "soil" ? null : "soil")}
-                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-left text-xs font-medium text-[#111814] hover:bg-white cursor-pointer"
+                className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-2 text-left text-xs font-medium text-[#172213] hover:bg-white cursor-pointer"
               >
                 <span className="truncate">
                   {(() => {
@@ -668,10 +668,10 @@ export function SmartCropAdvisor() {
                     return opt ? (lang === "hi" ? opt.hi : lang === "bn" ? opt.bn : opt.label) : "";
                   })()}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#6C7566]" />
               </button>
               {openMenu === "soil" && (
-                <div className="absolute left-0 right-0 z-30 mt-1 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl">
+                <div className="absolute left-0 right-0 z-30 mt-1 rounded-xl border border-[#D8D1BD] bg-white p-1 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
                   {SOIL_OPTIONS.map((opt) => (
                     <button
                       key={opt.id}
@@ -682,8 +682,8 @@ export function SmartCropAdvisor() {
                       }}
                       className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs cursor-pointer ${
                         opt.id === soilStatus
-                          ? "bg-emerald-50 font-semibold text-[#047857]"
-                          : "text-zinc-700 hover:bg-zinc-50"
+                          ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                          : "text-[#4A5544] hover:bg-[#ECE8DF]"
                       }`}
                     >
                       <span>{lang === "hi" ? opt.hi : lang === "bn" ? opt.bn : opt.label}</span>
@@ -702,7 +702,7 @@ export function SmartCropAdvisor() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="advisor-bigha"
-                className="text-xs font-semibold text-zinc-700"
+                className="text-xs font-semibold text-[#4A5544]"
               >
                 {tr("Land Area (Bigha)", "भूमि क्षेत्र (बीघा)", "জমির পরিমাণ (বিঘা)")}
               </label>
@@ -714,8 +714,8 @@ export function SmartCropAdvisor() {
                     onClick={() => setBigha(val)}
                     className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
                       bigha === val
-                        ? "bg-[#047857] text-white shadow-2xs"
-                        : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                        ? "bg-[#336021] text-white shadow-2xs"
+                        : "bg-[#ECE8DF] text-[#4A5544] hover:bg-[#D8D1BD]/60 hover:text-[#172213]"
                     }`}
                   >
                     {val}
@@ -733,7 +733,7 @@ export function SmartCropAdvisor() {
               onChange={(e) =>
                 setBigha(Math.max(0.5, Number(e.target.value) || 1))
               }
-              className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-sm font-semibold text-[#111814] outline-none focus:border-[#047857] focus:bg-white"
+              className="min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 font-mono text-sm font-semibold text-[#172213] outline-none focus:border-[#336021] focus:bg-white"
             />
           </div>
 
@@ -741,7 +741,7 @@ export function SmartCropAdvisor() {
           <div>
             <label
               htmlFor="advisor-sowing-date"
-              className="mb-1 block text-xs font-semibold text-zinc-700"
+              className="mb-1 block text-xs font-semibold text-[#4A5544]"
             >
               {tr(
                 "Sowing / Transplanting Date",
@@ -755,7 +755,7 @@ export function SmartCropAdvisor() {
                 type="date"
                 value={sowingDate}
                 onChange={(e) => setSowingDate(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2 font-mono text-xs font-semibold text-[#111814] outline-none focus:border-[#047857] focus:bg-white"
+                className="min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2 font-mono text-xs font-semibold text-[#172213] outline-none focus:border-[#336021] focus:bg-white"
               />
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -768,7 +768,7 @@ export function SmartCropAdvisor() {
                   key={preset.days}
                   type="button"
                   onClick={() => setSowingDate(isoDaysAgo(preset.days))}
-                  className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:border-[#047857]/40 hover:bg-emerald-50/50 cursor-pointer"
+                  className="rounded-lg border border-[#D8D1BD] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#4A5544] hover:border-[#336021] hover:bg-[#EBF2E7] hover:text-[#336021] transition-colors cursor-pointer"
                 >
                   {preset.label}
                 </button>
@@ -779,7 +779,7 @@ export function SmartCropAdvisor() {
           <button
             type="submit"
             disabled={loading}
-            className="agro-cta-ripple tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-[#047857] px-4 py-3 text-xs font-semibold text-white shadow-sm hover:bg-emerald-800 cursor-pointer disabled:opacity-70"
+            className="btn-primary agro-cta-ripple tap-target flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-70"
           >
             <Sparkles className="h-4 w-4" />
             <span>
@@ -809,8 +809,8 @@ export function SmartCropAdvisor() {
                       onClick={() => setWeatherScenario(pill.id)}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                         active
-                          ? "bg-[#111814] text-white"
-                          : "border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                          ? "bg-[#172213] text-white"
+                          : "border border-[#D8D1BD] bg-white text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
                       }`}
                     >
                       {lang === "hi" ? pill.hi : lang === "bn" ? pill.bn : pill.label}
@@ -821,8 +821,8 @@ export function SmartCropAdvisor() {
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
                   weatherScenario === "live"
-                    ? "bg-emerald-50 text-[#047857]"
-                    : "bg-amber-100 text-[#B45309]"
+                    ? "bg-[#EBF2E7] text-[#336021]"
+                    : "bg-[#FDF2E6] text-[#9A4A0B]"
                 }`}
               >
                 {weatherScenario === "live"
@@ -850,9 +850,9 @@ export function SmartCropAdvisor() {
                   <button
                     type="button"
                     onClick={handleListenAdvice}
-                    className="inline-flex items-center gap-1 rounded-full border border-current/20 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-[#111814] hover:bg-white cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#D8D1BD] bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[#172213] hover:bg-white cursor-pointer"
                   >
-                    <Volume2 className="h-3.5 w-3.5 text-[#047857]" />
+                    <Volume2 className="h-3.5 w-3.5 text-[#336021]" />
                     <span>
                       {tr("Listen Advice", "सलाह सुनें", "পরামর্শ শুনুন")}
                     </span>
@@ -879,13 +879,13 @@ export function SmartCropAdvisor() {
 
               {decision.decisionStatus === "DELAY_RESCHEDULE" &&
                 decision.shiftedByDays > 0 && (
-                  <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-xl bg-white/80 px-3 py-1.5 font-mono text-xs font-semibold text-amber-950">
+                  <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#D8D1BD] bg-white/90 px-3 py-1.5 font-mono text-xs font-semibold text-[#9A4A0B]">
                     <span>
                       {tr("Original:", "मूल:", "আগের তারিখ:")}{" "}
                       {formatShortDate(decision.originalDate)}
                     </span>
                     <ArrowRight className="h-3.5 w-3.5" />
-                    <span className="text-[#047857]">
+                    <span className="text-[#336021]">
                       {tr("Shifted Safe Date:", "सुरक्षित नई तारीख:", "নিরাপদ নতুন তারিখ:")}{" "}
                       {formatShortDate(decision.recommendedDate)}
                     </span>
@@ -897,7 +897,7 @@ export function SmartCropAdvisor() {
               </p>
 
               {decision.aiSummary && (
-                <p className="mt-2 rounded-xl bg-white/75 px-3 py-2 text-xs italic text-zinc-800">
+                <p className="mt-2 rounded-xl bg-white/85 px-3 py-2 text-xs italic text-[#172213]">
                   {decision.aiSummary}
                 </p>
               )}
@@ -921,14 +921,14 @@ export function SmartCropAdvisor() {
             {/* Exact Recommended Fertilizer Split for Active Stage */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-700">
+                <span className="text-xs font-semibold text-[#4A5544]">
                   {tr(
                     `Recommended Dose for ${bigha} Bigha`,
                     `${bigha} बीघा के लिए अनुशंसित खुराक`,
                     `${bigha} বিঘার জন্য নির্ধারিত মাত্রা`
                   )}
                 </span>
-                <span className="num-inr text-xs font-semibold text-zinc-600">
+                <span className="num-inr text-xs font-semibold text-[#4A5544]">
                   Est. ₹{estimatedCostInr.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -970,14 +970,14 @@ export function SmartCropAdvisor() {
                         {nonZero.map((item) => (
                           <div
                             key={item.label}
-                            className="rounded-xl border border-emerald-200/80 bg-emerald-50/45 p-3.5"
+                            className="rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5"
                           >
-                            <div className="text-[11px] font-semibold text-zinc-600">
+                            <div className="text-[11px] font-semibold text-[#4A5544]">
                               {item.label}
                             </div>
-                            <div className="mt-1 font-mono text-xl font-bold text-[#111814] tabular-nums">
+                            <div className="mt-1 font-mono text-xl font-bold text-[#336021] tabular-nums">
                               {item.value.toFixed(1)}{" "}
-                              <span className="text-xs font-normal text-zinc-500">
+                              <span className="text-xs font-normal text-[#6C7566]">
                                 kg
                               </span>
                             </div>
@@ -987,7 +987,7 @@ export function SmartCropAdvisor() {
                     )}
 
                     {zeroNames.length > 0 && (
-                      <p className="rounded-xl border border-zinc-200/70 bg-zinc-50/80 px-3 py-2 text-[11px] font-medium text-zinc-500">
+                      <p className="rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-2 text-[11px] font-medium text-[#4A5544]">
                         {zeroNames.length === allNutrients.length
                           ? tr(
                               "No soil Urea, SSP, MOP or Zinc needed at this stage — foliar & pest watch only.",
@@ -1009,24 +1009,24 @@ export function SmartCropAdvisor() {
             {/* 7-Day Spray & Fertilizer Window Strip */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-700">
+                <span className="text-xs font-semibold text-[#4A5544]">
                   {tr(
                     "7-Day Spray & Fertilizer Window",
                     "7-दिन की छिड़काव और खाद खिड़की",
                     "৭ দিনের স্প্রে ও সার প্রয়োগের সময়সূচি"
                   )}
                 </span>
-                <span className="text-[11px] text-zinc-500">
+                <span className="text-[11px] text-[#6C7566]">
                   Safe · Caution · Hold
                 </span>
               </div>
               <div className="grid grid-cols-7 gap-1.5">
                 {decision.next7DaysSafeWindows.map((day) => {
                   const dotColor = day.isSafe
-                    ? "bg-emerald-500"
+                    ? "bg-[#336021]"
                     : day.rainMm >= 10 || day.tempMax >= 36
-                    ? "bg-rose-500"
-                    : "bg-amber-500";
+                    ? "bg-[#9E2A2B]"
+                    : "bg-[#E68C3A]";
                   const statusWord = day.isSafe
                     ? "Safe"
                     : day.rainMm >= 10 || day.tempMax >= 36
@@ -1039,11 +1039,11 @@ export function SmartCropAdvisor() {
                       title={`${day.date}: ${day.reason}`}
                       className={`rounded-xl border p-2 text-center ${
                         day.date === decision.recommendedDate
-                          ? "border-[#047857] bg-emerald-50/50"
-                          : "border-zinc-200/80 bg-white"
+                          ? "border-[#336021] bg-[#EBF2E7]"
+                          : "border-[#D8D1BD] bg-white"
                       }`}
                     >
-                      <div className="font-mono text-[10px] font-semibold text-zinc-700 truncate">
+                      <div className="font-mono text-[10px] font-semibold text-[#4A5544] truncate">
                         {formatShortDate(day.date)}
                       </div>
                       <div className="my-1.5 flex justify-center">
@@ -1052,10 +1052,10 @@ export function SmartCropAdvisor() {
                           aria-label={statusWord}
                         />
                       </div>
-                      <div className="font-mono text-[10px] font-bold text-[#111814] tabular-nums">
+                      <div className="font-mono text-[10px] font-bold text-[#172213] tabular-nums">
                         {Math.round(day.tempMax)}°
                       </div>
-                      <div className="font-mono text-[9px] text-zinc-500 tabular-nums">
+                      <div className="font-mono text-[9px] text-[#6C7566] tabular-nums">
                         {day.rainMm.toFixed(0)}mm
                       </div>
                     </div>
@@ -1066,11 +1066,11 @@ export function SmartCropAdvisor() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-zinc-100 pt-4">
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-[#D8D1BD]/70 pt-4">
             <button
               type="button"
               onClick={handleLogToLedger}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+              className="btn-primary tap-target inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer"
             >
               <Wallet className="h-3.5 w-3.5" />
               <span>
@@ -1089,8 +1089,8 @@ export function SmartCropAdvisor() {
               }
               className={`tap-target inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                 decision.decisionStatus === "FUNGAL_CAUTION"
-                  ? "bg-rose-700 text-white hover:bg-rose-800 shadow-xs"
-                  : "border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50"
+                  ? "btn-harvest shadow-xs"
+                  : "btn-secondary"
               }`}
             >
               <Stethoscope className="h-3.5 w-3.5" />
@@ -1106,7 +1106,7 @@ export function SmartCropAdvisor() {
             <button
               type="button"
               onClick={handleAskAgroAi}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0369A1] hover:bg-sky-50 cursor-pointer"
+              className="btn-secondary tap-target inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#1E5668] cursor-pointer"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>{tr("Ask Agro AI", "Agro AI से पूछें", "Agro AI-কে জিজ্ঞাসা করুন")}</span>
@@ -1122,7 +1122,7 @@ export function SmartCropAdvisor() {
             <span className="kicker-mono">
               {tr("FULL CROP TIMELINE", "संपूर्ण फसल समय-सारणी", "সম্পূর্ণ ফসলের সময়সূচি")}
             </span>
-            <h3 className="mt-1 text-base sm:text-lg font-bold text-[#111814]">
+            <h3 className="mt-1 text-base sm:text-lg font-bold text-[#172213]">
               {tr(
                 "Seed-to-Harvest Fertilizer & Irrigation Schedule",
                 "बुवाई से कटाई तक खाद व सिंचाई अनुसूची",
@@ -1130,8 +1130,8 @@ export function SmartCropAdvisor() {
               )}
             </h3>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 font-mono text-[11px] font-medium text-zinc-600">
-            <Calendar className="h-3.5 w-3.5 text-[#047857]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-1 font-mono text-[11px] font-medium text-[#4A5544]">
+            <Calendar className="h-3.5 w-3.5 text-[#336021]" />
             Sown: {sowingDate} · {bigha} Bigha
           </span>
         </div>
@@ -1155,31 +1155,31 @@ export function SmartCropAdvisor() {
                 key={stage.stageId}
                 className={`flex flex-col justify-between rounded-2xl border p-4 transition-colors ${
                   isApplied
-                    ? "border-emerald-200 bg-emerald-50/40"
+                    ? "border-[#336021]/35 bg-[#EBF2E7]/60"
                     : isActive
-                    ? "border-[#047857] bg-white shadow-sm"
-                    : "border-zinc-200/80 bg-zinc-50/50"
+                    ? "border-[#336021] bg-white shadow-sm"
+                    : "border-[#D8D1BD] bg-[#F4F2EF]"
                 }`}
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold text-zinc-500">
+                    <span className="font-mono text-[11px] font-bold text-[#6C7566]">
                       STAGE {stage.order} · DAY {stage.dayStart}–{stage.dayEnd}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         isApplied || stage.status === "completed"
-                          ? "bg-emerald-100 text-[#047857]"
+                          ? "bg-[#EBF2E7] text-[#336021]"
                           : isActive
-                          ? "bg-amber-100 text-[#B45309]"
-                          : "bg-zinc-200/80 text-zinc-700"
+                          ? "bg-[#FDF2E6] text-[#9A4A0B]"
+                          : "bg-[#ECE8DF] text-[#4A5544]"
                       }`}
                     >
                       {statusLabel}
                     </span>
                   </div>
 
-                  <h4 className="text-sm font-bold text-[#111814]">
+                  <h4 className="text-sm font-bold text-[#172213]">
                     {lang === "hi"
                       ? stage.stageName.hi
                       : lang === "bn"
@@ -1187,30 +1187,30 @@ export function SmartCropAdvisor() {
                       : stage.stageName.en}
                   </h4>
 
-                  <div className="font-mono text-[11px] text-zinc-500">
+                  <div className="font-mono text-[11px] text-[#6C7566]">
                     {formatShortDate(stage.scheduledStartDate)} –{" "}
                     {formatShortDate(stage.scheduledEndDate)}
                   </div>
 
-                  <div className="rounded-xl border border-zinc-200/70 bg-white p-2.5 font-mono text-[11px] text-[#111814] space-y-1">
+                  <div className="rounded-xl border border-[#D8D1BD] bg-white p-2.5 font-mono text-[11px] text-[#172213] space-y-1">
                     {stage.doseForBigha.ureaKg > 0 ||
                     stage.doseForBigha.sspKg > 0 ||
                     stage.doseForBigha.mopKg > 0 ? (
                       <>
                         <div className="flex justify-between">
-                          <span className="text-zinc-500">Urea</span>
+                          <span className="text-[#6C7566]">Urea</span>
                           <span className="font-semibold">
                             {stage.doseForBigha.ureaKg.toFixed(1)} kg
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-zinc-500">SSP</span>
+                          <span className="text-[#6C7566]">SSP</span>
                           <span className="font-semibold">
                             {stage.doseForBigha.sspKg.toFixed(1)} kg
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-zinc-500">MOP</span>
+                          <span className="text-[#6C7566]">MOP</span>
                           <span className="font-semibold">
                             {stage.doseForBigha.mopKg.toFixed(1)} kg
                           </span>
@@ -1218,7 +1218,7 @@ export function SmartCropAdvisor() {
                         {(stage.doseForBigha.zincSulphateKg > 0 ||
                           stage.doseForBigha.boronKg > 0) && (
                           <div className="flex justify-between">
-                            <span className="text-zinc-500">
+                            <span className="text-[#6C7566]">
                               {stage.doseForBigha.boronKg > 0 ? "Boron" : "Zinc"}
                             </span>
                             <span className="font-semibold">
@@ -1232,14 +1232,14 @@ export function SmartCropAdvisor() {
                         )}
                       </>
                     ) : (
-                      <p className="font-sans text-[11px] text-zinc-600 leading-relaxed">
+                      <p className="font-sans text-[11px] text-[#4A5544] leading-relaxed">
                         {stage.doseForBigha.foliarNote ??
                           "No soil NPK required — moisture & pest watch only."}
                       </p>
                     )}
                   </div>
 
-                  <p className="text-[11px] leading-relaxed text-zinc-600">
+                  <p className="text-[11px] leading-relaxed text-[#4A5544]">
                     {lang === "hi"
                       ? stage.irrigationAdvice.hi
                       : lang === "bn"
@@ -1253,8 +1253,8 @@ export function SmartCropAdvisor() {
                   onClick={() => toggleStageApplied(stage.stageId)}
                   className={`mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     isApplied
-                      ? "border border-emerald-300 bg-emerald-100/85 text-[#047857] hover:bg-emerald-100"
-                      : "border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50"
+                      ? "border border-[#336021]/30 bg-[#EBF2E7] text-[#336021]"
+                      : "btn-secondary"
                   }`}
                 >
                   {isApplied && <Check className="h-3.5 w-3.5" />}

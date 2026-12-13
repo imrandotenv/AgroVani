@@ -88,7 +88,7 @@ export default function RootLayout({
       lang="en"
       className={`${interTight.variable} ${newsreader.variable} ${ibmPlexMono.variable} ${notoDevanagari.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[#F4F2EF] text-[#172213]">
         {hasValidClerkKey ? <ClerkProvider>{appShell}</ClerkProvider> : appShell}
       </body>
     </html>

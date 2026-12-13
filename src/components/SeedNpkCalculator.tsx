@@ -106,8 +106,8 @@ export function SeedNpkCalculator() {
       >
         <div className="space-y-5">
           <div>
-            <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
-              <Calculator className="h-4 w-4 text-[#047857]" />
+            <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
+              <Calculator className="h-4 w-4 text-[#336021]" />
               <span>
                 {tr(
                   "Precision Seed & Fertilizer (NPK) Calculator",
@@ -116,7 +116,7 @@ export function SeedNpkCalculator() {
                 )}
               </span>
             </h2>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-[#4A5544]">
               {tr(
                 "Exact seed weight, Urea, SSP, and MOP dosage per Bigha (1 Acre ≈ 3 Bigha)",
                 "प्रति बीघा सटीक बीज, यूरिया, SSP और MOP मात्रा (1 एकड़ ≈ 3 बीघा)",
@@ -127,7 +127,7 @@ export function SeedNpkCalculator() {
 
           {/* Custom Accessible Crop Dropdown (NO native <select>) */}
           <div ref={dropdownRef} className="relative space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700">
+            <label className="text-xs font-semibold text-[#4A5544]">
               {tr("Select Crop", "फसल चुनें", "ফসল নির্বাচন করুন")}
             </label>
             <button
@@ -135,10 +135,10 @@ export function SeedNpkCalculator() {
               onClick={() => setDropdownOpen((o) => !o)}
               aria-expanded={dropdownOpen}
               aria-label="Select Crop"
-              className="tap-target flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+              className="tap-target flex w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-semibold text-[#172213] hover:border-[#336021] cursor-pointer"
             >
               <span className="flex items-center gap-2 truncate">
-                <Sprout className="h-4 w-4 text-[#047857] shrink-0" />
+                <Sprout className="h-4 w-4 text-[#336021] shrink-0" />
                 <span className="truncate">
                   {lang === "hi"
                     ? selectedCrop.hiName
@@ -147,11 +147,11 @@ export function SeedNpkCalculator() {
                       : selectedCrop.name}
                 </span>
               </span>
-              <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+              <ChevronDown className="h-4 w-4 text-[#6C7566] shrink-0" />
             </button>
 
             {dropdownOpen && (
-              <div className="absolute left-0 z-30 mt-1.5 w-full rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+              <div className="absolute left-0 z-30 mt-1.5 w-full rounded-2xl border border-[#D8D1BD] bg-white p-1.5 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
                 {WB_NPK_RATES.map((crop) => {
                   const active = crop.id === cropId;
                   return (
@@ -161,8 +161,8 @@ export function SeedNpkCalculator() {
                       onClick={() => handleSelectCrop(crop.id)}
                       className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs transition-colors cursor-pointer ${
                         active
-                          ? "bg-emerald-50 font-semibold text-[#047857]"
-                          : "text-zinc-700 hover:bg-zinc-50"
+                          ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                          : "text-[#4A5544] hover:bg-[#ECE8DF]"
                       }`}
                     >
                       <span>
@@ -181,15 +181,15 @@ export function SeedNpkCalculator() {
           </div>
 
           {/* Land Area (in Bigha) */}
-          <div className="space-y-2 rounded-2xl border border-zinc-200/80 bg-[#F7F9F8] p-4">
+          <div className="space-y-2 rounded-2xl border border-[#D8D1BD] bg-[#F4F2EF] p-4">
             <div className="flex items-center justify-between">
               <label
                 htmlFor="bigha-input"
-                className="text-xs font-semibold text-zinc-700"
+                className="text-xs font-semibold text-[#4A5544]"
               >
                 {tr("Land Area (in Bigha)", "भूमि क्षेत्रफल (बीघा में)", "জমির পরিমাণ (বিঘা)")}
               </label>
-              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#047857] tabular-nums">
+              <span className="rounded-full bg-[#EBF2E7] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#336021] tabular-nums">
                 {safeBigha.toFixed(1)} Bigha ≈ {acreEquivalent} Acre
               </span>
             </div>
@@ -203,7 +203,7 @@ export function SeedNpkCalculator() {
                 value={bighaInput}
                 onChange={(e) => handleBighaChange(Number(e.target.value))}
                 aria-label="Land Area Slider in Bigha"
-                className="flex-1 accent-[#047857] cursor-pointer"
+                className="flex-1 accent-[#336021] cursor-pointer"
               />
               <input
                 id="bigha-input"
@@ -213,7 +213,7 @@ export function SeedNpkCalculator() {
                 step={0.5}
                 value={bighaInput}
                 onChange={(e) => handleBighaChange(Number(e.target.value))}
-                className="w-20 rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-center font-mono text-sm font-bold text-[#111814] tabular-nums focus:border-[#047857] focus:outline-none"
+                className="w-20 rounded-xl border border-[#D8D1BD] bg-white px-2.5 py-2 text-center font-mono text-sm font-bold text-[#172213] tabular-nums focus:border-[#336021] focus:outline-none"
               />
             </div>
 
@@ -226,8 +226,8 @@ export function SeedNpkCalculator() {
                   onClick={() => handleBighaChange(presetVal)}
                   className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
                     bighaInput === presetVal
-                      ? "border-[#047857] bg-[#047857] text-white"
-                      : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300"
+                      ? "border-[#336021] bg-[#336021] text-white"
+                      : "border-[#D8D1BD] bg-white text-[#4A5544] hover:border-[#336021]"
                   }`}
                 >
                   {presetVal} Bigha
@@ -237,11 +237,11 @@ export function SeedNpkCalculator() {
           </div>
 
           {/* Estimated Fertilizer Cost Summary */}
-          <div className="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-4 py-2.5 text-xs">
-            <span className="text-zinc-600">
+          <div className="flex items-center justify-between rounded-xl border border-[#D8D1BD] bg-white px-4 py-2.5 text-xs">
+            <span className="text-[#4A5544]">
               {tr("Est. Fertilizer Cost", "अनुमानित खाद खर्च", "আনুমানিক সার খরচ")}
             </span>
-            <strong className="num-inr font-bold text-[#047857]">
+            <strong className="num-inr font-bold text-[#336021]">
               ~₹{estimatedFertCost.toLocaleString("en-IN")}
             </strong>
           </div>
@@ -249,7 +249,7 @@ export function SeedNpkCalculator() {
 
         <button
           type="submit"
-          className="agro-cta-ripple tap-target w-full rounded-xl bg-[#047857] px-5 py-3 text-xs font-semibold text-white shadow-xs hover:bg-emerald-800 cursor-pointer"
+          className="btn-primary agro-cta-ripple tap-target w-full rounded-xl px-5 py-3 text-xs font-semibold shadow-xs cursor-pointer"
         >
           {tr("Calculate Requirements", "मात्रा की गणना करें", "প্রয়োজনীয় পরিমাণ হিসাব করুন")}
         </button>
@@ -259,64 +259,64 @@ export function SeedNpkCalculator() {
       <div className="agro-card p-6 lg:col-span-7 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#336021]">
               {lang === "hi"
                 ? activeCrop.hiName
                 : lang === "bn"
                   ? activeCrop.bnName
                   : activeCrop.name}
             </span>
-            <h3 className="text-base font-bold text-[#111814]">
+            <h3 className="text-base font-bold text-[#172213]">
               {tr("Exact Dosage Breakdown", "सटीक बीज और खाद विवरण", "সঠিক বীজ ও সারের হিসাব")}
             </h3>
           </div>
-          <span className="rounded-full border border-zinc-200 bg-[#F7F9F8] px-3 py-1 font-mono text-xs font-semibold text-[#111814] tabular-nums">
+          <span className="rounded-full border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-1 font-mono text-xs font-semibold text-[#172213] tabular-nums">
             {safeBigha.toFixed(1)} {tr("Bigha", "बीघा", "বিঘা")}
           </span>
         </div>
 
         {/* 4 Metric Tiles */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/55 p-4">
-            <div className="text-[11px] font-semibold text-emerald-800">
+          <div className="rounded-2xl border border-[#336021]/25 bg-[#EBF2E7] p-4">
+            <div className="text-[11px] font-semibold text-[#336021]">
               {tr("Seed Weight", "बीज का वजन", "বীজের ওজন")}
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
-              {seedKg} <span className="text-xs font-normal text-zinc-600">kg</span>
+            <div className="mt-1 font-mono text-2xl font-bold text-[#172213] tabular-nums">
+              {seedKg} <span className="text-xs font-normal text-[#4A5544]">kg</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <div className="text-[11px] font-semibold text-zinc-500">
+          <div className="rounded-2xl border border-[#D8D1BD] bg-white p-4">
+            <div className="text-[11px] font-semibold text-[#4A5544]">
               {tr("Urea — Nitrogen", "यूरिया (N)", "ইউরিয়া (N)")}
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
-              {ureaKg} <span className="text-xs font-normal text-zinc-500">kg</span>
+            <div className="mt-1 font-mono text-2xl font-bold text-[#336021] tabular-nums">
+              {ureaKg} <span className="text-xs font-normal text-[#6C7566]">kg</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <div className="text-[11px] font-semibold text-zinc-500">
+          <div className="rounded-2xl border border-[#D8D1BD] bg-white p-4">
+            <div className="text-[11px] font-semibold text-[#4A5544]">
               {tr("SSP — Phosphorus", "एसएसपी (P)", "এসএসপি (P)")}
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
-              {sspKg} <span className="text-xs font-normal text-zinc-500">kg</span>
+            <div className="mt-1 font-mono text-2xl font-bold text-[#336021] tabular-nums">
+              {sspKg} <span className="text-xs font-normal text-[#6C7566]">kg</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <div className="text-[11px] font-semibold text-zinc-500">
+          <div className="rounded-2xl border border-[#D8D1BD] bg-white p-4">
+            <div className="text-[11px] font-semibold text-[#4A5544]">
               {tr("MOP — Potash", "एमओपी (K)", "এমওপি (K)")}
             </div>
-            <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
-              {mopKg} <span className="text-xs font-normal text-zinc-500">kg</span>
+            <div className="mt-1 font-mono text-2xl font-bold text-[#336021] tabular-nums">
+              {mopKg} <span className="text-xs font-normal text-[#6C7566]">kg</span>
             </div>
           </div>
         </div>
 
         {/* Split Application Schedule */}
-        <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 text-xs text-sky-950">
-          <div className="flex items-center gap-1.5 font-bold text-[#0369A1]">
+        <div className="rounded-2xl border border-[#1E5668]/25 bg-[#EAF2F5] p-4 text-xs text-[#1E5668]">
+          <div className="flex items-center gap-1.5 font-bold text-[#1E5668]">
             <CalendarClock className="h-4 w-4" />
             <span>
               {tr(
@@ -336,10 +336,10 @@ export function SeedNpkCalculator() {
         </div>
 
         {/* Dukaan Par Dikhao (Agri-Shop Slip) */}
-        <div className="rounded-2xl border border-zinc-800 bg-[#111814] p-4 text-white space-y-3">
+        <div className="rounded-2xl border border-[#172213] bg-[#172213] p-4 text-[#F4F2EF] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#E68C3A]">
                 {tr(
                   "Dukaan Par Dikhao (Agri-Shop Slip)",
                   "दुकान पर दिखाएं (खाद पर्ची)",
@@ -357,7 +357,7 @@ export function SeedNpkCalculator() {
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-[#E68C3A]" />
                   <span>{tr("Copied", "कॉपी हुआ", "কপি হয়েছে")}</span>
                 </>
               ) : (
@@ -370,19 +370,19 @@ export function SeedNpkCalculator() {
           </div>
           <div className="grid grid-cols-4 gap-2 rounded-xl bg-white/5 p-2.5 font-mono text-xs tabular-nums">
             <div>
-              <span className="text-zinc-400 block text-[10px]">Seed</span>
+              <span className="text-[#D8D1BD] block text-[10px]">Seed</span>
               <strong>{seedKg} kg</strong>
             </div>
             <div>
-              <span className="text-zinc-400 block text-[10px]">Urea</span>
+              <span className="text-[#D8D1BD] block text-[10px]">Urea</span>
               <strong>{ureaKg} kg</strong>
             </div>
             <div>
-              <span className="text-zinc-400 block text-[10px]">SSP</span>
+              <span className="text-[#D8D1BD] block text-[10px]">SSP</span>
               <strong>{sspKg} kg</strong>
             </div>
             <div>
-              <span className="text-zinc-400 block text-[10px]">MOP</span>
+              <span className="text-[#D8D1BD] block text-[10px]">MOP</span>
               <strong>{mopKg} kg</strong>
             </div>
           </div>
@@ -392,7 +392,7 @@ export function SeedNpkCalculator() {
         <div className="flex justify-end">
           <Link
             href={`/workspace?tab=ledger&prefill=${prefillText}`}
-            className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 transition-colors"
+            className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-[#336021]/25 bg-[#EBF2E7] px-4 py-2.5 text-xs font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors"
           >
             <span>
               {tr(

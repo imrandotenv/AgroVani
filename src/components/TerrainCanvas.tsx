@@ -72,11 +72,11 @@ const FRAGMENT_SHADER_SRC = `
     float hx = fbm(projectUv(v_uv + vec2(px.x, 0.0)));
     float hy = fbm(projectUv(v_uv + vec2(0.0, px.y)));
 
-    // Crisp CONTOUR Daylight Palette on Alabaster #F7F9F8
-    vec3 canvasBg  = vec3(0.9686, 0.9765, 0.9725); // #F7F9F8
-    vec3 ridgeTint = vec3(0.9020, 0.9490, 0.9216); // #E6F2EB pale botanical ridge tint
-    vec3 lineHair  = vec3(0.0157, 0.4706, 0.3412); // #047857
-    vec3 lineIndex = vec3(0.0235, 0.3725, 0.2745); // #065F46
+    // Warm Botanical Daylight Palette on Alabaster #F4F2EF
+    vec3 canvasBg  = vec3(0.9569, 0.9490, 0.9373); // #F4F2EF
+    vec3 ridgeTint = vec3(0.9216, 0.9490, 0.9059); // #EBF2E7 pale botanical ridge tint
+    vec3 lineHair  = vec3(0.2000, 0.3765, 0.1294); // #336021
+    vec3 lineIndex = vec3(0.1529, 0.2941, 0.0941); // #274B18
 
     // Subtle botanical elevation tint ONLY on ridges so headline stays WCAG AAA razor-sharp
     float ridgeMask = smoothstep(0.56, 0.78, h);
@@ -105,12 +105,12 @@ const FRAGMENT_SHADER_SRC = `
     float lineMask = (1.0 - smoothstep(halfWidth - 0.45, halfWidth + 0.45, distPx)) *
                      smoothstep(0.0002, 0.0014, gradPerPx);
 
-    // Hairlines: #047857 @ 0.15 opacity; Every-5th index contours: #065F46 @ 0.28 opacity
+    // Hairlines: #336021 @ 0.15 opacity; Every-5th index contours: #274B18 @ 0.28 opacity
     float baseAlpha = mix(0.15, 0.28, isIndex);
     float lineAlpha = baseAlpha * mix(1.0, 1.38, u_explore);
     vec3 contourCol = mix(lineHair, lineIndex, isIndex);
 
-    // Clean vertical border fade into #F7F9F8
+    // Clean vertical border fade into #F4F2EF
     float edgeFade = smoothstep(0.0, 0.07, v_uv.y) * smoothstep(1.0, 0.93, v_uv.y);
     col = mix(col, contourCol, lineMask * clamp(lineAlpha, 0.0, 0.48) * edgeFade);
 
@@ -332,21 +332,21 @@ export function TerrainCanvas({ explore3d = false }: TerrainCanvasProps) {
         >
           <defs>
             <radialGradient id="fallbackRidgeGlow" cx="68%" cy="42%" r="48%">
-              <stop offset="0%" stopColor="#E6F2EB" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#F7F9F8" stopOpacity="0" />
+              <stop offset="0%" stopColor="#EBF2E7" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#F4F2EF" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <rect width="1200" height="650" fill="#F7F9F8" />
+          <rect width="1200" height="650" fill="#F4F2EF" />
           <rect width="1200" height="650" fill="url(#fallbackRidgeGlow)" />
           <g fill="none">
-            <path d="M-40 130 Q 260 65, 560 155 T 1240 115" stroke="#065F46" strokeOpacity="0.28" strokeWidth="1.6" />
-            <path d="M-40 175 Q 270 105, 570 195 T 1240 155" stroke="#047857" strokeOpacity="0.15" strokeWidth="1.0" />
-            <path d="M-40 220 Q 280 150, 580 240 T 1240 200" stroke="#047857" strokeOpacity="0.15" strokeWidth="1.0" />
-            <path d="M-40 265 Q 290 195, 590 285 T 1240 245" stroke="#047857" strokeOpacity="0.15" strokeWidth="1.0" />
-            <path d="M-40 315 Q 310 240, 610 330 T 1240 290" stroke="#047857" strokeOpacity="0.15" strokeWidth="1.0" />
-            <path d="M-40 365 Q 330 285, 630 375 T 1240 335" stroke="#065F46" strokeOpacity="0.28" strokeWidth="1.6" />
-            <path d="M-40 415 Q 350 335, 650 420 T 1240 385" stroke="#047857" strokeOpacity="0.15" strokeWidth="1.0" />
-            <path d="M-40 470 Q 370 390, 670 470 T 1240 440" stroke="#047857" strokeOpacity="0.15" strokeWidth="1.0" />
+            <path d="M-40 130 Q 260 65, 560 155 T 1240 115" stroke="#274B18" strokeOpacity="0.28" strokeWidth="1.6" />
+            <path d="M-40 175 Q 270 105, 570 195 T 1240 155" stroke="#336021" strokeOpacity="0.15" strokeWidth="1.0" />
+            <path d="M-40 220 Q 280 150, 580 240 T 1240 200" stroke="#336021" strokeOpacity="0.15" strokeWidth="1.0" />
+            <path d="M-40 265 Q 290 195, 590 285 T 1240 245" stroke="#336021" strokeOpacity="0.15" strokeWidth="1.0" />
+            <path d="M-40 315 Q 310 240, 610 330 T 1240 290" stroke="#336021" strokeOpacity="0.15" strokeWidth="1.0" />
+            <path d="M-40 365 Q 330 285, 630 375 T 1240 335" stroke="#274B18" strokeOpacity="0.28" strokeWidth="1.6" />
+            <path d="M-40 415 Q 350 335, 650 420 T 1240 385" stroke="#336021" strokeOpacity="0.15" strokeWidth="1.0" />
+            <path d="M-40 470 Q 370 390, 670 470 T 1240 440" stroke="#336021" strokeOpacity="0.15" strokeWidth="1.0" />
           </g>
         </svg>
       )}

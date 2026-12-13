@@ -221,12 +221,12 @@ export function InteractiveFieldMatrix() {
   ];
 
   return (
-    <div className="agro-card p-6 sm:p-8 space-y-6 border-zinc-200/85">
+    <div className="agro-card border-[#D8D1BD] bg-white p-6 sm:p-8 space-y-6">
       {/* Header & Interactive Factor Toggle Chips */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111814]">
+          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172213]">
             {tr("Compare district readiness", "जिलों की तैयारी की तुलना करें", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
             <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
             {tr("you sow or sell", "बुवाई या बिक्री से", "বীজ বপন বা বিক্রির")}
@@ -249,13 +249,13 @@ export function InteractiveFieldMatrix() {
                 onClick={() => toggleFactor(c.key)}
                 className={`min-h-[44px] lg:min-h-[38px] inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   pressed
-                    ? "border-[#047857] bg-emerald-50 text-[#047857] shadow-2xs"
-                    : "border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900"
+                    ? "border-[#336021] bg-[#336021] text-white shadow-2xs"
+                    : "border-[#D8D1BD] bg-[#ECE8DF] text-[#4A5544] hover:bg-[#EBF2E7] hover:text-[#172213]"
                 }`}
               >
                 {c.icon}
                 <span>{c.label}</span>
-                <span className="hidden 2xl:inline font-mono text-[10px] opacity-75">
+                <span className="hidden 2xl:inline font-mono text-[10px] opacity-80">
                   · {c.meta}
                 </span>
               </button>
@@ -265,7 +265,7 @@ export function InteractiveFieldMatrix() {
       </div>
 
       {activeCount === 0 && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
+        <div className="rounded-2xl border border-[#E68C3A] bg-[#FDF2E6] px-4 py-3 text-xs font-medium text-[#9A4A0B]">
           {tr(
             "Select at least one scoring factor above (Soil & Moisture, Spray Safety, or Mandi Rate) to rank West Bengal districts.",
             "जिलों की रैंकिंग देखने के लिए ऊपर कम से कम एक विकल्प चुनें।",
@@ -275,71 +275,85 @@ export function InteractiveFieldMatrix() {
       )}
 
       {/* Interactive Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-[#D8D1BD]">
         <table className="w-full min-w-[680px] text-left text-xs">
-          <thead>
-            <tr className="border-b border-zinc-200 text-zinc-500">
-              <th className="sticky left-0 z-10 bg-white pb-3 pr-3 font-semibold">{tr("District", "जिला", "জেলা")}</th>
-              <th className="pb-3 font-semibold">{tr("Primary Crop", "मुख्य फसल", "প্রধান ফসল")}</th>
-              <th className="pb-3 font-semibold">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</th>
-              <th className="pb-3 font-semibold">{tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}</th>
-              <th className="pb-3 font-semibold text-right">
+          <thead className="bg-[#ECE8DF]">
+            <tr className="border-b border-[#D8D1BD] text-[#4A5544]">
+              <th className="sticky left-0 z-10 bg-[#ECE8DF] py-3 pl-4 pr-3 font-semibold">{tr("District", "जिला", "জেলা")}</th>
+              <th className="py-3 font-semibold">{tr("Primary Crop", "मुख्य फसल", "প্রধান ফসল")}</th>
+              <th className="py-3 font-semibold">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</th>
+              <th className="py-3 font-semibold">{tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}</th>
+              <th className="py-3 font-semibold text-right">
                 {tr("Mandi (₹/Qtl)", "मंडी (₹/क्विं.)", "মান্ডি (₹/কুই.)")}
               </th>
-              <th className="pb-3 pl-6 font-semibold w-48">
+              <th className="py-3 pl-6 pr-4 font-semibold w-48">
                 {tr("Field Readiness", "खेत की तैयारी", "মাঠের প্রস্তুতি")}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
-            {computedRows.map((row) => (
-              <tr
-                key={row.id}
-                ref={(el) => {
-                  if (el) rowRefs.current.set(row.id, el);
-                  else rowRefs.current.delete(row.id);
-                }}
-                onClick={() => {
-                  saveActiveDistrictId(row.id);
-                  router.push(`/workspace?tab=overview&district=${row.id}`);
-                }}
-                className="group cursor-pointer hover:bg-emerald-50/40 transition-colors"
-              >
-                <td className="sticky left-0 z-10 bg-white group-hover:bg-emerald-50/40 py-3.5 pr-3 font-bold text-[#111814] transition-colors">
-                  <span className="inline-flex items-center gap-1.5 group-hover:text-[#047857]">
-                    <span>{lang === "bn" ? row.bnName : row.name}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </span>
-                </td>
-                <td className="py-3.5 text-zinc-600">{row.primaryCrop}</td>
-                <td className="py-3.5 font-mono text-zinc-700 tabular-nums">
-                  {row.soilPh}
-                </td>
-                <td className="py-3.5 text-zinc-600">{row.rainRisk}</td>
-                <td className="num-inr py-3.5 text-right font-bold text-[#111814]">
-                  ₹{row.mandiRate.toLocaleString("en-IN")}
-                </td>
-                <td className="py-3.5 pl-6">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-100">
-                      <div
-                        style={{
-                          transform: `scaleX(${row.score / 100})`,
-                          transformOrigin: "left center",
-                        }}
-                        className="h-full w-full rounded-full bg-[#047857] transition-transform duration-500 ease-out"
-                      />
+          <tbody className="divide-y divide-[#D8D1BD]/60 bg-white">
+            {computedRows.map((row) => {
+              const isCaution = row.rainRisk.startsWith("Moderate") || row.score < 85;
+              const isHighMandi = row.mandiRate >= 2320;
+              const useOchreBar = isCaution || (!factors.spray && factors.mandi && isHighMandi);
+
+              return (
+                <tr
+                  key={row.id}
+                  ref={(el) => {
+                    if (el) rowRefs.current.set(row.id, el);
+                    else rowRefs.current.delete(row.id);
+                  }}
+                  onClick={() => {
+                    saveActiveDistrictId(row.id);
+                    router.push(`/workspace?tab=overview&district=${row.id}`);
+                  }}
+                  className="group cursor-pointer hover:bg-[#F4F8F2] transition-colors"
+                >
+                  <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F4F8F2] py-3.5 pl-4 pr-3 font-bold text-[#172213] transition-colors">
+                    <span className="inline-flex items-center gap-1.5 group-hover:text-[#336021]">
+                      <span>{lang === "bn" ? row.bnName : row.name}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </span>
+                  </td>
+                  <td className="py-3.5 text-[#4A5544]">{row.primaryCrop}</td>
+                  <td className="py-3.5 font-mono text-[#172213] tabular-nums">
+                    {row.soilPh}
+                  </td>
+                  <td className={`py-3.5 font-medium ${isCaution ? "text-[#9A4A0B]" : "text-[#4A5544]"}`}>
+                    {row.rainRisk}
+                  </td>
+                  <td className="num-inr py-3.5 text-right font-bold text-[#172213]">
+                    ₹{row.mandiRate.toLocaleString("en-IN")}
+                  </td>
+                  <td className="py-3.5 pl-6 pr-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#ECE8DF]">
+                        <div
+                          style={{
+                            transform: `scaleX(${row.score / 100})`,
+                            transformOrigin: "left center",
+                          }}
+                          className={`h-full w-full rounded-full transition-transform duration-500 ease-out ${
+                            useOchreBar ? "bg-[#E68C3A]" : "bg-[#336021]"
+                          }`}
+                        />
+                      </div>
+                      <span
+                        className={`w-7 text-right font-mono font-bold tabular-nums ${
+                          useOchreBar ? "text-[#9A4A0B]" : "text-[#336021]"
+                        }`}
+                      >
+                        {row.score}
+                      </span>
+                      <span className="hidden sm:inline-block w-11 text-right font-mono text-[10px] font-semibold text-[#336021] opacity-0 group-hover:opacity-100 transition-opacity">
+                        Open →
+                      </span>
                     </div>
-                    <span className="w-7 text-right font-mono font-bold text-[#047857] tabular-nums">
-                      {row.score}
-                    </span>
-                    <span className="hidden sm:inline-block w-11 text-right font-mono text-[10px] font-semibold text-[#047857] opacity-0 group-hover:opacity-100 transition-opacity">
-                      Open →
-                    </span>
-                  </div>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

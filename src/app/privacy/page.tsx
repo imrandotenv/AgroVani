@@ -8,19 +8,19 @@ export default function PrivacyPage() {
       <div className="agro-card p-6 sm:p-10 space-y-6">
         <div>
           <div className="kicker-mono">LEGAL · PRIVACY POLICY</div>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#111814]">
+          <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#172213]">
             Your Farm Data{" "}
             <span className="font-editorial">Stays Yours</span>
           </h1>
-          <p className="mt-2 text-xs text-zinc-500 font-mono">
+          <p className="mt-2 text-xs text-[#6C7566] font-mono">
             Effective: December 2026 · Agro Nova — Seed to Sale
           </p>
         </div>
 
-        <div className="space-y-5 text-sm leading-relaxed text-zinc-700">
+        <div className="space-y-5 text-sm leading-relaxed text-[#4A5544]">
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#047857]" />
+            <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#336021]" />
               <span>1. On-Device Camera Processing</span>
             </h2>
             <p>
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814]">
+            <h2 className="text-base font-bold text-[#172213]">
               2. GPS & Location Telemetry
             </h2>
             <p>
@@ -44,20 +44,20 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814]">
+            <h2 className="text-base font-bold text-[#172213]">
               3. Local Storage Ownership
             </h2>
             <p>
-              Your Profit & Spend Ledger (<code>agronova_ledger_v1</code>), Direct
-              FPO sale lots (<code>agronova_fpo_lots_v1</code>), Crop Doctor
-              diagnostic history, and Digital ID profile (<code>agronova_user</code>)
-              live directly in your browser&apos;s <code>localStorage</code> so they
+              Your Profit & Spend Ledger (<code className="font-mono text-xs bg-[#ECE8DF] text-[#172213] px-1.5 py-0.5 rounded">agronova_ledger_v1</code>), Direct
+              FPO sale lots (<code className="font-mono text-xs bg-[#ECE8DF] text-[#172213] px-1.5 py-0.5 rounded">agronova_fpo_lots_v1</code>), Crop Doctor
+              diagnostic history, and Digital ID profile (<code className="font-mono text-xs bg-[#ECE8DF] text-[#172213] px-1.5 py-0.5 rounded">agronova_user</code>)
+              live directly in your browser&apos;s <code className="font-mono text-xs bg-[#ECE8DF] text-[#172213] px-1.5 py-0.5 rounded">localStorage</code> so they
               remain accessible offline.
             </p>
           </section>
 
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814]">
+            <h2 className="text-base font-bold text-[#172213]">
               4. Authentication (MSG91 +91 OTP & Clerk Google Auth)
             </h2>
             <p>
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814]">
+            <h2 className="text-base font-bold text-[#172213]">
               5. Data Deletion
             </h2>
             <p>
@@ -80,17 +80,17 @@ export default function PrivacyPage() {
           </section>
         </div>
 
-        <div className="pt-4 border-t border-zinc-200/80 flex flex-wrap gap-3">
+        <div className="pt-4 border-t border-[#D8D1BD] flex flex-wrap gap-3">
           <Link
             href="/"
-            className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800"
+            className="btn-primary tap-target inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Agro Nova</span>
           </Link>
           <Link
             href="/cookies"
-            className="tap-target inline-flex items-center rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50"
+            className="btn-secondary tap-target inline-flex items-center rounded-xl px-4 py-2.5 text-xs font-semibold"
           >
             Cookie & Storage Policy
           </Link>

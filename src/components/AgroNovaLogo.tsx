@@ -13,7 +13,7 @@ export function AgroNovaLogo({ size = 38, className = "" }: AgroNovaLogoProps) {
       alt="Agro Nova"
       width={size}
       height={size}
-      className={`shrink-0 rounded-xl border border-zinc-200/80 shadow-xs ${className}`}
+      className={`shrink-0 rounded-xl border border-[#D8D1BD]/85 shadow-xs ${className}`}
     />
   );
 }

@@ -178,8 +178,8 @@ export function MandiDirectSell() {
       <div className="agro-card p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
-              <Store className="h-4 w-4 text-[#047857]" />
+            <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
+              <Store className="h-4 w-4 text-[#336021]" />
               <span>
                 {tr(
                   "West Bengal Live Mandi Rates (₹ / Quintal)",
@@ -188,7 +188,7 @@ export function MandiDirectSell() {
                 )}
               </span>
             </h2>
-            <p className="text-xs text-zinc-500 mt-0.5">
+            <p className="text-xs text-[#4A5544] mt-0.5">
               {tr(
                 "0% FPO commission direct trade benchmarks.",
                 "0% FPO कमीशन सीधा मंडी व्यापार भाव।",
@@ -201,7 +201,7 @@ export function MandiDirectSell() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[540px] text-left text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 text-zinc-500">
+              <tr className="border-b border-[#D8D1BD] text-[#6C7566]">
                 <th className="pb-2.5 font-semibold">{tr("Crop", "फसल", "ফসল")}</th>
                 <th className="pb-2.5 font-semibold">
                   {tr("Mandi / District", "मंडी / जिला", "মান্ডি / জেলা")}
@@ -215,27 +215,27 @@ export function MandiDirectSell() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-[#D8D1BD]/60">
               {INITIAL_MANDI_RATES.map((m) => (
-                <tr key={m.id} className="hover:bg-zinc-50/70">
-                  <td className="py-3 font-semibold text-[#111814]">
+                <tr key={m.id} className="hover:bg-[#F4F2EF]">
+                  <td className="py-3 font-semibold text-[#172213]">
                     {lang === "bn" ? m.bnCrop : m.crop}
                   </td>
-                  <td className="py-3 text-zinc-600">
-                    {m.mandi} · <span className="text-zinc-400">{m.district}</span>
+                  <td className="py-3 text-[#4A5544]">
+                    {m.mandi} · <span className="text-[#6C7566]">{m.district}</span>
                   </td>
                   <td className="py-3">
-                    <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-700">
+                    <span className="rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-2 py-0.5 text-[10px] font-medium text-[#172213]">
                       {m.grade}
                     </span>
                   </td>
-                  <td className="num-inr py-3 text-right font-bold text-[#111814]">
+                  <td className="num-inr py-3 text-right font-bold text-[#172213]">
                     ₹{m.pricePerQtl.toLocaleString("en-IN")}
                   </td>
                   <td className="py-3 text-right font-mono tabular-nums">
                     <span
                       className={`inline-flex items-center gap-0.5 font-semibold ${
-                        m.changePct >= 0 ? "text-[#047857]" : "text-red-600"
+                        m.changePct >= 0 ? "text-[#336021]" : "text-[#9E2A2B]"
                       }`}
                     >
                       {m.changePct >= 0 ? (
@@ -257,14 +257,14 @@ export function MandiDirectSell() {
       {/* Direct FPO Lot Publisher (Spacious Responsive Grid) */}
       <div className="agro-card p-6 space-y-5">
         <div>
-          <h3 className="text-base font-bold text-[#111814]">
+          <h3 className="text-base font-bold text-[#172213]">
             {tr(
               "Publish Direct FPO Sale Lot (0% Middleman)",
               "सीधा FPO बिक्री लॉट प्रकाशित करें (0% बिचौलिया)",
               "সরাসরি FPO বিক্রয় লট প্রকাশ করুন"
             )}
           </h3>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-[#4A5544] mt-0.5">
             {tr(
               "List your harvest directly to verified FPO buyers and log completed sales straight to your Profit Ledger.",
               "सत्यापित FPO खरीदारों को अपनी फसल सीधे बेचें और बिक्री मुनाफा खाते में जोड़ें।",
@@ -276,7 +276,7 @@ export function MandiDirectSell() {
         <form onSubmit={handlePublishLot} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-zinc-700">
+              <label className="text-xs font-semibold text-[#4A5544]">
                 {tr("Crop Name", "फसल का नाम", "ফসলের নাম")}
               </label>
               <input
@@ -285,12 +285,12 @@ export function MandiDirectSell() {
                 onChange={(e) => setCrop(e.target.value)}
                 placeholder="Swarna Paddy"
                 required
-                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-zinc-700">
+              <label className="text-xs font-semibold text-[#4A5544]">
                 {tr("Quantity (Quintals)", "मात्रा (क्विंटल)", "পরিমাণ (কুইন্টাল)")}
               </label>
               <input
@@ -300,12 +300,12 @@ export function MandiDirectSell() {
                 onChange={(e) => setQuantityQtl(e.target.value)}
                 placeholder="25"
                 required
-                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-mono text-[#172213] tabular-nums focus:border-[#336021] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-zinc-700">
+              <label className="text-xs font-semibold text-[#4A5544]">
                 {tr("Expected Rate (₹ / Qtl)", "अपेक्षित भाव (₹ / क्विं.)", "প্রত্যাশিত দর (₹ / কুই.)")}
               </label>
               <input
@@ -315,26 +315,26 @@ export function MandiDirectSell() {
                 onChange={(e) => setAskPrice(e.target.value)}
                 placeholder="2380"
                 required
-                className="min-h-[44px] w-full rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-mono text-[#111814] tabular-nums focus:border-[#047857] focus:bg-white focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-mono text-[#172213] tabular-nums focus:border-[#336021] focus:bg-white focus:outline-none"
               />
             </div>
 
             {/* Custom Light-Mode District Dropdown (ZERO clipped pills) */}
             <div ref={districtRef} className="relative space-y-1">
-              <label className="text-xs font-semibold text-zinc-700">
+              <label className="text-xs font-semibold text-[#4A5544]">
                 {tr("District", "जिला", "জেলা")}
               </label>
               <button
                 type="button"
                 onClick={() => setDistrictOpen((o) => !o)}
                 aria-expanded={districtOpen}
-                className="tap-target flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+                className="tap-target flex w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-semibold text-[#172213] hover:border-[#336021] cursor-pointer"
               >
                 <span className="truncate">{district}</span>
-                <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+                <ChevronDown className="h-4 w-4 text-[#6C7566] shrink-0" />
               </button>
               {districtOpen && (
-                <div className="absolute right-0 z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+                <div className="absolute right-0 z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-2xl border border-[#D8D1BD] bg-white p-1.5 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
                   {WB_DISTRICTS.map((d) => (
                     <button
                       key={d.id}
@@ -345,8 +345,8 @@ export function MandiDirectSell() {
                       }}
                       className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs cursor-pointer ${
                         district === d.name
-                          ? "bg-emerald-50 font-semibold text-[#047857]"
-                          : "text-zinc-700 hover:bg-zinc-50"
+                          ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                          : "text-[#4A5544] hover:bg-[#ECE8DF]"
                       }`}
                     >
                       <span>{d.name}</span>
@@ -358,16 +358,16 @@ export function MandiDirectSell() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/50 px-4 py-3">
-            <div className="text-xs text-zinc-700">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E68C3A]/45 bg-[#FDF2E6] px-4 py-3">
+            <div className="text-xs text-[#172213]">
               <span>{tr("Estimated Sale Value:", "अनुमानित बिक्री मूल्य:", "আনুমানিক বিক্রয় মূল্য:")} </span>
-              <strong className="num-inr text-base font-bold text-[#047857]">
+              <strong className="num-inr text-base font-bold text-[#9A4A0B]">
                 ₹{estimatedTotal.toLocaleString("en-IN")}
               </strong>
             </div>
             <button
               type="submit"
-              className="tap-target inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#047857] px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors cursor-pointer"
+              className="btn-harvest tap-target inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-bold shadow-xs cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>
@@ -378,7 +378,7 @@ export function MandiDirectSell() {
         </form>
 
         {notice && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
+          <div className="rounded-xl border border-[#336021]/25 bg-[#EBF2E7] px-4 py-2.5 text-xs font-medium text-[#336021]">
             {notice}
           </div>
         )}
@@ -388,36 +388,36 @@ export function MandiDirectSell() {
           {lots.map((lot) => (
             <div
               key={lot.id}
-              className="flex flex-col gap-3 rounded-2xl border border-zinc-200/80 bg-[#F7F9F8] p-4 text-xs sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-2xl border border-[#D8D1BD] bg-[#F4F2EF] p-4 text-xs sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-[#111814]">{lot.crop}</span>
+                  <span className="text-sm font-bold text-[#172213]">{lot.crop}</span>
                   {lot.status === "sold" && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-[#047857]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EBF2E7] px-2 py-0.5 text-[10px] font-bold text-[#336021]">
                       <CheckCircle2 className="h-3 w-3" />
                       SOLD
                     </span>
                   )}
                   {lot.buyerBid && lot.status !== "sold" && (
-                    <span className="num-inr rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-[#B45309]">
+                    <span className="num-inr rounded-full bg-[#FDF2E6] border border-[#E68C3A]/45 px-2.5 py-0.5 text-[10px] font-bold text-[#9A4A0B]">
                       FPO Bid: ₹{lot.buyerBid.toLocaleString("en-IN")}/Qtl
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-zinc-500">
+                <div className="text-[11px] text-[#4A5544]">
                   {lot.district} ·{" "}
-                  <span className="font-mono text-emerald-700">{lot.sellerUid}</span>{" "}
+                  <span className="font-mono text-[#336021]">{lot.sellerUid}</span>{" "}
                   · {lot.createdAt}
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                 <div className="mr-2">
-                  <div className="num-inr font-bold text-[#111814]">
+                  <div className="num-inr font-bold text-[#172213]">
                     ₹{lot.askPrice.toLocaleString("en-IN")}/Qtl
                   </div>
-                  <div className="num-inr text-[11px] text-zinc-500">
+                  <div className="num-inr text-[11px] text-[#4A5544]">
                     {lot.quantityQtl} Qtl · ₹
                     {(lot.quantityQtl * lot.askPrice).toLocaleString("en-IN")}
                   </div>
@@ -428,7 +428,7 @@ export function MandiDirectSell() {
                     <button
                       type="button"
                       onClick={() => handleRequestBid(lot.id)}
-                      className="tap-target inline-flex items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-[#B45309] hover:bg-amber-100 cursor-pointer"
+                      className="tap-target inline-flex items-center gap-1 rounded-xl border border-[#E68C3A]/45 bg-[#FDF2E6] px-3 py-2 text-[11px] font-semibold text-[#9A4A0B] hover:bg-[#E68C3A]/20 transition-colors cursor-pointer"
                     >
                       <Gavel className="h-3.5 w-3.5" />
                       <span>{tr("Request Buyer Bid", "बोली मंगाएं", "ক্রেতার দর নিন")}</span>
@@ -436,7 +436,7 @@ export function MandiDirectSell() {
                     <button
                       type="button"
                       onClick={() => handleMarkAsSold(lot)}
-                      className="tap-target inline-flex items-center gap-1 rounded-xl bg-[#047857] px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                      className="btn-harvest tap-target inline-flex items-center gap-1 rounded-xl px-3 py-2 text-[11px] font-bold cursor-pointer"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       <span>
@@ -450,7 +450,7 @@ export function MandiDirectSell() {
                   type="button"
                   onClick={() => handleDeleteLot(lot.id)}
                   aria-label="Delete Lot"
-                  className="tap-target inline-flex items-center justify-center rounded-xl border border-zinc-200 bg-white p-2 text-zinc-400 hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                  className="tap-target inline-flex items-center justify-center rounded-xl border border-[#D8D1BD] bg-white p-2 text-[#6C7566] hover:border-[#9E2A2B]/40 hover:bg-[#FBECEB] hover:text-[#9E2A2B] transition-colors cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

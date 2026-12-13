@@ -1,13 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #f7f9f8;
-  --surface: #ffffff;
-  --ink: #111814;
-  --ink-muted: #4b5563;
-  --emerald-primary: #047857;
-  --sathi-sky: #0369a1;
-  --vai-amber: #b45309;
+  --bg-canvas: #F4F2EF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #ECE8DF;
+  --border-stone: #D8D1BD;
+  --border-stone-hairline: rgba(216, 209, 189, 0.85);
+  --ink-primary: #172213;
+  --ink-secondary: #4A5544;
+  --ink-muted: #6C7566;
+  --brand-green: #336021;
+  --brand-green-hover: #274B18;
+  --brand-green-active: #1E3B12;
+  --brand-green-tint: #EBF2E7;
+  --accent-ochre: #E68C3A;
+  --accent-ochre-hover: #D47B2B;
+  --accent-ochre-tint: #FDF2E6;
+  --accent-ochre-ink: #9A4A0B;
 }
 
 @theme inline {
@@ -22,15 +31,8 @@ html {
 }
 
 body {
-  background-color: var(--canvas);
-  background-image: radial-gradient(
-    ellipse 85% 45% at 50% -10%,
-    rgba(4, 120, 87, 0.09) 0%,
-    rgba(4, 120, 87, 0.02) 48%,
-    transparent 75%
-  );
-  background-repeat: no-repeat;
-  color: var(--ink);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-inter-tight), system-ui, -apple-system, sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
@@ -57,22 +59,81 @@ table,
   letter-spacing: -0.02em;
 }
 
-.agro-card {
-  background-color: #ffffff;
-  border: 1px solid rgba(228, 228, 231, 0.85);
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 30px -14px rgba(15, 23, 42, 0.08);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease,
-    box-shadow 220ms ease;
-}
+@layer components {
+  .btn-primary {
+    background-color: var(--brand-green);
+    color: #FFFFFF;
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .agro-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(110, 231, 183, 0.8);
-    box-shadow: 0 4px 6px -1px rgba(4, 120, 87, 0.06),
-      0 16px 32px -12px rgba(15, 23, 42, 0.12);
+  .btn-primary:hover {
+    background-color: var(--brand-green-hover);
+  }
+
+  .btn-primary:active {
+    background-color: var(--brand-green-active);
+  }
+
+  .btn-primary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--brand-green);
+  }
+
+  .btn-harvest {
+    background-color: var(--accent-ochre);
+    color: var(--ink-primary);
+    font-weight: 700;
+    transition: background-color 150ms ease, transform 150ms ease;
+  }
+
+  .btn-harvest:hover {
+    background-color: var(--accent-ochre-hover);
+  }
+
+  .btn-harvest:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--brand-green);
+  }
+
+  .btn-secondary {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-stone);
+    color: var(--ink-primary);
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--bg-subtle);
+  }
+
+  .btn-secondary:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--brand-green);
+  }
+
+  .surface-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-stone);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(23, 34, 19, 0.04);
+  }
+
+  .agro-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-stone-hairline);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(23, 34, 19, 0.04);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .agro-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--brand-green);
+      box-shadow: 0 4px 12px -2px rgba(23, 34, 19, 0.08);
+    }
   }
 }
 
@@ -91,10 +152,15 @@ table,
   0% {
     transform: translate(-50%, -50%) scale(0.15);
     opacity: 0.85;
+    border-color: #336021;
+  }
+  55% {
+    border-color: #E68C3A;
   }
   100% {
     transform: translate(-50%, -50%) scale(2.8);
     opacity: 0;
+    border-color: #E68C3A;
   }
 }
 
@@ -114,29 +180,12 @@ table,
     background-color 180ms ease;
 }
 
-.agro-cta-ripple::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 10%, transparent 65%);
-  transform: scale(0);
-  opacity: 0;
-  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 380ms ease;
-  pointer-events: none;
-}
-
 .agro-cta-ripple:hover {
-  box-shadow: 0 8px 20px -6px rgba(4, 120, 87, 0.42);
+  box-shadow: 0 6px 16px -6px rgba(51, 96, 33, 0.32);
 }
 
 .agro-cta-ripple:active {
   transform: scale(0.98);
-}
-
-.agro-cta-ripple:active::after {
-  transform: scale(2.4);
-  opacity: 1;
-  transition: transform 0s, opacity 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -164,7 +213,7 @@ table,
   font-weight: 400;
   letter-spacing: -0.015em;
   padding-right: 0.04em;
-  color: #047857;
+  color: var(--brand-green);
 }
 
 .kicker-mono {
@@ -172,7 +221,7 @@ table,
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #047857;
+  color: var(--brand-green);
 }
 
 .safe-top {

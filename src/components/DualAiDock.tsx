@@ -566,13 +566,13 @@ export function DualAiDock() {
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         aria-label="Open Agro AI Assistant"
-        className="fixed bottom-20 right-4 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-emerald-200 bg-white/95 text-[#047857] shadow-lg backdrop-blur-md hover:bg-emerald-50 transition-colors cursor-pointer md:bottom-5 md:right-5 md:h-auto md:w-auto md:gap-2 md:px-4 md:py-2.5"
+        className="fixed bottom-20 right-4 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[#274B18] bg-[#336021] text-white shadow-[0_6px_18px_rgba(23,34,19,0.18)] hover:bg-[#274B18] transition-colors cursor-pointer md:bottom-5 md:right-5 md:h-auto md:w-auto md:gap-2 md:px-4 md:py-2.5"
       >
         <span className="relative flex items-center justify-center">
-          <Sparkles className="h-5 w-5 md:h-4 md:w-4" />
-          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
+          <Sparkles className="h-5 w-5 md:h-4 md:w-4 text-white" />
+          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#E68C3A] ring-2 ring-[#336021]" />
         </span>
-        <span className="hidden md:inline text-xs font-semibold text-[#111814]">
+        <span className="hidden md:inline text-xs font-semibold text-white">
           Agro AI
         </span>
       </button>
@@ -582,12 +582,12 @@ export function DualAiDock() {
         <div
           role="dialog"
           aria-label="Agro AI Unified Assistant"
-          className="fixed inset-x-3 bottom-20 z-50 flex max-h-[72dvh] flex-col rounded-3xl border border-zinc-200 bg-white shadow-2xl md:inset-x-auto md:bottom-20 md:right-5 md:w-full md:max-w-sm overflow-hidden"
+          className="fixed inset-x-3 bottom-20 z-50 flex max-h-[72dvh] flex-col rounded-3xl border border-[#D8D1BD] bg-white shadow-[0_20px_50px_rgba(23,34,19,0.18)] md:inset-x-auto md:bottom-20 md:right-5 md:w-full md:max-w-sm overflow-hidden"
         >
           {/* Drawer Header */}
           <div
             className={`flex items-center justify-between px-4 py-3 text-white transition-colors ${
-              isSathi ? "bg-[#0369A1]" : "bg-[#B45309]"
+              isSathi ? "bg-[#336021]" : "bg-[#9A4A0B]"
             }`}
           >
             <div className="flex items-center gap-2">
@@ -596,7 +596,7 @@ export function DualAiDock() {
                 <h3 className="text-sm font-bold">
                   {isSathi ? "Agro Sathi AI" : "Agro Vai AI"}
                 </h3>
-                <p className="text-[10px] text-white/85">
+                <p className="text-[10px] text-white/90">
                   {isSathi
                     ? tr("Crop & Weather", "फसल और मौसम", "ফসল ও আবহাওয়া")
                     : tr("Mandi & Schemes", "मंडी और योजनाएं", "মান্ডি ও প্রকল্প")}
@@ -611,7 +611,7 @@ export function DualAiDock() {
                     type="button"
                     onClick={() => setLang(l)}
                     className={`rounded-full px-1.5 py-0.5 font-semibold cursor-pointer ${
-                      lang === l ? "bg-white text-[#111814]" : "text-white/85"
+                      lang === l ? "bg-white text-[#172213]" : "text-white/90 hover:text-white"
                     }`}
                   >
                     {l === "en" ? "EN" : l === "hi" ? "हिं" : "বাং"}
@@ -638,14 +638,14 @@ export function DualAiDock() {
           </div>
 
           {/* Internal Mode Tabs: Agro Sathi | Agro Vai */}
-          <div className="grid grid-cols-2 gap-1 border-b border-zinc-200 bg-zinc-50 p-1.5">
+          <div className="grid grid-cols-2 gap-1.5 border-b border-[#D8D1BD] bg-[#F4F2EF] p-1.5">
             <button
               type="button"
               onClick={() => setActiveAgent("sathi")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
                 isSathi
-                  ? "bg-white text-[#0369A1] shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
+                  ? "border-[#336021]/30 bg-[#EBF2E7] text-[#336021] shadow-xs"
+                  : "border-transparent text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
               }`}
             >
               <Sprout className="h-3.5 w-3.5" />
@@ -654,10 +654,10 @@ export function DualAiDock() {
             <button
               type="button"
               onClick={() => setActiveAgent("vai")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
                 !isSathi
-                  ? "bg-white text-[#B45309] shadow-xs"
-                  : "text-zinc-500 hover:text-zinc-800"
+                  ? "border-[#E68C3A]/50 bg-[#FDF2E6] text-[#9A4A0B] shadow-xs"
+                  : "border-transparent text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
               }`}
             >
               <Store className="h-3.5 w-3.5" />
@@ -666,7 +666,7 @@ export function DualAiDock() {
           </div>
 
           {showKeyInput && (
-            <div className="border-b border-zinc-100 bg-zinc-50 px-4 py-2.5">
+            <div className="border-b border-[#D8D1BD] bg-[#F4F2EF] px-4 py-2.5">
               <input
                 type="password"
                 value={geminiKey}
@@ -679,7 +679,7 @@ export function DualAiDock() {
                   }
                 }}
                 placeholder="Optional Gemini 2.5 Flash API Key"
-                className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs focus:border-[#047857] focus:outline-none"
+                className="w-full rounded-lg border border-[#D8D1BD] bg-white px-2.5 py-1.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:outline-none"
               />
             </div>
           )}
@@ -687,15 +687,15 @@ export function DualAiDock() {
           {/* Chat History */}
           <div
             ref={scrollRef}
-            className="flex max-h-60 min-h-[190px] flex-col gap-2.5 overflow-y-auto p-4 bg-[#F7F9F8]"
+            className="flex max-h-60 min-h-[190px] flex-col gap-2.5 overflow-y-auto p-4 bg-[#F4F2EF]"
           >
             {histories[activeAgent].map((m) => (
               <div
                 key={m.id}
                 className={`flex flex-col max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                   m.role === "user"
-                    ? "self-end bg-[#111814] text-white"
-                    : "self-start border border-zinc-200 bg-white text-[#111814]"
+                    ? "self-end bg-[#336021] text-white"
+                    : "self-start border border-[#D8D1BD] bg-[#ECE8DF] text-[#172213]"
                 }`}
               >
                 <span>{m.text}</span>
@@ -703,7 +703,7 @@ export function DualAiDock() {
                   <button
                     type="button"
                     onClick={() => speakText(m.text)}
-                    className="mt-1.5 inline-flex items-center gap-1 self-start text-[10px] font-medium text-zinc-500 hover:text-[#047857] cursor-pointer"
+                    className="mt-1.5 inline-flex items-center gap-1 self-start text-[10px] font-medium text-[#4A5544] hover:text-[#336021] cursor-pointer"
                   >
                     <Volume2 className="h-3 w-3" />
                     <span>{tr("Listen", "सुनें", "শুনুন")}</span>
@@ -712,14 +712,14 @@ export function DualAiDock() {
               </div>
             ))}
             {sending && (
-              <div className="self-start rounded-2xl border border-zinc-200 bg-white px-3.5 py-2 text-xs text-zinc-400">
+              <div className="self-start rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF] px-3.5 py-2 text-xs text-[#6C7566]">
                 ...
               </div>
             )}
           </div>
 
           {/* Quick Preset Chips (Wrapped cleanly with zero horizontal clip) */}
-          <div className="flex flex-wrap gap-1.5 border-t border-zinc-100 bg-white px-3 py-2.5">
+          <div className="flex flex-wrap gap-1.5 border-t border-[#D8D1BD] bg-white px-3 py-2.5">
             {presets.map((p, idx) => {
               const label = lang === "hi" ? p.hi : lang === "bn" ? p.bn : p.en;
               return (
@@ -727,7 +727,7 @@ export function DualAiDock() {
                   key={idx}
                   type="button"
                   onClick={() => handleSend(label)}
-                  className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-emerald-50 hover:text-[#047857] cursor-pointer"
+                  className="rounded-full border border-[#D8D1BD] bg-[#F4F2EF] px-2.5 py-1 text-[11px] font-medium text-[#4A5544] hover:border-[#336021]/40 hover:bg-[#EBF2E7] hover:text-[#336021] transition-colors cursor-pointer"
                 >
                   {label}
                 </button>
@@ -741,7 +741,7 @@ export function DualAiDock() {
               e.preventDefault();
               handleSend();
             }}
-            className="flex items-center gap-2 border-t border-zinc-200 bg-white p-3"
+            className="flex items-center gap-2 border-t border-[#D8D1BD] bg-white p-3"
           >
             <button
               type="button"
@@ -749,8 +749,8 @@ export function DualAiDock() {
               aria-label="Voice input"
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                 listening
-                  ? "border-red-300 bg-red-50 text-red-600 animate-pulse"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100"
+                  ? "border-[#E68C3A] bg-[#FDF2E6] text-[#9A4A0B] animate-pulse"
+                  : "border-[#D8D1BD] bg-[#F4F2EF] text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
               }`}
             >
               {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -764,13 +764,13 @@ export function DualAiDock() {
                 "हिन्दी, বাংলা या EN में पूछें...",
                 "বাংলা, हिन्दी বা EN-এ জিজ্ঞাসা করুন..."
               )}
-              className="flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+              className="flex-1 rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3 py-2.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
               aria-label="Send message"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white cursor-pointer ${
-                isSathi ? "bg-[#0369A1]" : "bg-[#B45309]"
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl cursor-pointer transition-colors ${
+                isSathi ? "btn-primary" : "btn-harvest"
               }`}
             >
               <Send className="h-4 w-4" />

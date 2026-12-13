@@ -8,19 +8,19 @@ export default function TermsPage() {
       <div className="agro-card p-6 sm:p-10 space-y-6">
         <div>
           <div className="kicker-mono">LEGAL · TERMS OF SERVICE</div>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#111814]">
+          <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#172213]">
             Fair & Transparent{" "}
             <span className="font-editorial">Mandi</span> Terms
           </h1>
-          <p className="mt-2 text-xs text-zinc-500 font-mono">
+          <p className="mt-2 text-xs text-[#6C7566] font-mono">
             Effective: December 2026 · West Bengal Agricultural Network
           </p>
         </div>
 
-        <div className="space-y-5 text-sm leading-relaxed text-zinc-700">
+        <div className="space-y-5 text-sm leading-relaxed text-[#4A5544]">
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
-              <FileCheck2 className="h-4 w-4 text-[#047857]" />
+            <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
+              <FileCheck2 className="h-4 w-4 text-[#336021]" />
               <span>1. Scope of Service</span>
             </h2>
             <p>
@@ -32,7 +32,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814]">
+            <h2 className="text-base font-bold text-[#172213]">
               2. Agronomic & ICAR Extension Advisory Disclaimer
             </h2>
             <p>
@@ -40,13 +40,13 @@ export default function TermsPage() {
               Doctor remedies are informational decision-support guides aligned with
               standard extension practices. For severe pest outbreaks, soil
               toxicity, or resistant blights, always consult your local{" "}
-              <strong>Krishi Vigyan Kendra (KVK)</strong> or Block Agriculture
+              <strong className="text-[#172213]">Krishi Vigyan Kendra (KVK)</strong> or Block Agriculture
               Officer before chemical application.
             </p>
           </section>
 
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814]">
+            <h2 className="text-base font-bold text-[#172213]">
               3. Direct FPO Listing Responsibility
             </h2>
             <p>
@@ -58,29 +58,29 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-1.5">
-            <h2 className="text-base font-bold text-[#111814]">
+            <h2 className="text-base font-bold text-[#172213]">
               4. Fair Use of Buyer & Seller QR Identity Passes
             </h2>
             <p>
-              Unique IDs (<code>AN-SLR-WB-XXXXXX</code> and{" "}
-              <code>AN-BYR-WB-XXXXXX</code>) are issued for transparent mandi
+              Unique IDs (<code className="font-mono text-xs bg-[#ECE8DF] text-[#172213] px-1.5 py-0.5 rounded">AN-SLR-WB-XXXXXX</code> and{" "}
+              <code className="font-mono text-xs bg-[#ECE8DF] text-[#172213] px-1.5 py-0.5 rounded">AN-BYR-WB-XXXXXX</code>) are issued for transparent mandi
               gate verification. Impersonation, tampering with QR payloads, or
               automated scraping is strictly prohibited.
             </p>
           </section>
         </div>
 
-        <div className="pt-4 border-t border-zinc-200/80 flex flex-wrap gap-3">
+        <div className="pt-4 border-t border-[#D8D1BD] flex flex-wrap gap-3">
           <Link
             href="/"
-            className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800"
+            className="btn-primary tap-target inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Agro Nova</span>
           </Link>
           <Link
             href="/privacy"
-            className="tap-target inline-flex items-center rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50"
+            className="btn-secondary tap-target inline-flex items-center rounded-xl px-4 py-2.5 text-xs font-semibold"
           >
             Privacy Policy
           </Link>

@@ -106,7 +106,7 @@ function buildLightPositronStyle(): StyleSpecification {
         id: "agronova-alabaster-bg",
         type: "background",
         paint: {
-          "background-color": "#F7F9F8",
+          "background-color": "#F4F2EF",
         },
       },
       {
@@ -151,7 +151,7 @@ async function loadWatermarkFreePositronStyle(): Promise<StyleSpecification> {
                   ...layer,
                   paint: {
                     ...(layer.paint ?? {}),
-                    "background-color": "#F7F9F8",
+                    "background-color": "#F4F2EF",
                   },
                 }
               : layer
@@ -230,13 +230,13 @@ function syncMarkerElementState(
   if (dot) {
     if (isActive) {
       dot.className =
-        "relative z-10 h-3 w-3 rounded-full bg-[#047857] ring-2 ring-white transition-transform duration-200";
+        "relative z-10 h-3 w-3 rounded-full bg-[#336021] ring-2 ring-[#F4F2EF] transition-transform duration-200";
       dot.style.boxShadow =
-        "0 0 12px 4px rgba(4,120,87,0.48), 0 0 28px 10px rgba(16,185,129,0.24)";
+        "0 0 12px 4px rgba(51,96,33,0.45), 0 0 26px 8px rgba(230,140,58,0.28)";
     } else {
       dot.className =
-        "relative z-10 h-2 w-2 rounded-full bg-[#047857] ring-2 ring-white shadow-xs transition-transform duration-200 group-hover:scale-150 group-focus-visible:scale-150";
-      dot.style.boxShadow = "0 1px 4px rgba(4, 120, 87, 0.35)";
+        "relative z-10 h-2 w-2 rounded-full bg-[#336021] ring-2 ring-[#F4F2EF] shadow-xs transition-transform duration-200 group-hover:scale-150 group-focus-visible:scale-150";
+      dot.style.boxShadow = "0 1px 4px rgba(51, 96, 33, 0.35)";
     }
   }
   if (activeTag) {
@@ -255,15 +255,15 @@ function buildMarkerElement(
   btn.className =
     "group relative flex h-7 w-7 items-center justify-center rounded-full bg-transparent cursor-pointer focus:outline-none";
 
-  // Dual-ring CONTOUR concentric emerald radar pulse for the active district
+  // Dual-ring CONTOUR concentric #336021 + #E68C3A staggered radar pulse for the active district
   const radar = document.createElement("span");
   radar.dataset.role = "radar";
   radar.setAttribute("aria-hidden", "true");
   radar.className =
     "pointer-events-none absolute inset-0 -m-4 flex items-center justify-center";
   radar.innerHTML = `
-    <span class="agro-radar-ring absolute h-12 w-12 rounded-full border-[1.5px] border-emerald-600/80" style="animation-delay:0s"></span>
-    <span class="agro-radar-ring absolute h-12 w-12 rounded-full border-[1.5px] border-emerald-500/75" style="animation-delay:1.1s"></span>
+    <span class="agro-radar-ring absolute h-12 w-12 rounded-full border-[1.5px] border-[#336021]/85" style="animation-delay:0s"></span>
+    <span class="agro-radar-ring absolute h-12 w-12 rounded-full border-[1.5px] border-[#E68C3A]/85" style="animation-delay:-1.2s"></span>
   `;
 
   // Core beacon dot
@@ -274,25 +274,25 @@ function buildMarkerElement(
   const activeTag = document.createElement("span");
   activeTag.dataset.role = "active-tag";
   activeTag.className =
-    "pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 items-center gap-1 rounded-full border border-emerald-200/90 bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wide text-[#047857] shadow-sm backdrop-blur-xs whitespace-nowrap";
+    "pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 items-center gap-1 rounded-full border border-[#D8D1BD] bg-white/95 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wide text-[#336021] shadow-sm backdrop-blur-xs whitespace-nowrap";
   activeTag.textContent = district.name.toUpperCase();
 
   // Hover / focus daylight tooltip (constructed via DOM textContent)
   const tooltip = document.createElement("span");
   tooltip.className =
-    "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-xl border border-zinc-200/95 bg-white/95 px-2.5 py-1.5 text-left shadow-lg backdrop-blur-md opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 whitespace-nowrap z-40";
+    "pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-xl border border-[#D8D1BD] bg-white/95 px-2.5 py-1.5 text-left shadow-lg backdrop-blur-md opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 whitespace-nowrap z-40";
 
   const titleEl = document.createElement("span");
-  titleEl.className = "block font-sans text-[11px] font-bold text-[#111814]";
+  titleEl.className = "block font-sans text-[11px] font-bold text-[#172213]";
   titleEl.textContent = district.name;
 
   const cropEl = document.createElement("span");
   cropEl.className =
-    "block font-mono text-[9.5px] font-medium text-[#047857]";
+    "block font-mono text-[9.5px] font-medium text-[#336021]";
   cropEl.textContent = district.primaryCrop;
 
   const soilEl = document.createElement("span");
-  soilEl.className = "block font-sans text-[9.5px] text-zinc-500";
+  soilEl.className = "block font-sans text-[9.5px] text-[#6C7566]";
   soilEl.textContent = district.soilType;
 
   tooltip.appendChild(titleEl);
@@ -446,7 +446,7 @@ function WestBengalSvgFallback({
 
   return (
     <div
-      className={`relative h-full w-full overflow-hidden bg-[#F7F9F8] select-none ${
+      className={`relative h-full w-full overflow-hidden bg-[#F4F2EF] select-none ${
         isExploreMode ? "cursor-grab active:cursor-grabbing" : ""
       }`}
       onPointerDown={(e) => {
@@ -478,13 +478,13 @@ function WestBengalSvgFallback({
         setIsDragging(false);
       }}
     >
-      {/* Subtle Swiss daylight ambient wash */}
+      {/* Subtle Warm Editorial ambient wash */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 52% 45%, rgba(4, 120, 87, 0.06) 0%, rgba(247, 249, 248, 0) 68%)",
+            "radial-gradient(circle at 52% 45%, rgba(51, 96, 33, 0.06) 0%, rgba(244, 242, 239, 0) 68%)",
         }}
       />
 
@@ -499,8 +499,8 @@ function WestBengalSvgFallback({
       >
         <defs>
           <radialGradient id="wbFallbackFill" cx="50%" cy="48%" r="55%">
-            <stop offset="0%" stopColor="#047857" stopOpacity="0.11" />
-            <stop offset="100%" stopColor="#047857" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="#336021" stopOpacity="0.11" />
+            <stop offset="100%" stopColor="#336021" stopOpacity="0.06" />
           </radialGradient>
         </defs>
 
@@ -514,7 +514,7 @@ function WestBengalSvgFallback({
           }}
         >
           {/* Cartographic WGS 84 Graticule Hairlines */}
-          <g stroke="#047857" strokeOpacity="0.08" strokeWidth="1" fill="none">
+          <g stroke="#336021" strokeOpacity="0.09" strokeWidth="1" fill="none">
             {graticuleLats.map((lat) => {
               const [x1, y] = projectLonLatToSvg(LON_MIN, lat);
               const [x2] = projectLonLatToSvg(LON_MAX, lat);
@@ -524,8 +524,8 @@ function WestBengalSvgFallback({
                   <text
                     x={x1 + 8}
                     y={y - 5}
-                    fill="#047857"
-                    fillOpacity="0.45"
+                    fill="#336021"
+                    fillOpacity="0.48"
                     fontSize="11"
                     fontFamily="ui-monospace, monospace"
                   >
@@ -543,8 +543,8 @@ function WestBengalSvgFallback({
                   <text
                     x={x + 4}
                     y={y2 - 8}
-                    fill="#047857"
-                    fillOpacity="0.45"
+                    fill="#336021"
+                    fillOpacity="0.48"
                     fontSize="11"
                     fontFamily="ui-monospace, monospace"
                   >
@@ -555,40 +555,39 @@ function WestBengalSvgFallback({
             })}
           </g>
 
-          {/* West Bengal State Perimeter Halo, Fill & Crisp Emerald Border */}
+          {/* West Bengal State Perimeter Warm Stone Halo, Fill & Crisp Botanical Border */}
           <path
             d={statePath}
             fill="none"
-            stroke="#10B981"
-            strokeOpacity="0.16"
-            strokeWidth="12"
+            stroke="#D8D1BD"
+            strokeOpacity="0.55"
+            strokeWidth="10"
             strokeLinejoin="round"
           />
           <path
             d={statePath}
             fill="url(#wbFallbackFill)"
-            stroke="#047857"
-            strokeOpacity="0.68"
-            strokeWidth="2.4"
+            stroke="#336021"
+            strokeOpacity="0.75"
+            strokeWidth="2.2"
             strokeLinejoin="round"
           />
 
-          {/* 5 Animated Seed-to-Sale Mandi & FPO Supply Arcs */}
+          {/* 5 Animated Seed-to-Sale Mandi & FPO Supply Arcs (Harvest Ochre #E68C3A) */}
           <g fill="none" strokeLinecap="round">
             {arcPaths.map((arc) => {
-              const stroke = arc.tone === "amber" ? "#D97706" : "#047857";
               return (
                 <g key={arc.id}>
                   <path
                     d={arc.d}
-                    stroke={stroke}
-                    strokeOpacity="0.15"
+                    stroke="#E68C3A"
+                    strokeOpacity="0.2"
                     strokeWidth="6"
                   />
                   <path
                     d={arc.d}
-                    stroke={stroke}
-                    strokeOpacity="0.82"
+                    stroke="#E68C3A"
+                    strokeOpacity="0.92"
                     strokeWidth="2.2"
                     strokeDasharray="7 7"
                     className="wb-svg-arc-flow"
@@ -636,7 +635,7 @@ function WestBengalSvgFallback({
                     <circle
                       r="20"
                       fill="none"
-                      stroke="#047857"
+                      stroke="#336021"
                       strokeWidth="1.6"
                       style={{
                         transformBox: "fill-box",
@@ -647,23 +646,23 @@ function WestBengalSvgFallback({
                     <circle
                       r="20"
                       fill="none"
-                      stroke="#10B981"
-                      strokeWidth="1.4"
+                      stroke="#E68C3A"
+                      strokeWidth="1.5"
                       style={{
-                        animationDelay: "1.1s",
+                        animationDelay: "-1.2s",
                         transformBox: "fill-box",
                         transformOrigin: "center",
                       }}
                       className="agro-radar-ring"
                     />
-                    <circle r="14" fill="#10B981" fillOpacity="0.18" />
+                    <circle r="14" fill="#336021" fillOpacity="0.14" />
                   </>
                 )}
 
                 <circle
                   r={isActive ? 7.5 : isHovered ? 6.5 : 4.5}
-                  fill="#047857"
-                  stroke="#FFFFFF"
+                  fill="#336021"
+                  stroke="#F4F2EF"
                   strokeWidth="2.2"
                 />
               </g>
@@ -691,14 +690,14 @@ function WestBengalSvgFallback({
                     rx="10"
                     fill="#FFFFFF"
                     fillOpacity="0.97"
-                    stroke={isActive ? "#A7F3D0" : "#E4E4E7"}
+                    stroke={isActive ? "#336021" : "#D8D1BD"}
                     strokeWidth="1.2"
                   />
                   <text
                     x="0"
                     y={boxY + 13}
                     textAnchor="middle"
-                    fill="#111814"
+                    fill="#172213"
                     fontSize="10.5"
                     fontWeight="700"
                     fontFamily="system-ui, sans-serif"
@@ -709,7 +708,7 @@ function WestBengalSvgFallback({
                     x="0"
                     y={boxY + 24}
                     textAnchor="middle"
-                    fill="#047857"
+                    fill="#336021"
                     fontSize="8.5"
                     fontWeight="600"
                     fontFamily="ui-monospace, monospace"
@@ -720,7 +719,7 @@ function WestBengalSvgFallback({
                     x="0"
                     y={boxY + 34}
                     textAnchor="middle"
-                    fill="#6B7280"
+                    fill="#6C7566"
                     fontSize="7.5"
                     fontFamily="system-ui, sans-serif"
                   >
@@ -735,7 +734,7 @@ function WestBengalSvgFallback({
 
       {/* Cartographic Fallback Mode Tag */}
       {(!desktopSplitHero || isExploreMode) && (
-        <div className="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-emerald-200/90 bg-white/92 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#047857] shadow-xs backdrop-blur-xs">
+        <div className="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#D8D1BD] bg-[#ECE8DF]/95 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#336021] shadow-xs backdrop-blur-xs">
           <Layers className="h-3 w-3" />
           <span>WGS 84 VECTOR · 23 DISTRICTS</span>
         </div>
@@ -746,12 +745,14 @@ function WestBengalSvgFallback({
         <div
           data-no-ripple="true"
           className={`absolute inset-x-3 bottom-3 z-30 flex justify-center lg:left-6 lg:right-auto lg:justify-start pointer-events-none ${
-            desktopSplitHero ? "lg:bottom-14" : "lg:bottom-4"
+            desktopSplitHero
+              ? "lg:bottom-14 lg:max-w-[calc(100%-28.5rem)]"
+              : "lg:bottom-4"
           }`}
         >
-          <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-zinc-200/90 bg-white/94 px-2.5 py-2 shadow-xl backdrop-blur-md">
-            <span className="hidden sm:inline-flex items-center gap-1 px-2 font-mono text-[10px] font-semibold tracking-wider text-zinc-500 whitespace-nowrap">
-              <Navigation className="h-3 w-3 text-[#047857]" />
+          <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-[#D8D1BD] bg-white/95 px-2.5 py-2 shadow-xl backdrop-blur-md">
+            <span className="hidden sm:inline-flex items-center gap-1 px-2 font-mono text-[10px] font-semibold tracking-wider text-[#6C7566] whitespace-nowrap">
+              <Navigation className="h-3 w-3 text-[#336021]" />
               FLY TO
             </span>
             {WB_QUICK_FLIGHTS.map((q) => {
@@ -766,8 +767,8 @@ function WestBengalSvgFallback({
                   }}
                   className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     isSelected
-                      ? "bg-[#047857] text-white shadow-xs"
-                      : "bg-[#F7F9F8] text-[#111814] hover:bg-emerald-50 hover:text-[#047857]"
+                      ? "bg-[#336021] text-white shadow-xs"
+                      : "bg-[#ECE8DF] text-[#172213] hover:bg-[#EBF2E7] hover:text-[#336021]"
                   }`}
                 >
                   {q.label}
@@ -1051,8 +1052,10 @@ export function WestBengalLiveMap({
           }
         });
 
-        map.on("load", () => {
-          if (cancelled) return;
+        let overlaysInitialized = false;
+        const initOverlays = () => {
+          if (cancelled || overlaysInitialized) return;
+          overlaysInitialized = true;
 
           // 1. West Bengal State GeoJSON Source & Glow Highlight Layers
           map.addSource("wb-state", {
@@ -1065,8 +1068,8 @@ export function WestBengalLiveMap({
             type: "fill",
             source: "wb-state",
             paint: {
-              "fill-color": "#047857",
-              "fill-opacity": 0.08,
+              "fill-color": "#336021",
+              "fill-opacity": 0.09,
             },
           });
 
@@ -1079,10 +1082,10 @@ export function WestBengalLiveMap({
               "line-cap": "round",
             },
             paint: {
-              "line-color": "#10B981",
+              "line-color": "#D8D1BD",
               "line-width": 6,
-              "line-opacity": 0.16,
-              "line-blur": 2,
+              "line-opacity": 0.45,
+              "line-blur": 1.5,
             },
           });
 
@@ -1095,13 +1098,13 @@ export function WestBengalLiveMap({
               "line-cap": "round",
             },
             paint: {
-              "line-color": "#047857",
-              "line-width": 2,
-              "line-opacity": 0.65,
+              "line-color": "#336021",
+              "line-width": 2.2,
+              "line-opacity": 0.75,
             },
           });
 
-          // 2. Seed-to-Sale Supply Arcs Source & Layers
+          // 2. Seed-to-Sale Supply Arcs Source & Layers (Harvest Ochre #E68C3A)
           map.addSource("wb-supply-arcs", {
             type: "geojson",
             data: WB_SUPPLY_ARCS_GEOJSON,
@@ -1116,14 +1119,9 @@ export function WestBengalLiveMap({
               "line-cap": "round",
             },
             paint: {
-              "line-color": [
-                "case",
-                ["==", ["get", "tone"], "amber"],
-                "#D97706",
-                "#047857",
-              ],
+              "line-color": "#E68C3A",
               "line-width": 5,
-              "line-opacity": 0.14,
+              "line-opacity": 0.18,
               "line-blur": 2,
             },
           });
@@ -1138,9 +1136,9 @@ export function WestBengalLiveMap({
               "line-cap": "round",
             },
             paint: {
-              "line-color": "#047857",
+              "line-color": "#E68C3A",
               "line-width": 2.2,
-              "line-opacity": 0.78,
+              "line-opacity": 0.9,
               "line-dasharray": DASH_SEQUENCE[0],
             },
           });
@@ -1155,9 +1153,9 @@ export function WestBengalLiveMap({
               "line-cap": "round",
             },
             paint: {
-              "line-color": "#D97706",
+              "line-color": "#E68C3A",
               "line-width": 2.2,
-              "line-opacity": 0.82,
+              "line-opacity": 0.9,
               "line-dasharray": DASH_SEQUENCE[0],
             },
           });
@@ -1174,13 +1172,8 @@ export function WestBengalLiveMap({
             source: "wb-arc-pulses",
             paint: {
               "circle-radius": 7,
-              "circle-color": [
-                "case",
-                ["==", ["get", "tone"], "amber"],
-                "#D97706",
-                "#10B981",
-              ],
-              "circle-opacity": 0.28,
+              "circle-color": "#E68C3A",
+              "circle-opacity": 0.3,
               "circle-blur": 0.5,
             },
           });
@@ -1190,16 +1183,11 @@ export function WestBengalLiveMap({
             type: "circle",
             source: "wb-arc-pulses",
             paint: {
-              "circle-radius": 3.2,
-              "circle-color": [
-                "case",
-                ["==", ["get", "tone"], "amber"],
-                "#D97706",
-                "#047857",
-              ],
-              "circle-opacity": 0.95,
+              "circle-radius": 3.4,
+              "circle-color": "#E68C3A",
+              "circle-opacity": 0.98,
               "circle-stroke-width": 1.5,
-              "circle-stroke-color": "#FFFFFF",
+              "circle-stroke-color": "#F4F2EF",
             },
           });
 
@@ -1301,7 +1289,13 @@ export function WestBengalLiveMap({
 
           startOrPauseAnim();
           setMapReady(true);
-        });
+        };
+
+        map.once("style.load", initOverlays);
+        map.once("load", initOverlays);
+        if (map.isStyleLoaded()) {
+          initOverlays();
+        }
       } catch {
         if (!cancelled) {
           setUseFallback(true);
@@ -1479,7 +1473,7 @@ export function WestBengalLiveMap({
     <div
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`relative h-full w-full overflow-hidden bg-[#F7F9F8] ${className}`}
+      className={`relative h-full w-full overflow-hidden bg-[#F4F2EF] ${className}`}
     >
       {/* Inline keyframes for SVG fallback animated supply arc dash-flow */}
       <style>{`
@@ -1495,12 +1489,12 @@ export function WestBengalLiveMap({
           }
         }
         .maplibregl-ctrl-attrib {
-          background: rgba(255, 255, 255, 0.85) !important;
+          background: rgba(255, 255, 255, 0.88) !important;
           backdrop-filter: blur(6px);
-          border: 1px solid rgba(228, 228, 231, 0.85);
+          border: 1px solid #D8D1BD;
           border-radius: 9999px !important;
           font-size: 10px !important;
-          color: #4b5563 !important;
+          color: #4A5544 !important;
           margin: 0 10px 10px 0 !important;
         }
       `}</style>
@@ -1525,9 +1519,35 @@ export function WestBengalLiveMap({
             className="h-full w-full"
           />
 
+          {/* Soft Warm Directional Edge Fades blending basemap seamlessly into #F4F2EF */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 left-0 z-[5] w-16 lg:w-[42%] bg-gradient-to-r from-[#F4F2EF] via-[#F4F2EF]/80 to-transparent transition-opacity duration-500 ${
+              isExploreMode ? "opacity-0" : "opacity-100"
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-14 lg:h-24 bg-gradient-to-b from-transparent to-[#F4F2EF] transition-opacity duration-500 ${
+              isExploreMode ? "opacity-0" : "opacity-100"
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 right-0 z-[5] w-10 lg:w-16 bg-gradient-to-l from-[#F4F2EF] via-[#F4F2EF]/60 to-transparent transition-opacity duration-500 ${
+              isExploreMode ? "opacity-0" : "opacity-100"
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 z-[5] h-10 lg:h-14 bg-gradient-to-b from-[#F4F2EF]/90 to-transparent transition-opacity duration-500 ${
+              isExploreMode ? "opacity-0" : "opacity-100"
+            }`}
+          />
+
           {/* Top-Left Live Map Mode Indicator */}
           {(!desktopSplitHero || isExploreMode) && (
-            <div className="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-2 rounded-full border border-emerald-200/90 bg-white/92 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#047857] shadow-xs backdrop-blur-md">
+            <div className="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-2 rounded-full border border-[#D8D1BD] bg-[#ECE8DF]/95 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#336021] shadow-xs backdrop-blur-md">
               <Compass className="h-3.5 w-3.5 shrink-0" />
               <span>
                 {isExploreMode
@@ -1539,11 +1559,11 @@ export function WestBengalLiveMap({
 
           {/* Top-Right Active District Telemetry Chip */}
           {(!desktopSplitHero || isExploreMode) && (
-            <div className="pointer-events-none absolute top-3 right-3 z-20 hidden sm:inline-flex items-center gap-2 rounded-full border border-zinc-200/90 bg-white/92 px-3 py-1.5 text-[11px] font-medium text-[#111814] shadow-xs backdrop-blur-md">
-              <Sprout className="h-3.5 w-3.5 text-[#047857] shrink-0" />
+            <div className="pointer-events-none absolute top-3 right-3 z-20 hidden sm:inline-flex items-center gap-2 rounded-full border border-[#D8D1BD] bg-white/94 px-3 py-1.5 text-[11px] font-medium text-[#172213] shadow-xs backdrop-blur-md">
+              <Sprout className="h-3.5 w-3.5 text-[#336021] shrink-0" />
               <span className="font-bold">{activeDistrict.name}</span>
-              <span className="text-zinc-300">·</span>
-              <span className="font-mono text-[10px] font-semibold text-[#D97706]">
+              <span className="text-[#D8D1BD]">·</span>
+              <span className="font-mono text-[10px] font-semibold text-[#9A4A0B]">
                 {activeDistrict.primaryCrop}
               </span>
             </div>
@@ -1554,12 +1574,14 @@ export function WestBengalLiveMap({
             <div
               data-no-ripple="true"
               className={`pointer-events-none absolute inset-x-3 bottom-3 z-30 flex justify-center lg:left-6 lg:right-auto lg:justify-start ${
-                desktopSplitHero ? "lg:bottom-14" : "lg:bottom-4"
+                desktopSplitHero
+                  ? "lg:bottom-14 lg:max-w-[calc(100%-28.5rem)]"
+                  : "lg:bottom-4"
               }`}
             >
-              <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-zinc-200/90 bg-white/94 px-2.5 py-2 shadow-xl backdrop-blur-md">
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 font-mono text-[10px] font-semibold tracking-wider text-zinc-500 whitespace-nowrap">
-                  <Navigation className="h-3 w-3 text-[#047857]" />
+              <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl border border-[#D8D1BD] bg-white/95 px-2.5 py-2 shadow-xl backdrop-blur-md">
+                <span className="hidden sm:inline-flex items-center gap-1 px-2 font-mono text-[10px] font-semibold tracking-wider text-[#6C7566] whitespace-nowrap">
+                  <Navigation className="h-3 w-3 text-[#336021]" />
                   FLY TO
                 </span>
                 {WB_QUICK_FLIGHTS.map((q) => {
@@ -1574,8 +1596,8 @@ export function WestBengalLiveMap({
                       }}
                       className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                         isSelected
-                          ? "bg-[#047857] text-white shadow-xs"
-                          : "bg-[#F7F9F8] text-[#111814] hover:bg-emerald-50 hover:text-[#047857]"
+                          ? "bg-[#336021] text-white shadow-xs"
+                          : "bg-[#ECE8DF] text-[#172213] hover:bg-[#EBF2E7] hover:text-[#336021]"
                       }`}
                     >
                       {q.label}

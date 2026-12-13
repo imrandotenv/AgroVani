@@ -13,6 +13,7 @@ import {
   Leaf,
   FlaskConical,
   Sparkles,
+  ShieldCheck,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { analyzeLeafCanvas, LeafAnalysisResult } from "@/lib/leafGuard";
@@ -191,11 +192,11 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
   return (
     <div className="agro-card h-full flex flex-col justify-between p-6 space-y-4">
       <div>
-        <h2 className="text-base font-bold text-[#111814] flex items-center gap-2">
-          <Camera className="h-4 w-4 text-[#047857]" />
+        <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
+          <Camera className="h-4 w-4 text-[#336021]" />
           <span>{tr("Live Camera Leaf Scanner", "लाइव कैमरा पत्ती स्कैनर", "লাইভ ক্যামেরা পাতা স্ক্যানার")}</span>
         </h2>
-        <p className="mt-1 text-xs text-zinc-500">
+        <p className="mt-1 text-xs text-[#4A5544]">
           {tr(
             "Point your camera at a crop leaf in daylight, upload a photo, or try a sample paddy leaf.",
             "दिन की रोशनी में फसल की पत्ती पर कैमरा रखें, फोटो अपलोड करें या नमूना पत्ती जांचें।",
@@ -210,7 +211,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
           <button
             type="button"
             onClick={() => startCamera(cameraFacing)}
-            className="tap-target inline-flex items-center gap-2 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors cursor-pointer"
+            className="btn-primary tap-target inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
           >
             <Camera className="h-4 w-4" />
             <span>{tr("Open Live Camera", "लाइव कैमरा खोलें", "লাইভ ক্যামেরা খুলুন")}</span>
@@ -220,7 +221,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             <button
               type="button"
               onClick={handleCaptureLeaf}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+              className="btn-primary tap-target inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
             >
               <Camera className="h-3.5 w-3.5" />
               <span>{tr("Capture Leaf", "फोटो लें", "ছবি তুলুন")}</span>
@@ -228,7 +229,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             <button
               type="button"
               onClick={handleSwitchCamera}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+              className="btn-secondary tap-target inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>{tr("Switch Camera (Front/Rear)", "कैमरा बदलें", "ক্যামেরা বদলান")}</span>
@@ -236,7 +237,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             <button
               type="button"
               onClick={stopAllTracks}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-[#9E2A2B]/30 bg-[#FBECEB] px-3 py-2.5 text-xs font-semibold text-[#9E2A2B] hover:bg-[#9E2A2B] hover:text-white transition-colors cursor-pointer"
             >
               <StopCircle className="h-3.5 w-3.5" />
               <span>{tr("Stop Camera", "बंद करें", "বন্ধ করুন")}</span>
@@ -244,8 +245,8 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
           </>
         )}
 
-        <label className="tap-target inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#111814] hover:bg-zinc-50 cursor-pointer">
-          <Upload className="h-4 w-4 text-[#047857]" />
+        <label className="btn-secondary tap-target inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer">
+          <Upload className="h-4 w-4 text-[#336021]" />
           <span>{tr("Upload Leaf Photo", "पत्ती फोटो अपलोड", "পাতার ছবি আপলোড")}</span>
           <input
             type="file"
@@ -259,7 +260,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
         <button
           type="button"
           onClick={handleSampleLeaf}
-          className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+          className="btn-harvest tap-target inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold cursor-pointer"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>{tr("Try Sample Paddy Leaf", "नमूना धान पत्ती जांचें", "নমুনা ধান পাতা")}</span>
@@ -268,24 +269,24 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
 
       {/* Dashed Daylight Capture Guide (when idle) */}
       {!streaming && !capturedUrl && (
-        <div className="relative flex min-h-[240px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 bg-[#F7F9F8] px-6 py-10 text-center">
-          {/* Crisp Emerald Corner Framing Guides */}
-          <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 rounded-tl-md border-t-2 border-l-2 border-[#047857]/75" />
-          <span aria-hidden="true" className="pointer-events-none absolute top-3.5 right-3.5 h-4 w-4 rounded-tr-md border-t-2 border-r-2 border-[#047857]/75" />
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-[#047857]/75" />
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 right-3.5 h-4 w-4 rounded-br-md border-b-2 border-r-2 border-[#047857]/75" />
+        <div className="relative flex min-h-[240px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8D1BD] bg-[#F4F2EF] px-6 py-10 text-center">
+          {/* Botanical Green Corner Framing Guides */}
+          <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 rounded-tl-md border-t-2 border-l-2 border-[#336021]" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-3.5 right-3.5 h-4 w-4 rounded-tr-md border-t-2 border-r-2 border-[#336021]" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 h-4 w-4 rounded-bl-md border-b-2 border-l-2 border-[#336021]" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 right-3.5 h-4 w-4 rounded-br-md border-b-2 border-r-2 border-[#336021]" />
 
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100/80 text-[#047857]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EBF2E7] text-[#336021]">
             <Leaf className="h-6 w-6" />
           </span>
-          <div className="mt-3 text-xs font-bold text-[#111814]">
+          <div className="mt-3 text-xs font-bold text-[#172213]">
             {tr(
               "Daylight Leaf Framing Guide",
               "दिन की रोशनी में पत्ती फ्रेम करें",
               "দিনের আলোয় পাতা ফ্রেমে রাখুন"
             )}
           </div>
-          <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-zinc-500">
+          <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-[#4A5544]">
             {tr(
               "Center a single leaf 15–20 cm from your camera. Non-leaf screenshots and logos are automatically blocked.",
               "कैमरे से 15–20 सेमी दूर एक पत्ती रखें। गैर-पत्ती चित्र स्वचालित रूप से ब्लॉक हो जाते हैं।",
@@ -297,7 +298,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
 
       {/* Live Video Viewfinder with Framing Reticle */}
       {streaming && (
-        <div className="relative overflow-hidden rounded-2xl border border-zinc-300 bg-black">
+        <div className="relative overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#172213]">
           <video
             ref={videoRef}
             playsInline
@@ -305,13 +306,13 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             muted
             className="h-64 w-full object-cover"
           />
-          <div className="pointer-events-none absolute inset-6 rounded-2xl border-2 border-dashed border-emerald-400/80" />
+          <div className="pointer-events-none absolute inset-6 rounded-2xl border-2 border-dashed border-[#E68C3A]" />
         </div>
       )}
 
       {/* Captured Preview */}
       {!streaming && capturedUrl && (
-        <div className="relative h-52 w-full overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-50">
+        <div className="relative h-52 w-full overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#F4F2EF]">
           <Image
             src={capturedUrl}
             alt="Captured leaf frame"
@@ -324,12 +325,12 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
 
       {/* Camera Fallback Notice */}
       {cameraError && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
+        <div className="flex flex-col gap-2 rounded-2xl border border-[#E68C3A]/45 bg-[#FDF2E6] p-3.5 text-xs text-[#9A4A0B]">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#9A4A0B]" />
             <span>{cameraError}</span>
           </div>
-          <label className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-900 cursor-pointer">
+          <label className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-[#E68C3A]/50 bg-white px-3 py-1.5 text-[11px] font-semibold text-[#9A4A0B] cursor-pointer">
             <Upload className="h-3.5 w-3.5" />
             <span>{tr("Pick Leaf Photo Now", "अभी फोटो चुनें", "এখনই ছবি বাছুন")}</span>
             <input
@@ -345,8 +346,8 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
 
       {/* Leaf Validation Guard Output */}
       {analysis && !analysis.isLeaf && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
+        <div className="flex items-start gap-2.5 rounded-2xl border border-[#E68C3A]/45 bg-[#FDF2E6] p-4 text-xs text-[#9A4A0B]">
+          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#9A4A0B]" />
           <div>
             <div className="font-bold">{tr("Scan Rejected", "स्कैन अस्वीकृत", "স্ক্যান বাতিল")}</div>
             <p className="mt-0.5">{analysis.message}</p>
@@ -355,42 +356,53 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
       )}
 
       {analysis && analysis.isLeaf && (
-        <div className="rounded-2xl border border-emerald-200 bg-[#F7F9F8] p-4 space-y-3">
+        <div className="rounded-2xl border border-[#D8D1BD] bg-[#F4F2EF] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#047857]" />
-              <span className="text-sm font-bold text-[#111814]">
+              <CheckCircle2 className="h-4 w-4 text-[#336021]" />
+              <span className="text-sm font-bold text-[#172213]">
                 {analysis.condition}
               </span>
             </div>
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#047857] tabular-nums">
+            <span className="rounded-full bg-[#EBF2E7] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#336021] tabular-nums">
               {analysis.confidencePct}% {tr("Match", "मिलान", "মিল")}
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div className="rounded-xl border border-sky-200 bg-white p-3 text-xs">
-              <div className="flex items-center gap-1 font-bold text-[#0369A1]">
+            <div className="rounded-xl border border-[#1E5668]/25 bg-[#EAF2F5] p-3 text-xs">
+              <div className="flex items-center gap-1 font-bold text-[#1E5668]">
                 <FlaskConical className="h-3.5 w-3.5" />
                 <span>{tr("Chemical Remedy", "रासायनिक उपचार", "রাসায়নিক প্রতিকার")}</span>
               </div>
-              <p className="mt-1 text-zinc-700">{analysis.chemicalRemedy}</p>
+              <p className="mt-1 text-[#172213]">{analysis.chemicalRemedy}</p>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-white p-3 text-xs">
-              <div className="flex items-center gap-1 font-bold text-[#047857]">
+            <div className="rounded-xl border border-[#336021]/25 bg-[#EBF2E7] p-3 text-xs">
+              <div className="flex items-center gap-1 font-bold text-[#336021]">
                 <Leaf className="h-3.5 w-3.5" />
                 <span>{tr("Organic Remedy", "जैविक उपचार", "জৈব প্রতিকার")}</span>
               </div>
-              <p className="mt-1 text-zinc-700">{analysis.organicRemedy}</p>
+              <p className="mt-1 text-[#172213]">{analysis.organicRemedy}</p>
             </div>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-xl border border-[#E68C3A]/45 bg-[#FDF2E6] px-3 py-2 text-[11px] text-[#9A4A0B]">
+            <ShieldCheck className="h-4 w-4 text-[#9A4A0B] shrink-0" />
+            <span>
+              {tr(
+                "Safety Wait Period: Allow 7–10 days pre-harvest wait after chemical spray.",
+                "सुरक्षा प्रतीक्षा अवधि: रासायनिक छिड़काव के बाद कटाई से पहले 7–10 दिन रुकें।",
+                "নিরাপত্তা অপেক্ষা সময়: রাসায়নিক স্প্রের পর ফসল কাটার আগে ৭–১০ দিন অপেক্ষা করুন।"
+              )}
+            </span>
           </div>
 
           <button
             type="button"
             onClick={handleListenAudio}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-[#111814] hover:bg-zinc-50 cursor-pointer"
+            className="btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold cursor-pointer"
           >
-            <Volume2 className="h-3.5 w-3.5 text-[#047857]" />
+            <Volume2 className="h-3.5 w-3.5 text-[#336021]" />
             <span>{tr("Listen Audio (EN / हिन्दी / বাংলা)", "ऑडियो सुनें", "অডিও শুনুন")}</span>
           </button>
         </div>

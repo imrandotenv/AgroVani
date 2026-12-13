@@ -71,17 +71,17 @@ export function CookieConsent() {
         <div
           role="region"
           aria-label="Cookie Consent"
-          className="fixed bottom-20 left-3 right-20 z-40 md:bottom-5 md:left-5 md:right-auto md:max-w-md rounded-2xl border border-zinc-200/90 bg-white/95 p-3.5 sm:p-4 shadow-xl backdrop-blur-md"
+          className="fixed bottom-20 left-3 right-20 z-40 md:bottom-5 md:left-5 md:right-auto md:max-w-md rounded-2xl border border-[#D8D1BD] bg-white/95 p-3.5 sm:p-4 shadow-[0_12px_30px_rgba(23,34,19,0.12)] backdrop-blur-md"
         >
           <div className="flex items-start gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#047857]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D8D1BD] bg-[#EBF2E7] text-[#336021]">
               <Cookie className="h-4 w-4" />
             </span>
             <div className="space-y-2.5 flex-1">
-              <p className="text-xs leading-relaxed text-zinc-700">
+              <p className="text-xs leading-relaxed text-[#4A5544]">
                 Agro Nova uses essential local storage for your offline ledger,
                 language, and QR pass, plus optional Windy radar embeds.{" "}
-                <Link href="/cookies" className="font-semibold text-[#047857] underline">
+                <Link href="/cookies" className="font-semibold text-[#336021] hover:text-[#274B18] underline">
                   Cookie Policy
                 </Link>
               </p>
@@ -89,21 +89,21 @@ export function CookieConsent() {
                 <button
                   type="button"
                   onClick={() => saveConsent(true)}
-                  className="rounded-xl bg-[#047857] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                  className="btn-primary rounded-xl px-3 py-1.5 text-[11px] font-semibold cursor-pointer"
                 >
                   Accept All
                 </button>
                 <button
                   type="button"
                   onClick={() => saveConsent(false)}
-                  className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-800 hover:bg-zinc-50 cursor-pointer"
+                  className="btn-secondary rounded-xl px-3 py-1.5 text-[11px] font-semibold cursor-pointer"
                 >
                   Essential Only
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowModal(true)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                  className="btn-secondary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold cursor-pointer"
                 >
                   <SlidersHorizontal className="h-3 w-3" />
                   <span>Preferences</span>
@@ -120,13 +120,13 @@ export function CookieConsent() {
           role="dialog"
           aria-modal="true"
           aria-label="Cookie Preferences"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#172213]/45 backdrop-blur-xs p-4"
         >
-          <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+          <div className="surface-card w-full max-w-md rounded-3xl p-6 shadow-[0_20px_50px_rgba(23,34,19,0.18)] space-y-4">
+            <div className="flex items-center justify-between border-b border-[#D8D1BD] pb-3">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-[#047857]" />
-                <h2 className="text-sm font-bold text-[#111814]">
+                <ShieldCheck className="h-5 w-5 text-[#336021]" />
+                <h2 className="text-sm font-bold text-[#172213]">
                   Cookie & Storage Preferences
                 </h2>
               </div>
@@ -134,33 +134,33 @@ export function CookieConsent() {
                 type="button"
                 onClick={() => setShowModal(false)}
                 aria-label="Close preferences"
-                className="rounded-full p-1.5 text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+                className="rounded-full p-1.5 text-[#6C7566] hover:bg-[#ECE8DF] hover:text-[#172213] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5">
+              <div className="flex items-center justify-between rounded-2xl border border-[#336021]/30 bg-[#EBF2E7] p-3.5">
                 <div className="pr-3">
-                  <div className="font-bold text-[#111814]">
+                  <div className="font-bold text-[#172213]">
                     Essential Offline Storage
                   </div>
-                  <p className="text-[11px] text-zinc-600 mt-0.5">
+                  <p className="text-[11px] text-[#4A5544] mt-0.5">
                     Required for auth session, language, profit ledger, and QR pass.
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#047857] px-2.5 py-1 text-[10px] font-bold text-white">
+                <span className="shrink-0 rounded-full bg-[#336021] px-2.5 py-1 text-[10px] font-bold text-white">
                   Always On
                 </span>
               </div>
 
-              <label className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-[#F7F9F8] p-3.5 cursor-pointer">
+              <label className="flex items-center justify-between rounded-2xl border border-[#D8D1BD] bg-[#F4F2EF] p-3.5 cursor-pointer">
                 <div className="pr-3">
-                  <div className="font-bold text-[#111814]">
+                  <div className="font-bold text-[#172213]">
                     Optional Maps & Radar Embeds
                   </div>
-                  <p className="text-[11px] text-zinc-600 mt-0.5">
+                  <p className="text-[11px] text-[#4A5544] mt-0.5">
                     Enables live Windy satellite rain radar embeds & telemetry.
                   </p>
                 </div>
@@ -168,7 +168,7 @@ export function CookieConsent() {
                   type="checkbox"
                   checked={optionalEnabled}
                   onChange={(e) => setOptionalEnabled(e.target.checked)}
-                  className="h-4 w-4 accent-[#047857] cursor-pointer"
+                  className="h-4 w-4 accent-[#336021] cursor-pointer"
                 />
               </label>
             </div>
@@ -177,14 +177,14 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={() => saveConsent(false)}
-                className="tap-target rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 cursor-pointer"
+                className="btn-secondary tap-target rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
               >
                 Essential Only
               </button>
               <button
                 type="button"
                 onClick={() => saveConsent(optionalEnabled)}
-                className="tap-target rounded-xl bg-[#047857] px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+                className="btn-primary tap-target rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer"
               >
                 Save Preferences
               </button>

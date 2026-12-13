@@ -88,12 +88,12 @@ export function QrCameraScanner({ onClose, onDetected }: QrCameraScannerProps) {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-5 shadow-xl">
-        <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#172213]/50 backdrop-blur-xs p-4">
+      <div className="w-full max-w-md rounded-2xl border border-[#D8D1BD] bg-white p-5 shadow-[0_20px_50px_rgba(23,34,19,0.2)]">
+        <div className="flex items-center justify-between border-b border-[#D8D1BD] pb-3">
           <div className="flex items-center gap-2">
-            <Camera className="h-4 w-4 text-[#047857]" />
-            <h3 className="text-sm font-bold text-[#111814]">
+            <Camera className="h-4 w-4 text-[#336021]" />
+            <h3 className="text-sm font-bold text-[#172213]">
               {t("Scan Buyer / Seller QR", "ক্রেতা / বিক্রেতার QR স্ক্যান করুন")}
             </h3>
           </div>
@@ -101,7 +101,7 @@ export function QrCameraScanner({ onClose, onDetected }: QrCameraScannerProps) {
             type="button"
             onClick={onClose}
             aria-label="Close scanner"
-            className="rounded-full p-1.5 text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+            className="rounded-full p-1.5 text-[#6C7566] hover:bg-[#ECE8DF] hover:text-[#172213] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -110,11 +110,11 @@ export function QrCameraScanner({ onClose, onDetected }: QrCameraScannerProps) {
         <div className="mt-4">
           <div
             id={containerId}
-            className="min-h-[240px] w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950"
+            className="min-h-[240px] w-full overflow-hidden rounded-xl border border-[#D8D1BD] bg-[#172213]"
           />
           {error && (
-            <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#E68C3A]/45 bg-[#FDF2E6] p-3 text-xs text-[#9A4A0B]">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#9A4A0B]" />
               <span>{error}</span>
             </div>
           )}
@@ -130,18 +130,18 @@ export function QrCameraScanner({ onClose, onDetected }: QrCameraScannerProps) {
           className="mt-4 flex items-center gap-2"
         >
           <div className="relative flex-1">
-            <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+            <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6C7566]" />
             <input
               type="text"
               value={manualInput}
               onChange={(e) => setManualInput(e.target.value)}
               placeholder={t("Paste /id?data=... URL", "/id?data=... লিংক পেস্ট করুন")}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-3 py-2.5 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] pl-8 pr-3 py-2.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="tap-target rounded-xl bg-[#047857] px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+            className="btn-primary tap-target rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
           >
             {t("Verify", "যাচাই")}
           </button>

@@ -254,18 +254,18 @@ export function WeatherRadarPanel() {
       <div className="agro-card p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-bold text-[#111814]">
+            <h2 className="text-base font-bold text-[#172213]">
               {tr(
                 "23 West Bengal Districts · Live Telemetry",
                 "पश्चिम बंगाल के 23 जिले · लाइव मौसम",
                 "পশ্চিমবঙ্গের ২৩ জেলা · লাইভ আবহাওয়া"
               )}
             </h2>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-[#4A5544]">
               {tr(
                 "Real-time Open-Meteo metrics & Windy satellite rain radar.",
                 "रीयल-टाइम Open-Meteo और विंडी सैटेलाइट बारिश रडार।",
-                "রিয়েল-টাইম Open-Meteo তথ্য ও উইন্ডি স্যাটেলাইট বৃষ্টি রাডার।"
+                "রিয়েল-टाइম Open-Meteo তথ্য ও উইন্ডি স্যাটেলাইট বৃষ্টি রাডার।"
               )}
             </p>
           </div>
@@ -278,28 +278,28 @@ export function WeatherRadarPanel() {
                 onClick={() => setComboOpen((o) => !o)}
                 aria-expanded={comboOpen}
                 aria-label="Select West Bengal District"
-                className="tap-target flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-[#F7F9F8] px-3.5 py-2.5 text-xs font-semibold text-[#111814] hover:border-emerald-300 cursor-pointer"
+                className="tap-target flex w-full items-center justify-between gap-2 rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-semibold text-[#172213] hover:border-[#336021] cursor-pointer"
               >
                 <span className="flex items-center gap-2 truncate">
-                  <MapPin className="h-4 w-4 text-[#047857] shrink-0" />
+                  <MapPin className="h-4 w-4 text-[#336021] shrink-0" />
                   <span className="truncate">
                     {lang === "bn" ? selected.bnName : selected.name}
                   </span>
                 </span>
-                <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+                <ChevronDown className="h-4 w-4 text-[#6C7566] shrink-0" />
               </button>
 
               {comboOpen && (
-                <div className="absolute right-0 z-30 mt-2 w-full sm:w-72 rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl">
+                <div className="absolute right-0 z-30 mt-2 w-full sm:w-72 rounded-2xl border border-[#D8D1BD] bg-white p-2 shadow-[0_12px_30px_rgba(23,34,19,0.12)]">
                   <div className="relative mb-2">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6C7566]" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={tr("Search 23 districts...", "23 जिले खोजें...", "২৩টি জেলা খুঁজুন...")}
                       autoFocus
-                      className="w-full rounded-xl border border-zinc-200 bg-zinc-50 pl-8 pr-3 py-2 text-xs text-[#111814] focus:border-[#047857] focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] pl-8 pr-3 py-2 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div className="max-h-60 overflow-y-auto space-y-0.5">
@@ -312,22 +312,22 @@ export function WeatherRadarPanel() {
                           onClick={() => handleSelectDistrict(d)}
                           className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                             active
-                              ? "bg-emerald-50 font-semibold text-[#047857]"
-                              : "text-zinc-700 hover:bg-zinc-50"
+                              ? "bg-[#EBF2E7] font-semibold text-[#336021]"
+                              : "text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
                           }`}
                         >
                           <div>
                             <div>{lang === "bn" ? d.bnName : d.name}</div>
-                            <div className="text-[10px] text-zinc-400">
+                            <div className="text-[10px] text-[#6C7566]">
                               {d.region} · pH {d.phRange}
                             </div>
                           </div>
-                          {active && <Check className="h-3.5 w-3.5 text-[#047857]" />}
+                          {active && <Check className="h-3.5 w-3.5 text-[#336021]" />}
                         </button>
                       );
                     })}
                     {filteredDistricts.length === 0 && (
-                      <div className="px-3 py-4 text-center text-xs text-zinc-400">
+                      <div className="px-3 py-4 text-center text-xs text-[#6C7566]">
                         {tr("No matching district", "कोई जिला नहीं मिला", "কোনো জেলা পাওয়া যায়নি")}
                       </div>
                     )}
@@ -339,7 +339,7 @@ export function WeatherRadarPanel() {
             <button
               type="button"
               onClick={handleLocateGps}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-[#336021]/25 bg-[#EBF2E7] px-3.5 py-2.5 text-xs font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors cursor-pointer"
             >
               <LocateFixed className="h-4 w-4" />
               <span>{tr("Locate My Farm", "मेरा खेत", "আমার খামার")}</span>
@@ -351,17 +351,17 @@ export function WeatherRadarPanel() {
         <div
           className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
             sprayStatus === "safe"
-              ? "border-emerald-200 bg-emerald-50/80 text-emerald-900"
+              ? "border-[#336021]/25 bg-[#EBF2E7] text-[#336021]"
               : sprayStatus === "caution"
-                ? "border-amber-200 bg-amber-50/80 text-amber-900"
-                : "border-red-200 bg-red-50/80 text-red-900"
+                ? "border-[#E68C3A]/45 bg-[#FDF2E6] text-[#9A4A0B]"
+                : "border-[#E68C3A]/45 bg-[#FDF2E6] text-[#9A4A0B]"
           }`}
         >
           <div className="flex items-center gap-2.5">
             {sprayStatus === "safe" ? (
-              <ShieldCheck className="h-4 w-4 text-[#047857] shrink-0" />
+              <ShieldCheck className="h-4 w-4 text-[#336021] shrink-0" />
             ) : (
-              <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
+              <AlertTriangle className="h-4 w-4 text-[#9A4A0B] shrink-0" />
             )}
             <div>
               <span className="font-bold">
@@ -371,7 +371,7 @@ export function WeatherRadarPanel() {
                     ? tr("Spray with Caution", "सावधानी से छिड़काव करें", "সতর্কতার সাথে স্প্রে করুন")
                     : tr("Do Not Spray Now", "अभी छिड़काव न करें", "এখন স্প্রে করবেন না")}
               </span>
-              <span className="ml-2 text-zinc-700">
+              <span className="ml-2 text-[#4A5544]">
                 {coords.label} ({coords.lat.toFixed(2)}°N, {coords.lon.toFixed(2)}°E)
               </span>
             </div>
@@ -387,44 +387,44 @@ export function WeatherRadarPanel() {
             Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[78px] animate-pulse rounded-xl border border-zinc-200 bg-zinc-100"
+                className="h-[78px] animate-pulse rounded-xl border border-[#D8D1BD] bg-[#ECE8DF]"
               />
             ))
           ) : (
             <>
-              <div className="h-[78px] rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
-                <div className="text-[11px] font-medium text-zinc-500">
+              <div className="h-[78px] rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
+                <div className="text-[11px] font-medium text-[#4A5544]">
                   {tr("Temperature", "तापमान", "তাপমাত্রা")}
                 </div>
-                <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+                <div className="mt-1 font-mono text-2xl font-bold text-[#172213] tabular-nums">
                   {activeWeather.temp}°C
                 </div>
               </div>
-              <div className="h-[78px] rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
-                <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
-                  <Droplets className="h-3.5 w-3.5 text-sky-600" />
+              <div className="h-[78px] rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-[#4A5544]">
+                  <Droplets className="h-3.5 w-3.5 text-[#1E5668]" />
                   <span>{tr("Humidity", "नमी", "আর্দ্রতা")}</span>
                 </div>
-                <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+                <div className="mt-1 font-mono text-2xl font-bold text-[#172213] tabular-nums">
                   {activeWeather.humidity}%
                 </div>
               </div>
-              <div className="h-[78px] rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
-                <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
-                  <Wind className="h-3.5 w-3.5 text-emerald-700" />
+              <div className="h-[78px] rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-[#4A5544]">
+                  <Wind className="h-3.5 w-3.5 text-[#336021]" />
                   <span>{tr("Wind Speed", "हवा की गति", "বাতাসের গতি")}</span>
                 </div>
-                <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+                <div className="mt-1 font-mono text-2xl font-bold text-[#172213] tabular-nums">
                   {activeWeather.windSpeed}{" "}
-                  <span className="text-xs font-normal text-zinc-500">km/h</span>
+                  <span className="text-xs font-normal text-[#6C7566]">km/h</span>
                 </div>
               </div>
-              <div className="h-[78px] rounded-xl border border-zinc-200/80 bg-[#F7F9F8] p-3.5">
-                <div className="flex items-center gap-1 text-[11px] font-medium text-zinc-500">
-                  <CloudRain className="h-3.5 w-3.5 text-sky-700" />
+              <div className="h-[78px] rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
+                <div className="flex items-center gap-1 text-[11px] font-medium text-[#4A5544]">
+                  <CloudRain className="h-3.5 w-3.5 text-[#1E5668]" />
                   <span>{tr("Rain Chance", "बारिश की संभावना", "বৃষ্টির সম্ভাবনা")}</span>
                 </div>
-                <div className="mt-1 font-mono text-2xl font-bold text-[#111814] tabular-nums">
+                <div className="mt-1 font-mono text-2xl font-bold text-[#172213] tabular-nums">
                   {activeWeather.rainProb}%
                 </div>
               </div>
@@ -438,7 +438,7 @@ export function WeatherRadarPanel() {
             Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[62px] animate-pulse rounded-xl border border-zinc-200 bg-zinc-100"
+                className="h-[62px] animate-pulse rounded-xl border border-[#D8D1BD] bg-[#ECE8DF]"
               />
             ))
           ) : activeWeather.forecast3d.length > 0 ? (
@@ -447,11 +447,11 @@ export function WeatherRadarPanel() {
               return (
                 <div
                   key={day.date}
-                  className="h-[62px] flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-xs"
+                  className="h-[62px] flex items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] px-3.5 py-2.5 text-xs"
                 >
                   <div>
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-500">
-                      <CalendarDays className="h-3.5 w-3.5 text-[#047857]" />
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#4A5544]">
+                      <CalendarDays className="h-3.5 w-3.5 text-[#336021]" />
                       <span>
                         {idx === 0
                           ? tr("Today", "आज", "আজ")
@@ -460,7 +460,7 @@ export function WeatherRadarPanel() {
                             : day.date}
                       </span>
                     </div>
-                    <div className="mt-0.5 font-mono font-bold text-[#111814] tabular-nums">
+                    <div className="mt-0.5 font-mono font-bold text-[#172213] tabular-nums">
                       {day.maxTemp}° / {day.minTemp}°C
                     </div>
                   </div>
@@ -468,15 +468,15 @@ export function WeatherRadarPanel() {
                     <span
                       className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         sprayOk
-                          ? "bg-emerald-100 text-[#047857]"
-                          : "bg-amber-100 text-[#B45309]"
+                          ? "bg-[#EBF2E7] text-[#336021]"
+                          : "bg-[#FDF2E6] text-[#9A4A0B]"
                       }`}
                     >
                       {sprayOk
                         ? tr("Spray OK", "स्प्रे ठीक", "স্প্রে উপযুক্ত")
                         : tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}
                     </span>
-                    <div className="mt-0.5 font-mono text-[10px] text-zinc-500 tabular-nums">
+                    <div className="mt-0.5 font-mono text-[10px] text-[#6C7566] tabular-nums">
                       {day.rainSum} mm · {day.rainProb}%
                     </div>
                   </div>
@@ -484,7 +484,7 @@ export function WeatherRadarPanel() {
               );
             })
           ) : (
-            <div className="h-[62px] sm:col-span-3 flex items-center justify-center rounded-xl border border-zinc-200/70 bg-zinc-50 text-xs text-zinc-500">
+            <div className="h-[62px] sm:col-span-3 flex items-center justify-center rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] text-xs text-[#4A5544]">
               {tr("3-day forecast ready on live connection", "लाइव कनेक्शन पर 3-दिन का पूर्वानुमान उपलब्ध", "লাইভ সংযোগে ৩ দিনের পূর্বাভাস")}
             </div>
           )}
@@ -494,38 +494,38 @@ export function WeatherRadarPanel() {
       {/* Soil Profile + Windy Satellite Rain Radar */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="agro-card p-5 lg:col-span-4 space-y-4">
-          <h3 className="text-sm font-bold text-[#111814]">
+          <h3 className="text-sm font-bold text-[#172213]">
             {tr("District Soil & Crop Profile", "जिला मिट्टी और फसल प्रोफ़ाइल", "জেলার মাটি ও ফসল তথ্য")}
           </h3>
           <div className="space-y-2.5 text-xs">
-            <div className="flex justify-between border-b border-zinc-100 pb-2">
-              <span className="text-zinc-500">{tr("Soil Type", "मिट्टी का प्रकार", "মাটির ধরন")}</span>
-              <span className="font-semibold text-[#111814] text-right">
+            <div className="flex justify-between border-b border-[#D8D1BD]/60 pb-2">
+              <span className="text-[#6C7566]">{tr("Soil Type", "मिट्टी का प्रकार", "মাটির ধরন")}</span>
+              <span className="font-semibold text-[#172213] text-right">
                 {selected.soilType}
               </span>
             </div>
-            <div className="flex justify-between border-b border-zinc-100 pb-2">
-              <span className="text-zinc-500">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</span>
-              <span className="font-mono font-semibold text-[#111814] tabular-nums">
+            <div className="flex justify-between border-b border-[#D8D1BD]/60 pb-2">
+              <span className="text-[#6C7566]">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</span>
+              <span className="font-mono font-semibold text-[#172213] tabular-nums">
                 {selected.phRange}
               </span>
             </div>
-            <div className="flex justify-between border-b border-zinc-100 pb-2">
-              <span className="text-zinc-500">{tr("Irrigation", "सिंचाई", "সেচ ব্যবস্থা")}</span>
-              <span className="font-semibold text-[#111814] text-right">
+            <div className="flex justify-between border-b border-[#D8D1BD]/60 pb-2">
+              <span className="text-[#6C7566]">{tr("Irrigation", "सिंचाई", "সেচ ব্যবস্থা")}</span>
+              <span className="font-semibold text-[#172213] text-right">
                 {selected.irrigation}
               </span>
             </div>
           </div>
           <div>
-            <div className="text-xs font-medium text-zinc-500 mb-2">
+            <div className="text-xs font-medium text-[#6C7566] mb-2">
               {tr("Recommended Crops", "उपयुक्त फसलें", "উপযুক্ত ফসল")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {selected.recommendedCrops.map((crop) => (
                 <span
                   key={crop}
-                  className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800"
+                  className="rounded-full border border-[#336021]/25 bg-[#EBF2E7] px-2.5 py-1 text-[11px] font-medium text-[#336021]"
                 >
                   {crop}
                 </span>
@@ -535,18 +535,18 @@ export function WeatherRadarPanel() {
         </div>
 
         <div className="agro-card overflow-hidden lg:col-span-8">
-          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-3">
-            <span className="text-xs font-bold text-[#111814]">
+          <div className="flex items-center justify-between border-b border-[#D8D1BD]/60 px-5 py-3">
+            <span className="text-xs font-bold text-[#172213]">
               {tr("Windy Satellite Rain Radar", "विंडी सैटेलाइट बारिश रडार", "উইন্ডি স্যাটেলাইট বৃষ্টি রাডার")} ·{" "}
               {coords.label}
             </span>
-            <span className="text-[11px] font-mono text-emerald-700">ECMWF Live</span>
+            <span className="text-[11px] font-mono text-[#336021]">ECMWF Live</span>
           </div>
-          <div className="relative h-[340px] w-full bg-[#F7F9F8]">
+          <div className="relative h-[340px] w-full bg-[#F4F2EF]">
             {radarLoading && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#F7F9F8]/95">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-200 border-t-[#047857]" />
-                <span className="font-mono text-xs font-medium text-zinc-500">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#F4F2EF]/95">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#D8D1BD] border-t-[#336021]" />
+                <span className="font-mono text-xs font-medium text-[#4A5544]">
                   Loading Windy Radar ({coords.label})...
                 </span>
               </div>

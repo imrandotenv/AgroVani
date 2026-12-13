@@ -48,7 +48,7 @@ function MobileBottomDockInner() {
   return (
     <nav
       aria-label="Mobile Quick Navigation"
-      className="md:hidden fixed bottom-3 inset-x-3 z-40 grid grid-cols-5 items-center rounded-2xl border border-zinc-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-xl"
+      className="md:hidden fixed bottom-3 inset-x-3 z-40 grid grid-cols-5 items-center rounded-2xl border border-[#D8D1BD] bg-white/95 p-1 shadow-[0_6px_20px_rgba(23,34,19,0.1)] backdrop-blur-xl"
     >
       {items.map((item) => (
         <Link
@@ -57,8 +57,8 @@ function MobileBottomDockInner() {
           aria-current={item.active ? "page" : undefined}
           className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold transition-colors ${
             item.active
-              ? "bg-[#047857] text-white shadow-sm"
-              : "text-zinc-600 hover:text-[#111814]"
+              ? "bg-[#336021] text-white shadow-xs"
+              : "text-[#4A5544] hover:bg-[#ECE8DF]/60 hover:text-[#172213]"
           }`}
         >
           {item.icon}
