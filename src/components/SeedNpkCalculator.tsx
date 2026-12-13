@@ -391,7 +391,7 @@ export function SeedNpkCalculator() {
         {/* Link to Spend Tracker */}
         <div className="flex justify-end">
           <Link
-            href={`/workspace?tab=ledger&prefill=${prefillText}`}
+            href={`/workspace?tab=ledger&prefillType=spend&prefillAmount=${Math.max(250, estimatedFertCost)}&prefill=${prefillText}`}
             className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-[#336021]/25 bg-[#EBF2E7] px-4 py-2.5 text-xs font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors"
           >
             <span>

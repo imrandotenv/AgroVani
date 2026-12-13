@@ -141,10 +141,22 @@ export function ProfitSpendTracker() {
       setDate(todayStr);
 
       const prefill = searchParams.get("prefill");
-      if (prefill) {
-        setDescription(prefill);
-        setMode("spend");
-        setCategory("Fertilizer / NPK");
+      const prefillItem = searchParams.get("prefillItem");
+      const prefillAmount = searchParams.get("prefillAmount");
+      const prefillType = searchParams.get("prefillType");
+
+      if (prefillItem || prefill) {
+        setDescription(prefillItem || prefill || "");
+        if (prefillType === "income") {
+          setMode("income");
+          setCategory("Other Farm Income");
+        } else {
+          setMode("spend");
+          setCategory("Fertilizer / NPK");
+        }
+      }
+      if (prefillAmount && Number(prefillAmount) > 0) {
+        setAmount(String(Math.round(Number(prefillAmount))));
       }
 
       try {

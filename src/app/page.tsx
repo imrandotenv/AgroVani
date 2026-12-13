@@ -746,7 +746,7 @@ export default function HomePage() {
 
         {/* 03 / RURAL WEST BENGAL IMPACT (4-Column Editorial Stats Strip) */}
         <RevealOnScroll delayMs={90}>
-          <section className="border-t border-[#D8D1BD] pt-10 space-y-6">
+          <section id="rural-impact" className="border-t border-[#D8D1BD] pt-10 space-y-6">
             <div className="kicker-mono">03 / RURAL IMPACT</div>
             <div className="grid grid-cols-2 border-t border-b border-[#D8D1BD] lg:grid-cols-4">
               <div className="space-y-2 py-6 pr-4 lg:px-6 lg:first:pl-0">
@@ -803,7 +803,7 @@ export default function HomePage() {
 
         {/* 04 / DIGITAL TRUST AT MANDIS */}
         <RevealOnScroll delayMs={100}>
-          <section id="rural-impact">
+          <section id="digital-trust">
             <div className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all overflow-hidden p-6 sm:p-8 lg:p-10">
               <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-6 grid grid-cols-2 gap-3">

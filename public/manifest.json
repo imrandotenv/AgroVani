@@ -4,8 +4,8 @@
   "description": "Rural-first precision agriculture, 23-district live weather & radar, crop health doctor, direct mandi, and verified Buyer/Seller QR IDs for West Bengal.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F9F8",
-  "theme_color": "#047857",
+  "background_color": "#F4F2EF",
+  "theme_color": "#336021",
   "orientation": "portrait-primary",
   "icons": [
     {

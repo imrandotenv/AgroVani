@@ -379,6 +379,9 @@ export function DualAiDock() {
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const msgCounterRef = useRef(0);
+  const handleSendRef = useRef<(customText?: string, overrideAgent?: AgentId) => Promise<void>>(
+    async () => {}
+  );
 
   const nextId = (prefix: string) => {
     msgCounterRef.current += 1;
@@ -395,11 +398,18 @@ export function DualAiDock() {
       }
     });
     const onOpenAi = (e: Event) => {
-      const custom = e as CustomEvent<{ agent?: AgentId }>;
-      if (custom.detail?.agent) {
-        setActiveAgent(custom.detail.agent);
+      const custom = e as CustomEvent<{ agent?: AgentId; prompt?: string }>;
+      const requestedAgent = custom.detail?.agent;
+      if (requestedAgent) {
+        setActiveAgent(requestedAgent);
       }
       setIsOpen(true);
+      if (custom.detail?.prompt) {
+        const promptText = custom.detail.prompt;
+        window.setTimeout(() => {
+          void handleSendRef.current(promptText, requestedAgent);
+        }, 0);
+      }
     };
 
     window.addEventListener("agronova:open-ai", onOpenAi);
@@ -427,14 +437,14 @@ export function DualAiDock() {
     window.speechSynthesis.speak(utter);
   };
 
-  const handleSend = async (customText?: string) => {
+  const handleSend = async (customText?: string, overrideAgent?: AgentId) => {
     const text = (customText ?? input).trim();
     if (!text) return;
     if (!customText) setInput("");
 
-    let targetAgent = activeAgent;
-    const localPreview = generateLocalReply(activeAgent, text, lang);
-    if (localPreview.resolvedAgent !== activeAgent) {
+    let targetAgent = overrideAgent ?? activeAgent;
+    const localPreview = generateLocalReply(targetAgent, text, lang);
+    if (localPreview.resolvedAgent !== targetAgent) {
       targetAgent = localPreview.resolvedAgent;
       setActiveAgent(targetAgent);
     }
@@ -506,10 +516,21 @@ export function DualAiDock() {
     setSending(false);
 
     if (navTarget) {
-      expectedNavRef.current = navTarget;
-      router.push(navTarget);
+      const targetUrl = new URL(navTarget, window.location.origin);
+      const curParams = new URLSearchParams(window.location.search);
+      const alreadyOnTarget =
+        window.location.pathname === targetUrl.pathname &&
+        targetUrl.searchParams.get("tab") === curParams.get("tab");
+      if (!alreadyOnTarget) {
+        expectedNavRef.current = navTarget;
+        router.push(navTarget);
+      }
     }
   };
+
+  useEffect(() => {
+    handleSendRef.current = handleSend;
+  });
 
   const handleVoiceInput = () => {
     if (typeof window === "undefined") return;
