@@ -473,7 +473,7 @@ export function SmartCropAdvisor() {
         {/* Left Bento Card: My Crop Profile */}
         <form
           onSubmit={handleGeneratePlan}
-          className="agro-card p-5 sm:p-6 lg:col-span-5 space-y-4"
+          className="agro-card p-4 sm:p-6 lg:col-span-5 space-y-4"
         >
           <div className="flex items-start justify-between gap-3">
             <div>

@@ -190,7 +190,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
   };
 
   return (
-    <div className="agro-card h-full flex flex-col justify-between p-6 space-y-4">
+    <div className="agro-card h-full flex flex-col justify-between p-4 sm:p-6 space-y-4">
       <div>
         <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
           <Camera className="h-4 w-4 text-[#336021]" />
@@ -206,22 +206,22 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
       </div>
 
       {/* Primary Action Buttons */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
         {!streaming ? (
           <button
             type="button"
             onClick={() => startCamera(cameraFacing)}
-            className="btn-primary tap-target inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
+            className="btn-primary tap-target w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
           >
             <Camera className="h-4 w-4" />
             <span>{tr("Open Live Camera", "लाइव कैमरा खोलें", "লাইভ ক্যামেরা খুলুন")}</span>
           </button>
         ) : (
-          <>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={handleCaptureLeaf}
-              className="btn-primary tap-target inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
+              className="btn-primary tap-target inline-flex flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
             >
               <Camera className="h-3.5 w-3.5" />
               <span>{tr("Capture Leaf", "फोटो लें", "ছবি তুলুন")}</span>
@@ -229,42 +229,46 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             <button
               type="button"
               onClick={handleSwitchCamera}
-              className="btn-secondary tap-target inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer"
+              className="btn-secondary tap-target inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>{tr("Switch Camera (Front/Rear)", "कैमरा बदलें", "ক্যামেরা বদলান")}</span>
+              <span>{tr("Switch Camera", "कैमरा बदलें", "ক্যামেরা বদলান")}</span>
             </button>
             <button
               type="button"
               onClick={stopAllTracks}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-[#9E2A2B]/30 bg-[#FBECEB] px-3 py-2.5 text-xs font-semibold text-[#9E2A2B] hover:bg-[#9E2A2B] hover:text-white transition-colors cursor-pointer"
+              className="tap-target inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#9E2A2B]/30 bg-[#FBECEB] px-3 py-2.5 text-xs font-semibold text-[#9E2A2B] hover:bg-[#9E2A2B] hover:text-white transition-colors cursor-pointer"
             >
               <StopCircle className="h-3.5 w-3.5" />
-              <span>{tr("Stop Camera", "बंद करें", "বন্ধ করুন")}</span>
+              <span>{tr("Stop", "बंद करें", "বন্ধ করুন")}</span>
             </button>
-          </>
+          </div>
         )}
 
-        <label className="btn-secondary tap-target inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer">
-          <Upload className="h-4 w-4 text-[#336021]" />
-          <span>{tr("Upload Leaf Photo", "पत्ती फोटो अपलोड", "পাতার ছবি আপলোড")}</span>
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFileUpload}
-            className="hidden"
-          />
-        </label>
+        <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+          <label className="btn-secondary tap-target inline-flex items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 py-2.5 text-xs font-semibold whitespace-nowrap cursor-pointer">
+            <Upload className="h-4 w-4 text-[#336021] shrink-0" />
+            <span className="sm:hidden">{tr("Upload Leaf", "फोटो अपलोड", "পাতা আপলোড")}</span>
+            <span className="hidden sm:inline">{tr("Upload Leaf Photo", "पत्ती फोटो अपलोड", "পাতার ছবি আপলোড")}</span>
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+          </label>
 
-        <button
-          type="button"
-          onClick={handleSampleLeaf}
-          className="btn-harvest tap-target inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold cursor-pointer"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>{tr("Try Sample Paddy Leaf", "नमूना धान पत्ती जांचें", "নমুনা ধান পাতা")}</span>
-        </button>
+          <button
+            type="button"
+            onClick={handleSampleLeaf}
+            className="btn-harvest tap-target inline-flex items-center justify-center gap-1.5 rounded-xl px-3 sm:px-3.5 py-2.5 text-xs font-bold whitespace-nowrap cursor-pointer"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span className="sm:hidden">{tr("Sample Leaf", "नमूना पत्ती", "নমুনা পাতা")}</span>
+            <span className="hidden sm:inline">{tr("Try Sample Paddy Leaf", "नमूना धान पत्ती जांचें", "নমুনা ধান পাতা")}</span>
+          </button>
+        </div>
       </div>
 
       {/* Dashed Daylight Capture Guide (when idle) */}

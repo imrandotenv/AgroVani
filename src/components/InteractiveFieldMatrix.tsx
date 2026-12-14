@@ -222,9 +222,9 @@ export function InteractiveFieldMatrix() {
   ];
 
   return (
-    <div className="agro-card border-[#D8D1BD] bg-white p-6 sm:p-8 space-y-6">
+    <div className="agro-card border-[#D8D1BD] bg-white p-4 sm:p-8 space-y-4 sm:space-y-6">
       {/* Header & Interactive Factor Toggle Chips */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <ScrollReveal preset="mask-up">
             <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
@@ -282,14 +282,14 @@ export function InteractiveFieldMatrix() {
         <table className="w-full min-w-[680px] text-left text-xs">
           <thead className="bg-[#ECE8DF]">
             <tr className="border-b border-[#D8D1BD] text-[#4A5544]">
-              <th className="sticky left-0 z-10 bg-[#ECE8DF] py-3 pl-4 pr-3 font-semibold">{tr("District", "जिला", "জেলা")}</th>
-              <th className="py-3 font-semibold">{tr("Primary Crop", "मुख्य फसल", "প্রধান ফসল")}</th>
-              <th className="py-3 font-semibold">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</th>
-              <th className="py-3 font-semibold">{tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}</th>
-              <th className="py-3 font-semibold text-right">
+              <th className="sticky left-0 z-10 bg-[#ECE8DF] py-3 pl-4 pr-3 font-semibold whitespace-nowrap">{tr("District", "जिला", "জেলা")}</th>
+              <th className="py-3 font-semibold whitespace-nowrap">{tr("Primary Crop", "मुख्य फसल", "প্রধান ফসল")}</th>
+              <th className="py-3 font-semibold whitespace-nowrap">{tr("Soil pH", "मिट्टी pH", "মাটির pH")}</th>
+              <th className="py-3 font-semibold whitespace-nowrap">{tr("Rain Risk", "बारिश जोखिम", "বৃষ্টির ঝুঁকি")}</th>
+              <th className="py-3 font-semibold text-right whitespace-nowrap">
                 {tr("Mandi (₹/Qtl)", "मंडी (₹/क्विं.)", "মান্ডি (₹/কুই.)")}
               </th>
-              <th className="py-3 pl-6 pr-4 font-semibold w-48">
+              <th className="py-3 pl-6 pr-4 font-semibold w-48 whitespace-nowrap">
                 {tr("Field Readiness", "खेत की तैयारी", "মাঠের প্রস্তুতি")}
               </th>
             </tr>
@@ -314,20 +314,20 @@ export function InteractiveFieldMatrix() {
                   }}
                   className="group cursor-pointer hover:bg-[#F4F8F2] transition-all duration-300"
                 >
-                  <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F4F8F2] py-3.5 pl-4 pr-3 font-bold text-[#172213] transition-colors">
+                  <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F4F8F2] py-3.5 pl-4 pr-3 font-bold text-[#172213] whitespace-nowrap transition-colors">
                     <span className="inline-flex items-center gap-1.5 group-hover:text-[#336021]">
                       <span>{lang === "bn" ? row.bnName : row.name}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </span>
                   </td>
-                  <td className="py-3.5 text-[#4A5544]">{row.primaryCrop}</td>
-                  <td className="py-3.5 font-mono text-[#172213] tabular-nums">
+                  <td className="py-3.5 text-[#4A5544] whitespace-nowrap">{row.primaryCrop}</td>
+                  <td className="py-3.5 font-mono text-[#172213] tabular-nums whitespace-nowrap">
                     {row.soilPh}
                   </td>
-                  <td className={`py-3.5 font-medium ${isCaution ? "text-[#9A4A0B]" : "text-[#4A5544]"}`}>
+                  <td className={`py-3.5 font-medium whitespace-nowrap ${isCaution ? "text-[#9A4A0B]" : "text-[#4A5544]"}`}>
                     {row.rainRisk}
                   </td>
-                  <td className="num-inr py-3.5 text-right font-bold text-[#172213]">
+                  <td className="num-inr py-3.5 text-right font-bold text-[#172213] whitespace-nowrap">
                     ₹{row.mandiRate.toLocaleString("en-IN")}
                   </td>
                   <td className="py-3.5 pl-6 pr-4">

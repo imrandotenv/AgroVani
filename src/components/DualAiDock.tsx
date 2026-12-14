@@ -378,10 +378,16 @@ export function DualAiDock() {
       }
     };
 
+    const onToggleAi = () => {
+      setIsOpen((v) => !v);
+    };
+
     window.addEventListener("agronova:open-ai", onOpenAi);
+    window.addEventListener("agronova:toggle-ai", onToggleAi);
     return () => {
       cancelAnimationFrame(id);
       window.removeEventListener("agronova:open-ai", onOpenAi);
+      window.removeEventListener("agronova:toggle-ai", onToggleAi);
     };
   }, []);
 
@@ -534,18 +540,18 @@ export function DualAiDock() {
           onExternalNav={() => setIsOpen(false)}
         />
       </Suspense>
-      {/* ONE Single Sleek Floating Button */}
+      {/* ONE Single Sleek Floating Button (Desktop/Tablet only; mobile uses Center Dock Action) */}
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         aria-label="Open Agro AI Assistant"
-        className="fixed bottom-20 right-4 z-50 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#336021] text-white ring-1 ring-[#172213]/10 shadow-[0_8px_24px_rgba(23,34,19,0.18)] hover:bg-[#274B18] transition-colors cursor-pointer md:bottom-5 md:right-5 md:h-auto md:w-auto md:gap-2 md:px-4 md:py-2.5"
+        className="hidden md:flex fixed bottom-5 right-5 z-50 items-center justify-center gap-2 rounded-full bg-[#336021] px-4 py-2.5 text-white ring-1 ring-[#172213]/10 shadow-[0_8px_24px_rgba(23,34,19,0.18)] hover:bg-[#274B18] transition-colors cursor-pointer"
       >
         <span className="relative flex items-center justify-center">
-          <Sparkles className="h-5 w-5 md:h-4 md:w-4 text-white" />
+          <Sparkles className="h-4 w-4 text-white" />
           <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#E68C3A] ring-2 ring-[#336021] animate-pulse" />
         </span>
-        <span className="hidden md:inline text-xs font-semibold text-white">
+        <span className="text-xs font-semibold text-white">
           Agro AI
         </span>
       </button>
@@ -555,7 +561,7 @@ export function DualAiDock() {
         <div
           role="dialog"
           aria-label="Agro AI Unified Assistant"
-          className="fixed inset-x-3 bottom-20 z-50 flex max-h-[72dvh] flex-col rounded-3xl border border-[#D8D1BD] bg-white shadow-[0_20px_50px_rgba(23,34,19,0.18)] md:inset-x-auto md:bottom-20 md:right-5 md:w-full md:max-w-sm overflow-hidden"
+          className="fixed inset-x-2 bottom-20 z-50 flex max-h-[75dvh] flex-col rounded-2xl border border-[#D8D1BD] bg-white shadow-2xl md:inset-x-auto md:bottom-20 md:right-5 md:w-full md:max-w-sm md:rounded-3xl overflow-hidden"
         >
           {/* Drawer Header */}
           <div className="flex items-center justify-between bg-[#336021] px-4 py-3 text-white">

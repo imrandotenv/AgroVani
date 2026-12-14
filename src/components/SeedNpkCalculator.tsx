@@ -102,7 +102,7 @@ export function SeedNpkCalculator() {
       {/* Left Bento Card: Input Controls */}
       <form
         onSubmit={handleCalculate}
-        className="agro-card p-6 lg:col-span-5 space-y-5"
+        className="agro-card p-4 sm:p-6 lg:col-span-5 space-y-5"
       >
         <div className="space-y-5">
           <div>

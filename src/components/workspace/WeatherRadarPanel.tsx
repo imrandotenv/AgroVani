@@ -262,7 +262,7 @@ export function WeatherRadarPanel() {
   return (
     <div className="space-y-5">
       {/* Top Bar: Custom Searchable 23-District Combobox + GPS Button */}
-      <div className="bg-white border border-[#D8D1BD] rounded-2xl shadow-[0_1px_2px_rgba(23,34,19,0.04)] p-5 space-y-4">
+      <div className="bg-white border border-[#D8D1BD] rounded-2xl shadow-[0_1px_2px_rgba(23,34,19,0.04)] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-[#172213]">
@@ -281,15 +281,15 @@ export function WeatherRadarPanel() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             {/* Custom Searchable Combobox (ZERO native <select>) */}
-            <div ref={comboRef} className="relative w-full sm:w-64">
+            <div ref={comboRef} className="relative flex-1 min-w-0 sm:w-64 sm:flex-initial">
               <button
                 type="button"
                 onClick={() => setComboOpen((o) => !o)}
                 aria-expanded={comboOpen}
                 aria-label="Select West Bengal District"
-                className="tap-target flex w-full items-center justify-between gap-2 rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-semibold text-[#172213] hover:border-[#336021] cursor-pointer"
+                className="tap-target flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-semibold text-[#172213] hover:border-[#336021] cursor-pointer"
               >
                 <span className="flex items-center gap-2 truncate">
                   <MapPin className="h-4 w-4 text-[#336021] shrink-0" />
@@ -350,10 +350,11 @@ export function WeatherRadarPanel() {
             <button
               type="button"
               onClick={handleLocateGps}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-[#336021]/25 bg-[#EBF2E7] px-3.5 py-2.5 text-xs font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors cursor-pointer"
+              className="tap-target shrink-0 inline-flex h-11 items-center gap-1.5 rounded-xl border border-[#336021]/25 bg-[#EBF2E7] px-3.5 py-2.5 text-xs font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
             >
-              <LocateFixed className="h-4 w-4" />
-              <span>{tr("Locate My Farm", "मेरा खेत", "আমার খামার")}</span>
+              <LocateFixed className="h-4 w-4 shrink-0" />
+              <span className="sm:hidden">{tr("Locate", "लोकेट", "লোকেট")}</span>
+              <span className="hidden sm:inline">{tr("Locate My Farm", "मेरा खेत", "আমার খামার")}</span>
             </button>
           </div>
         </div>

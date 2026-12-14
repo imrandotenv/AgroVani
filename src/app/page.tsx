@@ -184,7 +184,7 @@ export default function HomePage() {
           };
 
   return (
-    <div className="bg-[#F4F2EF] pb-28 md:pb-24">
+    <div className="bg-[#F4F2EF] pb-24">
       {/* HERO SECTION WITH REAL 3D WEST BENGAL MAP + FLOATING TELEMETRY HUD */}
       <section
         onClick={handleHeroClick}
@@ -348,29 +348,29 @@ export default function HomePage() {
               </div>
 
               {/* 3-Stat Trust Strip */}
-              <div className="grid grid-cols-3 gap-4 border-t border-[#D8D1BD] pt-5">
-                <div>
-                  <div className="num-inr text-xl font-bold text-[#172213]">
+              <div className="grid grid-cols-3 gap-2 border-t border-[#D8D1BD] pt-4">
+                <div className="rounded-xl border border-[#D8D1BD]/80 bg-white/75 px-2.5 py-2 sm:border-0 sm:bg-transparent sm:p-0">
+                  <div className="num-inr text-lg sm:text-xl font-bold text-[#172213]">
                     23
                   </div>
-                  <div className="text-xs text-[#4A5544]">
+                  <div className="text-[11px] sm:text-xs text-[#4A5544] whitespace-nowrap">
                     {tr("WB Districts", "बंगाल के जिले", "পশ্চিমবঙ্গ জেলা")}
                   </div>
                 </div>
-                <div>
-                  <div className="num-inr text-xl font-bold text-[#336021]">
+                <div className="rounded-xl border border-[#D8D1BD]/80 bg-white/75 px-2.5 py-2 sm:border-0 sm:bg-transparent sm:p-0">
+                  <div className="num-inr text-lg sm:text-xl font-bold text-[#336021]">
                     0%
                   </div>
-                  <div className="text-xs text-[#4A5544]">
-                    {tr("FPO Commission", "FPO कमीशन", "FPO কমিশন")}
+                  <div className="text-[11px] sm:text-xs text-[#4A5544] whitespace-nowrap">
+                    {tr("Commission", "कमीशन", "কমিশন")}
                   </div>
                 </div>
-                <div>
-                  <div className="font-mono text-base sm:text-xl font-bold text-[#9A4A0B]">
-                    EN · हिं · বাং
+                <div className="rounded-xl border border-[#D8D1BD]/80 bg-white/75 px-2.5 py-2 sm:border-0 sm:bg-transparent sm:p-0">
+                  <div className="num-inr text-lg sm:text-xl font-bold text-[#9A4A0B]">
+                    3
                   </div>
-                  <div className="text-xs text-[#4A5544]">
-                    {tr("Voice AI Support", "वॉइस AI सहायता", "ভয়েস AI সহায়তা")}
+                  <div className="font-mono text-[11px] font-semibold text-[#4A5544] whitespace-nowrap">
+                    EN · हिं · বাং
                   </div>
                 </div>
               </div>
@@ -475,29 +475,29 @@ export default function HomePage() {
             </div>
 
             {/* Action Row: Mobile Explore Toggle + Direct District Workspace Link */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <div className="grid grid-cols-2 gap-2 pt-0.5 lg:flex lg:items-center lg:justify-between">
               <button
                 type="button"
                 onClick={() => setExplore3d((prev) => !prev)}
-                className="lg:hidden inline-flex items-center gap-1.5 rounded-xl border border-[#D8D1BD] bg-[#ECE8DF] px-3 py-2 text-[11px] font-semibold text-[#172213] hover:border-[#336021]/60 cursor-pointer"
+                className="lg:hidden tap-target inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D8D1BD] bg-[#ECE8DF] px-3 py-2 text-[13px] font-semibold text-[#172213] hover:border-[#336021]/60 whitespace-nowrap cursor-pointer"
               >
-                <Compass className="h-3.5 w-3.5 text-[#336021]" />
+                <Compass className="h-3.5 w-3.5 text-[#336021] shrink-0" />
                 <span>
                   {explore3d
-                    ? tr("Exit Full 3D Map", "3D मैप बंद करें", "3D ম্যাপ বন্ধ করুন")
-                    : tr("Explore Full 3D Map", "पूरा 3D नक्शा देखें", "সম্পূর্ণ 3D ম্যাপ")}
+                    ? tr("Exit 3D", "3D बंद", "3D বন্ধ")
+                    : tr("Explore 3D", "3D नक्शा", "3D ম্যাপ")}
                 </span>
               </button>
 
               <Link
                 href={`/workspace?tab=overview&district=${activeDistrictObj.id}`}
                 onClick={() => saveActiveDistrictId(activeDistrictObj.id)}
-                className="btn-primary tap-target inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-xs"
+                className="btn-primary tap-target inline-flex lg:flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold shadow-xs whitespace-nowrap"
               >
                 <span>
-                  {tr("Open District Workspace", "जिला वर्कस्पेस खोलें", "জেলা ওয়ার্কস্পেস খুলুন")}
+                  {tr("Open Workspace", "वर्कस्पेस खोलें", "ওয়ার্কস্পেস")}
                 </span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </Link>
             </div>
           </div>
@@ -514,7 +514,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12 pt-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 md:space-y-12 pt-8 md:pt-10">
         {/* 01 / FIVE FARMER TOOLS (12-Column Asymmetric Bento Grid) */}
         <section id="tools" className="space-y-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -771,7 +771,7 @@ export default function HomePage() {
               </div>
             </ScrollReveal>
 
-            {/* Medium Tile (col-span-4): Dual Voice AI Agents */}
+            {/* Medium Tile (col-span-4): Unified Agro AI */}
             <ScrollReveal preset="card-rise" delayMs={320} className="lg:col-span-4 flex">
               <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-5">
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
@@ -780,13 +780,13 @@ export default function HomePage() {
                     <Mic className="h-5 w-5" />
                   </span>
                   <h3 className="text-base font-bold text-[#172213]">
-                    {tr("Dual Voice AI: Sathi & Vai", "दोहरा वॉइस AI: साथी और भाई", "দ্বৈত ভয়েস AI: সাথী ও ভাই")}
+                    {tr("Unified Agro AI", "एकीकृत एग्रो AI", "ইউনিফাইড অ্যাগ্রো AI")}
                   </h3>
                   <p className="text-xs text-[#4A5544] leading-relaxed line-clamp-2">
                     {tr(
-                      "Speak in English, Hindi, or Bengali. Agro Sathi handles crops & weather; Agro Vai handles mandi & schemes.",
-                      "हिन्दी, बांग्ला या अंग्रेजी में बोलें। एग्रो साथी फसल और एग्रो भाई मंडी व योजनाएं संभालता है।",
-                      "বাংলা, हिन्दी বা ইংরেজিতে কথা বলুন। অ্যাগ্রো সাথী ফসল ও অ্যাগ্রো ভাই মান্ডি সামলায়।"
+                      "Ask anything about crops, weather, Bigha NPK, or mandi rates by voice or text in EN, हिन्दी, and বাংলা.",
+                      "फसल, मौसम, बीघा NPK या मंडी भाव के बारे में EN, हिन्दी और বাংলা में बोलकर या लिखकर पूछें।",
+                      "ফসল, আবহাওয়া, বিঘা NPK বা মান্ডি দর সম্পর্কে EN, हिन्दी ও বাংলায় ভয়েস বা টেক্সটে জিজ্ঞাসা করুন।"
                     )}
                   </p>
                 </div>
@@ -794,28 +794,11 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent("agronova:open-ai", {
-                          detail: { agent: "sathi" },
-                        })
-                      )
+                      window.dispatchEvent(new CustomEvent("agronova:open-ai"))
                     }
-                    className="rounded-lg border border-[#D8D1BD] bg-[#EBF2E7] px-3 py-1.5 text-[11px] font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors cursor-pointer"
+                    className="rounded-lg border border-[#336021]/30 bg-[#EBF2E7] px-3.5 py-2 text-xs font-semibold text-[#336021] hover:bg-[#336021] hover:text-white transition-colors cursor-pointer"
                   >
-                    Agro Sathi
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      window.dispatchEvent(
-                        new CustomEvent("agronova:open-ai", {
-                          detail: { agent: "vai" },
-                        })
-                      )
-                    }
-                    className="rounded-lg border border-[#E68C3A]/50 bg-[#FDF2E6] px-3 py-1.5 text-[11px] font-bold text-[#9A4A0B] hover:bg-[#E68C3A] hover:text-[#172213] transition-colors cursor-pointer"
-                  >
-                    Agro Vai
+                    {tr("Ask Agro AI", "एग्रो AI से पूछें", "অ্যাগ্রো AI-কে জিজ্ঞাসা করুন")}
                   </button>
                 </div>
               </div>
@@ -837,11 +820,10 @@ export default function HomePage() {
             <div className="kicker-mono">03 / RURAL IMPACT</div>
           </ScrollReveal>
           <div className="grid grid-cols-2 border-t border-b border-[#D8D1BD] lg:grid-cols-4">
-            <div className="space-y-2 py-6 pr-4 lg:px-6 lg:first:pl-0">
+            <div className="space-y-2 py-5 sm:py-6 pr-4 lg:px-6 lg:first:pl-0">
               <ScrollReveal
                 preset="count-up"
                 targetValue={23}
-                suffix="."
                 className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]"
               />
               <p className="text-xs leading-relaxed text-[#4A5544]">
@@ -852,11 +834,10 @@ export default function HomePage() {
                 )}
               </p>
             </div>
-            <div className="space-y-2 border-l border-[#D8D1BD] py-6 pl-4 lg:px-6">
+            <div className="space-y-2 border-l border-[#D8D1BD] py-5 sm:py-6 pl-4 lg:px-6">
               <ScrollReveal
                 preset="count-up"
                 targetValue={7}
-                suffix="."
                 className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]"
               />
               <p className="text-xs leading-relaxed text-[#4A5544]">
@@ -867,7 +848,7 @@ export default function HomePage() {
                 )}
               </p>
             </div>
-            <div className="space-y-2 border-t border-[#D8D1BD] py-6 pr-4 lg:border-t-0 lg:border-l lg:px-6">
+            <div className="space-y-2 border-t border-[#D8D1BD] py-5 sm:py-6 pr-4 lg:border-t-0 lg:border-l lg:px-6">
               <ScrollReveal
                 preset="count-up"
                 targetValue={0}
@@ -882,11 +863,10 @@ export default function HomePage() {
                 )}
               </p>
             </div>
-            <div className="space-y-2 border-t border-l border-[#D8D1BD] py-6 pl-4 lg:border-t-0 lg:px-6 lg:last:pr-0">
+            <div className="space-y-2 border-t border-l border-[#D8D1BD] py-5 sm:py-6 pl-4 lg:border-t-0 lg:px-6 lg:last:pr-0">
               <ScrollReveal
                 preset="count-up"
                 targetValue={3}
-                suffix="."
                 className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]"
               />
               <p className="text-xs leading-relaxed text-[#4A5544]">
@@ -962,7 +942,7 @@ export default function HomePage() {
                             : "Buyer Pass (AN-BYR-WB)"}
                         </span>
                       </div>
-                      <div className="mt-0.5 text-sm font-bold text-[#172213]">
+                      <div className="mt-0.5 text-sm font-bold text-[#172213] capitalize">
                         {identity.name}
                       </div>
                       <div className="font-mono text-xs text-[#6C7566] tabular-nums">
