@@ -61,22 +61,25 @@ function useTopNavItems(): NavItem[] {
   ];
 }
 
-function DesktopLeftNav() {
+const BENTO_TILE_CLS =
+  "pointer-events-auto h-12 sm:h-14 rounded-2xl border border-[#D8D1BD] bg-[#FAF9F6]/92 backdrop-blur-md shadow-[0_2px_8px_rgba(23,34,19,0.04)]";
+
+function DesktopBentoNav() {
   const items = useTopNavItems();
   return (
     <nav
       aria-label="Primary Navigation"
-      className="hidden lg:flex items-center gap-1 whitespace-nowrap shrink-0"
+      className={`hidden lg:flex lg:justify-self-center items-center gap-1 px-1.5 whitespace-nowrap shrink-0 ${BENTO_TILE_CLS}`}
     >
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          className={`h-9 px-3 rounded-lg text-[14px] whitespace-nowrap flex items-center transition-colors ${
+          className={`px-3.5 py-2 rounded-xl text-[13.5px] whitespace-nowrap flex items-center transition-colors ${
             item.active
               ? "bg-[#EBF2E7] text-[#336021] font-semibold"
-              : "text-[#4A5544] font-medium hover:text-[#172213] hover:bg-[#ECE8DF]/70"
+              : "text-[#172213]/75 font-medium hover:text-[#172213] hover:bg-[#172213]/[0.04]"
           }`}
         >
           <span>{item.label}</span>
@@ -144,7 +147,7 @@ function MobileSlideMenu({ onClose }: { onClose: () => void }) {
   const verifyIdItem = items[3];
 
   return (
-    <div className="lg:hidden absolute top-full left-0 right-0 z-50 max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-b border-[#D8D1BD] bg-[#F4F2EF] px-4 py-3 shadow-2xl">
+    <div className="pointer-events-auto lg:hidden absolute top-full left-3 right-3 z-50 max-h-[calc(100dvh-76px)] overflow-y-auto rounded-2xl border border-[#E2DFD5] bg-[#FAF9F5] p-3 shadow-[0_14px_38px_rgba(26,28,24,0.14)]">
       <div className="flex flex-col gap-2">
         <Link
           href={homeItem.href}
@@ -319,8 +322,6 @@ export function TopBar() {
   } = useIdentity();
 
   const [hidden, setHidden] = useState(false);
-  const [scrollPct, setScrollPct] = useState(0);
-  const [showProgress, setShowProgress] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
 
@@ -335,21 +336,6 @@ export function TopBar() {
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
     scrollAnchorYRef.current = window.scrollY;
-
-    const syncScrollMetrics = (currentY: number) => {
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const pct =
-        maxScroll > 20 && currentY > 4
-          ? Math.min(100, Math.max(0, Math.round((currentY / maxScroll) * 100)))
-          : 0;
-      setScrollPct(pct);
-      setShowProgress(currentY >= 24 && maxScroll > 20);
-    };
-
-    const initRaf = window.requestAnimationFrame(() => {
-      syncScrollMetrics(window.scrollY);
-    });
 
     const handleScroll = () => {
       if (pauseTimerRef.current) {
@@ -378,8 +364,6 @@ export function TopBar() {
 
         const dirDelta = currentY - scrollAnchorYRef.current;
 
-        syncScrollMetrics(currentY);
-
         if (currentY < 48 || dirDelta < -4) {
           setHidden(false);
           scrollAnchorYRef.current = currentY;
@@ -400,7 +384,6 @@ export function TopBar() {
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(initRaf);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("mousemove", handleMouseMove);
       if (rafIdRef.current !== null) {
@@ -464,37 +447,34 @@ export function TopBar() {
       )}
       <header
         ref={headerRef}
-        className={`fixed top-0 inset-x-0 z-50 h-16 border-b border-[#D8D1BD] bg-[#F4F2EF]/95 backdrop-blur-md transition-transform duration-300 ease-out ${
+        className={`sticky top-0 z-50 pointer-events-none transition-transform duration-300 ease-out ${
           isHeaderVisible ? "translate-y-0" : "-translate-y-full"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
-          {/* Left Group: Brand + Divider + 4 Uniform Nav Links */}
-          <div className="flex items-center gap-2 lg:gap-6 shrink-0">
-            <Link
-              href="/"
-              className="flex items-center gap-2 shrink-0 whitespace-nowrap focus:outline-none"
-            >
-              <AgroNovaLogo size={30} className="h-[30px] w-[30px] sm:h-8 sm:w-8 shrink-0" />
-              <div className="flex flex-col leading-none">
-                <span className="text-[15px] font-bold tracking-tight text-[#172213] whitespace-nowrap">
-                  Agro Nova
-                </span>
-                <span className="hidden min-[380px]:inline text-[9.5px] font-medium uppercase tracking-wider text-[#336021] whitespace-nowrap">
-                  Seed to Sale
-                </span>
-              </div>
-            </Link>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-2 min-[380px]:px-3 pt-2.5 pb-1 sm:px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-2.5 lg:px-8">
+          {/* Cell 1: Brand Bento Tile (Left) */}
+          <Link
+            href="/"
+            className={`${BENTO_TILE_CLS} lg:justify-self-start flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3.5 shrink-0 whitespace-nowrap focus:outline-none hover:border-[#336021]/40 transition-colors`}
+          >
+            <AgroNovaLogo size={32} className="h-[26px] w-[26px] sm:h-8 sm:w-8 shrink-0" />
+            <div className="flex flex-col leading-none">
+              <span className="font-display text-[13px] sm:text-[15px] font-bold tracking-tight text-[#172213] whitespace-nowrap">
+                Agro Nova
+              </span>
+              <span className="hidden min-[400px]:inline text-[9.5px] font-semibold uppercase tracking-wider text-[#336021] whitespace-nowrap">
+                Seed to Sale
+              </span>
+            </div>
+          </Link>
 
-            <span aria-hidden="true" className="hidden lg:block h-5 w-px bg-[#D8D1BD] shrink-0" />
+          {/* Cell 2: Navigation Bento Tile (Centered on lg+) */}
+          <DesktopBentoNav />
 
-            <DesktopLeftNav />
-          </div>
-
-          {/* Right Group: Equal h-9 Controls */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Borderless Ghost Language Selector */}
-            <div ref={langPopoverRef} className="relative">
+          {/* Right Group: Cell 3 (Language) + Cell 4 (Account & QR / Auth) + Mobile Menu Tile */}
+          <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0 lg:justify-self-end">
+            {/* Cell 3: Language Bento Tile */}
+            <div ref={langPopoverRef} className="relative pointer-events-auto">
               <button
                 type="button"
                 onClick={() => {
@@ -504,18 +484,18 @@ export function TopBar() {
                 aria-label="Language Selector"
                 aria-expanded={langOpen}
                 aria-haspopup="menu"
-                className="flex h-9 items-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-2.5 text-[12px] sm:text-[13px] font-medium text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213] transition-colors whitespace-nowrap cursor-pointer"
+                className={`${BENTO_TILE_CLS} flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#172213]/[0.04] transition-colors whitespace-nowrap cursor-pointer`}
               >
                 <Globe className="h-3.5 w-3.5 text-[#336021] shrink-0" />
                 <span>{currentLangChoice.shortCode}</span>
-                <ChevronDown className="hidden sm:inline h-3 w-3 text-[#4A5544] shrink-0" />
+                <ChevronDown className="hidden sm:inline h-3.5 w-3.5 text-[#4A5544] shrink-0" />
               </button>
 
               {langOpen && (
                 <div
                   role="menu"
                   aria-label="Choose Language"
-                  className="absolute right-0 top-full mt-2 w-44 rounded-2xl border border-[#D8D1BD] bg-white p-1.5 shadow-[0_12px_30px_rgba(23,34,19,0.1)]"
+                  className="absolute right-0 top-full mt-2 w-44 rounded-2xl border border-[#D8D1BD] bg-[#FAF9F6] p-1.5 shadow-[0_12px_30px_rgba(23,34,19,0.12)]"
                 >
                   {LANGUAGE_CHOICES.map((opt) => {
                     const selected = opt.code === lang;
@@ -532,7 +512,7 @@ export function TopBar() {
                         className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${
                           selected
                             ? "bg-[#EBF2E7] text-[#336021] font-semibold"
-                            : "text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
+                            : "text-[#4A5544] hover:bg-[#172213]/[0.04] hover:text-[#172213]"
                         }`}
                       >
                         <span>{opt.label}</span>
@@ -544,41 +524,54 @@ export function TopBar() {
               )}
             </div>
 
+            {/* Cell 4: Account & QR Bento Tile (or Auth Tile) */}
             {isLoaded && isAuthenticated ? (
-              <button
-                type="button"
-                onClick={() => setIsIdModalOpen(true)}
-                aria-label="Open Account and QR Pass"
-                className="flex h-9 w-9 sm:w-auto items-center justify-center sm:gap-2 rounded-full border border-[#D8D1BD] bg-white p-0 sm:pl-1.5 sm:pr-2.5 hover:border-[#336021]/50 transition-colors cursor-pointer"
+              <div
+                className={`${BENTO_TILE_CLS} flex items-center gap-1.5 px-1.5 sm:pl-2.5 sm:pr-1.5 whitespace-nowrap`}
               >
-                <span className="flex h-7 w-7 sm:h-[26px] sm:w-[26px] items-center justify-center rounded-full bg-[#336021] text-[10px] font-bold text-white shrink-0">
-                  {initials}
-                </span>
-                <span className="hidden sm:inline text-[13px] font-semibold text-[#172213] max-w-[110px] truncate capitalize">
-                  {identity.name}
-                </span>
-                <QrCode className="hidden sm:inline h-4 w-4 text-[#336021] shrink-0" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setIsIdModalOpen(true)}
+                  aria-label="Open Account and Profile"
+                  className="flex items-center gap-2 rounded-xl px-1 py-1 hover:bg-[#172213]/[0.04] transition-colors cursor-pointer"
+                >
+                  <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#336021] text-[10.5px] font-bold text-white shrink-0">
+                    {initials}
+                  </span>
+                  <span className="hidden sm:inline text-[13px] font-medium text-[#172213] max-w-[130px] truncate capitalize">
+                    {identity.name}
+                  </span>
+                </button>
+                <span aria-hidden="true" className="hidden sm:block h-5 w-px bg-[#D8D1BD] shrink-0" />
+                <button
+                  type="button"
+                  onClick={() => setIsIdModalOpen(true)}
+                  aria-label="Open User QR Pass"
+                  className="hidden sm:flex items-center justify-center p-1.5 rounded-lg text-[#336021] hover:bg-[#EBF2E7] transition-colors cursor-pointer"
+                >
+                  <QrCode className="h-4 w-4 shrink-0" />
+                </button>
+              </div>
             ) : (
-              <div className="flex items-center gap-1 sm:gap-1.5">
+              <div className={`${BENTO_TILE_CLS} flex items-center gap-0.5 sm:gap-1 px-1 sm:px-1.5 whitespace-nowrap`}>
                 <button
                   type="button"
                   onClick={() => openAuthModal("login")}
-                  className="flex h-9 items-center justify-center rounded-lg px-2 sm:px-3 text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#ECE8DF] transition-colors whitespace-nowrap cursor-pointer"
+                  className="rounded-xl px-1.5 min-[380px]:px-2 sm:px-3 py-1.5 sm:py-2 text-[11.5px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#172213]/[0.04] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {tr("Log In", "लॉग इन", "লগ ইন")}
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("signup")}
-                  className="flex h-9 items-center justify-center rounded-lg bg-[#336021] px-2.5 sm:px-4 text-[12px] sm:text-[13px] font-medium text-white hover:bg-[#274B18] transition-colors whitespace-nowrap cursor-pointer"
+                  className="rounded-xl bg-[#336021] px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11.5px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-white hover:bg-[#274B18] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {tr("Sign Up", "साइन अप", "সাইন আপ")}
                 </button>
               </div>
             )}
 
-            {/* Mobile / Tablet Hamburger Button (< lg) */}
+            {/* Mobile / Tablet Hamburger Bento Tile (< lg) */}
             <button
               type="button"
               onClick={() => {
@@ -587,29 +580,19 @@ export function TopBar() {
               }}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg text-[#172213] hover:bg-[#ECE8DF] transition-colors cursor-pointer"
+              className={`lg:hidden ${BENTO_TILE_CLS} w-10 sm:w-12 flex items-center justify-center text-[#172213] hover:bg-[#172213]/[0.04] transition-colors cursor-pointer`}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Slide-Down Mobile Menu (< 1024px) */}
+        {/* Slide-Down Mobile Bento Menu (< 1024px) */}
         {mobileMenuOpen && (
           <Suspense fallback={null}>
             <MobileSlideMenu onClose={() => setMobileMenuOpen(false)} />
           </Suspense>
         )}
-
-        {/* 2px Top Reading / Scroll Progress Hairline */}
-        <div
-          aria-hidden="true"
-          data-testid="scroll-progress-bar"
-          style={{ width: `${scrollPct}%` }}
-          className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[#336021] transition-[width,opacity] duration-200 ${
-            showProgress ? "opacity-100" : "opacity-0"
-          }`}
-        />
       </header>
     </>
   );

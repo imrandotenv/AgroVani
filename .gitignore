@@ -39,6 +39,7 @@ yarn-error.log*
 *.log
 .gemini/
 AGRONOVA_VERIFICATION_REPORT.md
+pitch-deck/
 
 # vercel
 .vercel

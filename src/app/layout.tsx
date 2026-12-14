@@ -78,7 +78,7 @@ export default function RootLayout({
       <IdentityProvider>
         <ToastProvider>
           <TopBar />
-          <main className="flex-1 pt-[64px] lg:pt-[68px]">{children}</main>
+          <main className="flex-1">{children}</main>
           <Footer />
           <UserIdCardModal />
           <AuthModal />
@@ -93,9 +93,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${plusJakarta.variable} ${newsreader.variable} ${ibmPlexMono.variable} ${notoDevanagari.variable} ${hindSiliguri.variable} h-full antialiased`}
+      className={`${inter.variable} ${plusJakarta.variable} ${newsreader.variable} ${ibmPlexMono.variable} ${notoDevanagari.variable} ${hindSiliguri.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F4F2EF] text-[#172213]">
+      <body className="min-h-screen flex flex-col bg-[#F4F2EF] text-[#172213]">
         {hasValidClerkKey ? <ClerkProvider>{appShell}</ClerkProvider> : appShell}
       </body>
     </html>
