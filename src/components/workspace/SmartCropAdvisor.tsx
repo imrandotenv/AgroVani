@@ -55,24 +55,14 @@ function isoDaysAgo(days: number): string {
 }
 
 function formatShortDate(iso: string): string {
-  const parts = iso.split("-");
-  if (parts.length !== 3) return iso;
-  const months = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-  const m = Number(parts[1]) - 1;
-  return `${parts[2]} ${months[m] ?? parts[1]}`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const parsed = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(parsed);
 }
 
 const CROP_OPTIONS: { id: CropId; label: string; hi: string; bn: string }[] = [

@@ -285,7 +285,7 @@ export function MandiDirectSell() {
                 onChange={(e) => setCrop(e.target.value)}
                 placeholder="Swarna Paddy"
                 required
-                className="min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
+                className="h-11 min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF]/60 px-3.5 py-2.5 text-xs text-[#172213] placeholder:text-[#6C7566] focus:border-[#336021] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -300,7 +300,7 @@ export function MandiDirectSell() {
                 onChange={(e) => setQuantityQtl(e.target.value)}
                 placeholder="25"
                 required
-                className="min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-mono text-[#172213] tabular-nums focus:border-[#336021] focus:bg-white focus:outline-none"
+                className="h-11 min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF]/60 px-3.5 py-2.5 text-xs font-mono text-[#172213] tabular-nums focus:border-[#336021] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -315,7 +315,7 @@ export function MandiDirectSell() {
                 onChange={(e) => setAskPrice(e.target.value)}
                 placeholder="2380"
                 required
-                className="min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-mono text-[#172213] tabular-nums focus:border-[#336021] focus:bg-white focus:outline-none"
+                className="h-11 min-h-[44px] w-full rounded-xl border border-[#D8D1BD] bg-[#F4F2EF]/60 px-3.5 py-2.5 text-xs font-mono text-[#172213] tabular-nums focus:border-[#336021] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -328,7 +328,7 @@ export function MandiDirectSell() {
                 type="button"
                 onClick={() => setDistrictOpen((o) => !o)}
                 aria-expanded={districtOpen}
-                className="tap-target flex w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] px-3.5 py-2.5 text-xs font-semibold text-[#172213] hover:border-[#336021] cursor-pointer"
+                className="tap-target flex h-11 min-h-[44px] w-full items-center justify-between rounded-xl border border-[#D8D1BD] bg-[#F4F2EF]/60 px-3.5 py-2.5 text-xs font-semibold text-[#172213] hover:border-[#336021] cursor-pointer"
               >
                 <span className="truncate">{district}</span>
                 <ChevronDown className="h-4 w-4 text-[#6C7566] shrink-0" />

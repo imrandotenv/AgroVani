@@ -171,6 +171,17 @@ export function buildForecastWithScenario(
   return base;
 }
 
+function formatReadableDate(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const parsed = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(parsed);
+}
+
 /**
  * Evaluates whether a single forecast day is safe for fertilizer/spray application.
  */
@@ -302,7 +313,8 @@ export function runDeterministicCropAdvisor(
 
   let decisionStatus: WeatherDecisionStatus = "ON_TRACK";
   let headline = `On Track — Next Stage: ${currentStage.stageName.en}`;
-  let reason = `Crop is ${cropAgeDays} days old. Next scheduled window opens on ${currentStage.scheduledStartDate}.`;
+  const startLabel = formatReadableDate(currentStage.scheduledStartDate);
+  let reason = `Crop is ${cropAgeDays} days old. Next scheduled window opens on ${startLabel}.`;
   let bestApplicationHours = "6:00 AM – 9:00 AM";
   let headlineI18n: LocalizedText = {
     en: headline,
@@ -311,8 +323,8 @@ export function runDeterministicCropAdvisor(
   };
   let reasonI18n: LocalizedText = {
     en: reason,
-    hi: `फसल ${cropAgeDays} दिन की है। अगली खाद खिड़की ${currentStage.scheduledStartDate} से खुलेगी।`,
-    bn: `ফসলের বয়স ${cropAgeDays} দিন। পরবর্তী সার প্রয়োগের সময় ${currentStage.scheduledStartDate} থেকে শুরু।`,
+    hi: `फसल ${cropAgeDays} दिन की है। अगली खाद खिड़की ${startLabel} से खुलेगी।`,
+    bn: `ফসলের বয়স ${cropAgeDays} দিন। পরবর্তী সার প্রয়োগের সময় ${startLabel} থেকে শুরু।`,
   };
   let bestApplicationHoursI18n: LocalizedText = {
     en: bestApplicationHours,
@@ -328,11 +340,12 @@ export function runDeterministicCropAdvisor(
     if (rainNext48hMm > 10) {
       decisionStatus = "DELAY_RESCHEDULE";
       recommendedDate = nextSafeDay ? nextSafeDay.date : addDaysIso(today.date, 3);
+      const recLabel = formatReadableDate(recommendedDate);
       headline = `Delay Application — ${rainNext48hMm} mm Rain Forecast in 48h`;
       reason =
         currentStage.applicationMethod === "foliar-spray"
-          ? `Heavy rain (${rainNext48hMm} mm) in the next 48 hours will wash off foliar sprays. Reschedule to ${recommendedDate} when rain drops below 4 mm.`
-          : `Heavy rain (${rainNext48hMm} mm) in the next 48 hours will cause Urea leaching and runoff loss. Auto-shifted application to dry window on ${recommendedDate}.`;
+          ? `Heavy rain (${rainNext48hMm} mm) in the next 48 hours will wash off foliar sprays. Reschedule to ${recLabel} when rain drops below 4 mm.`
+          : `Heavy rain (${rainNext48hMm} mm) in the next 48 hours will cause Urea leaching and runoff loss. Auto-shifted application to dry window on ${recLabel}.`;
       bestApplicationHours = "Wait for dry window (6:00 AM – 9:00 AM)";
       headlineI18n = {
         en: headline,
@@ -341,8 +354,8 @@ export function runDeterministicCropAdvisor(
       };
       reasonI18n = {
         en: reason,
-        hi: `अगले 48 घंटों में ${rainNext48hMm} mm बारिश से यूरिया बह जाएगी और नुकसान होगा। सुरक्षित सूखे दिन (${recommendedDate}) पर डालें।`,
-        bn: `আগামী ৪৮ ঘণ্টায় ${rainNext48hMm} mm ভারী বৃষ্টিতে ইউরিয়া ধুয়ে যাবে। নিরাপদ শুকনো দিনে (${recommendedDate}) প্রয়োগ করুন।`,
+        hi: `अगले 48 घंटों में ${rainNext48hMm} mm बारिश से यूरिया बह जाएगी और नुकसान होगा। सुरक्षित सूखे दिन (${recLabel}) पर डालें।`,
+        bn: `আগামী ৪৮ ঘণ্টায় ${rainNext48hMm} mm ভারী বৃষ্টিতে ইউরিয়া ধুয়ে যাবে। নিরাপদ শুকনো দিনে (${recLabel}) প্রয়োগ করুন।`,
       };
       bestApplicationHoursI18n = {
         en: bestApplicationHours,
@@ -354,8 +367,9 @@ export function runDeterministicCropAdvisor(
     else if (currentStage.applicationMethod === "foliar-spray" && maxWindNext48hKmh > 15) {
       decisionStatus = "DELAY_RESCHEDULE";
       recommendedDate = nextSafeDay ? nextSafeDay.date : addDaysIso(today.date, 2);
+      const recLabel = formatReadableDate(recommendedDate);
       headline = `Delay Foliar Spray — High Wind (${maxWindNext48hKmh} km/h)`;
-      reason = `Wind speed exceeds 15 km/h, causing severe spray drift and uneven leaf coverage. Wait for calm morning (6:00–9:00 AM) or evening window on ${recommendedDate}.`;
+      reason = `Wind speed exceeds 15 km/h, causing severe spray drift and uneven leaf coverage. Wait for calm morning (6:00–9:00 AM) or evening window on ${recLabel}.`;
       bestApplicationHours = "6:00 AM – 8:30 AM (calm air < 12 km/h)";
       headlineI18n = {
         en: headline,
@@ -364,8 +378,8 @@ export function runDeterministicCropAdvisor(
       };
       reasonI18n = {
         en: reason,
-        hi: `हवा 15 km/h से तेज है, जिससे दवा उड़ जाएगी। शांत सुबह या ${recommendedDate} को छिड़काव करें।`,
-        bn: `বাতাসের গতি ১৫ কিমি/ঘণ্টার বেশি হওয়ায় স্প্রে উড়ে যাবে। ${recommendedDate} তারিখে শান্ত সকালে স্প্রে করুন।`,
+        hi: `हवा 15 km/h से तेज है, जिससे दवा उड़ जाएगी। शांत सुबह या ${recLabel} को छिड़काव करें।`,
+        bn: `বাতাসের গতি ১৫ কিমি/ঘণ্টার বেশি হওয়ায় স্প্রে উড়ে যাবে। ${recLabel} তারিখে শান্ত সকালে স্প্রে করুন।`,
       };
       bestApplicationHoursI18n = {
         en: bestApplicationHours,
@@ -404,11 +418,12 @@ export function runDeterministicCropAdvisor(
     else if (maxTempNext48hC >= 36 && rainNext48hMm < 1) {
       decisionStatus = "IRRIGATE_FIRST";
       recommendedDate = addDaysIso(today.date, 1);
+      const recLabel = formatReadableDate(recommendedDate);
       headline = `Irrigate First — ${maxTempNext48hC}°C Dry Heat Risk`;
       reason =
         input.irrigationType === "rainfed"
           ? `Dry heat (${maxTempNext48hC}°C, <1 mm rain) on rainfed soil causes rapid Urea volatilization and root scorch. Wait for soil moisture or light shower before applying.`
-          : `Applying Urea on dry ${maxTempNext48hC}°C soil causes ammonia volatilization & root burn. Give light ${input.irrigationType} irrigation this evening, then apply fertilizer tomorrow morning (${recommendedDate}).`;
+          : `Applying Urea on dry ${maxTempNext48hC}°C soil causes ammonia volatilization & root burn. Give light ${input.irrigationType} irrigation this evening, then apply fertilizer tomorrow morning (${recLabel}).`;
       bestApplicationHours = "Irrigate 5:00 PM today → Apply Urea 6:00 AM – 8:00 AM tomorrow";
       headlineI18n = {
         en: headline,
@@ -417,8 +432,8 @@ export function runDeterministicCropAdvisor(
       };
       reasonI18n = {
         en: reason,
-        hi: `${maxTempNext48hC}°C सूखी गर्मी में सूखी मिट्टी पर यूरिया डालने से गैस बनकर उड़ जाएगी और जड़ें जल सकती हैं। आज शाम हल्की सिंचाई करें, फिर कल सुबह (${recommendedDate}) खाद डालें।`,
-        bn: `${maxTempNext48hC}°C শুকনো গরমে শুষ্ক মাটিতে ইউরিয়া দিলে উড়ে যাবে ও শিকড় পুড়ে যেতে পারে। আজ বিকেলে হালকা সেচ দিয়ে আগামীকাল সকালে (${recommendedDate}) সার দিন।`,
+        hi: `${maxTempNext48hC}°C सूखी गर्मी में सूखी मिट्टी पर यूरिया डालने से गैस बनकर उड़ जाएगी और जड़ें जल सकती हैं। आज शाम हल्की सिंचाई करें, फिर कल सुबह (${recLabel}) खाद डालें।`,
+        bn: `${maxTempNext48hC}°C শুকনো গরমে শুষ্ক মাটিতে ইউরিয়া দিলে উড়ে যাবে ও শিকড় পুড়ে যেতে পারে। আজ বিকেলে হালকা সেচ দিয়ে আগামীকাল সকালে (${recLabel}) সার দিন।`,
       };
       bestApplicationHoursI18n = {
         en: bestApplicationHours,
