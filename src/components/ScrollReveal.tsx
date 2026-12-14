@@ -34,7 +34,7 @@ export function ScrollReveal({
     const el = ref.current;
     if (!el) return;
 
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || el.getBoundingClientRect().top < window.innerHeight * 0.96) {
       const raf = requestAnimationFrame(() => {
         setVisible(true);
         setCount(targetValue);
@@ -49,7 +49,7 @@ export function ScrollReveal({
           obs.disconnect();
         }
       },
-      { threshold: 0.14 }
+      { threshold: 0.01, rootMargin: "0px 0px -12px 0px" }
     );
     obs.observe(el);
     return () => obs.disconnect();

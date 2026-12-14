@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, Droplets, ShieldCheck, Store } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { saveActiveDistrictId } from "@/lib/activeDistrict";
-import { ScrollReveal } from "@/components/ScrollReveal";
 
 interface DistrictMatrixRow {
   id: string;
@@ -222,18 +221,16 @@ export function InteractiveFieldMatrix() {
   ];
 
   return (
-    <div className="agro-card border-[#D8D1BD] bg-white p-4 sm:p-8 space-y-4 sm:space-y-6">
+    <div className="agro-card border-[#D8D1BD] bg-white p-4 sm:p-8 space-y-3.5 sm:space-y-6">
       {/* Header & Interactive Factor Toggle Chips */}
       <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <ScrollReveal preset="mask-up">
-            <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
-            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172213]">
-              {tr("Compare district readiness", "जिलों की तैयारी की तुलना करें", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
-              <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
-              {tr("you sow or sell", "बुवाई या बिक्री से", "বীজ বপন বা বিক্রির")}
-            </h2>
-          </ScrollReveal>
+          <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
+          <h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-[#172213]">
+            {tr("Compare district readiness", "जिलों की तैयारी की तुलना करें", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
+            <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
+            {tr("you sow or sell", "बुवाई या बिक्री से", "বীজ বপন বা বিক্রির")}
+          </h2>
         </div>
 
         <div
