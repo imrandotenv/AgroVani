@@ -20,7 +20,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-sans), system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
   --font-serif: var(--font-newsreader), Georgia, serif;
 }
@@ -33,18 +34,25 @@ html {
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-inter-tight), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
 html[data-lang="hi"] body {
-  font-family: var(--font-inter-tight), var(--font-hi), system-ui, sans-serif;
+  font-family: var(--font-sans), var(--font-hi), system-ui, sans-serif;
 }
 
 html[data-lang="bn"] body {
-  font-family: var(--font-inter-tight), var(--font-bn), system-ui, sans-serif;
+  font-family: var(--font-sans), var(--font-bn), system-ui, sans-serif;
 }
 
 .tabular-nums,
@@ -54,7 +62,7 @@ table,
 }
 
 .num-inr {
-  font-family: var(--font-inter-tight), var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
@@ -190,8 +198,12 @@ table,
 
 @media (prefers-reduced-motion: reduce) {
   .agro-radar-ring,
-  .agro-click-ring {
+  .agro-click-ring,
+  .hero-stagger {
     animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
   }
   .agro-card,
   .agro-cta-ripple {
@@ -200,6 +212,38 @@ table,
   .agro-card:hover {
     transform: none !important;
   }
+}
+
+@keyframes heroMaskUp {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroFadeRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-stagger-mask {
+  animation: heroMaskUp 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-stagger-rise {
+  animation: heroFadeRise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tap-target {

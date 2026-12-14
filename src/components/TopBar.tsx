@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { useIdentity } from "@/context/IdentityContext";
 import { AppLanguage, useLanguage } from "@/context/LanguageContext";
-import { getShortUid } from "@/lib/userIdentity";
 import { AgroNovaLogo } from "@/components/AgroNovaLogo";
 
 interface NavItem {
@@ -46,6 +45,12 @@ function useTopNavItems(): NavItem[] {
       active: pathname.startsWith("/workspace"),
     },
     {
+      href: "/#field-matrix",
+      label: tr("Field Matrix", "फील्ड मैट्रिक्स", "ফিল্ড ম্যাট্রিক্স"),
+      shortLabel: tr("Matrix", "मैट्रिक्स", "ম্যাট্রিক্স"),
+      active: false,
+    },
+    {
       href: "/id",
       label: tr("Verify ID", "ID जांचें", "আইডি"),
       shortLabel: tr("Verify ID", "ID", "আইডি"),
@@ -54,30 +59,24 @@ function useTopNavItems(): NavItem[] {
   ];
 }
 
-function DesktopCenterNav() {
+function DesktopLeftNav() {
   const items = useTopNavItems();
   return (
     <nav
       aria-label="Primary Navigation"
-      className="hidden lg:flex items-center gap-1 rounded-full border border-[#D8D1BD] bg-[#ECE8DF] p-1 whitespace-nowrap shrink-0"
+      className="hidden lg:flex items-center gap-1 whitespace-nowrap shrink-0"
     >
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap shrink-0 transition-all ${
+          className={`h-9 px-3 rounded-lg text-[14px] whitespace-nowrap flex items-center transition-colors ${
             item.active
-              ? "bg-[#336021] text-white font-semibold shadow-xs"
-              : "text-[#4A5544] hover:bg-white hover:text-[#172213] font-medium"
+              ? "bg-[#EBF2E7] text-[#336021] font-semibold"
+              : "text-[#4A5544] font-medium hover:text-[#172213] hover:bg-[#ECE8DF]/70"
           }`}
         >
-          {item.active && (
-            <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-[#E68C3A] shrink-0"
-            />
-          )}
           <span>{item.label}</span>
         </Link>
       ))}
@@ -90,7 +89,7 @@ function MobileActiveBadge() {
   const active = items.find((i) => i.active);
   if (!active) return null;
   return (
-    <span className="lg:hidden hidden min-[380px]:inline-flex items-center rounded-full border border-[#D8D1BD] bg-[#EBF2E7] px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10px] font-semibold text-[#336021] max-w-[68px] sm:max-w-[110px] truncate whitespace-nowrap">
+    <span className="lg:hidden hidden sm:inline-flex items-center rounded-full border border-[#D8D1BD] bg-[#EBF2E7] px-2 py-0.5 text-[10px] font-semibold text-[#336021] max-w-[110px] truncate whitespace-nowrap">
       · {active.shortLabel}
     </span>
   );
@@ -142,7 +141,8 @@ function MobileSlideMenu({ onClose }: { onClose: () => void }) {
 
   const homeItem = items[0];
   const workspaceItem = items[1];
-  const verifyIdItem = items[2];
+  const matrixItem = items[2];
+  const verifyIdItem = items[3];
 
   return (
     <div className="lg:hidden absolute top-full left-0 right-0 max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-[#D8D1BD] bg-[#F4F2EF]/95 backdrop-blur-xl px-4 py-3 shadow-[0_8px_24px_rgba(23,34,19,0.08)]">
@@ -211,6 +211,14 @@ function MobileSlideMenu({ onClose }: { onClose: () => void }) {
             })}
           </div>
         </div>
+
+        <Link
+          href={matrixItem.href}
+          onClick={onClose}
+          className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#D8D1BD] bg-white px-3.5 py-2 text-xs font-semibold text-[#172213] hover:bg-[#ECE8DF] transition-colors"
+        >
+          <span>{matrixItem.label}</span>
+        </Link>
 
         <Link
           href={verifyIdItem.href}
@@ -379,12 +387,6 @@ export function TopBar() {
   const isHeaderVisible =
     !hidden || isAuthModalOpen || isIdModalOpen || mobileMenuOpen || langOpen;
 
-  const shortId = getShortUid(identity.uid);
-  const roleLabel =
-    identity.role === "seller"
-      ? tr("Seller", "विक्रेता", "বিক্রেতা")
-      : tr("Buyer", "खरीदार", "ক্রেতা");
-
   const initials =
     identity.name
       .trim()
@@ -401,40 +403,41 @@ export function TopBar() {
   return (
     <header
       ref={headerRef}
-      className={`fixed top-0 left-0 right-0 z-50 h-[64px] lg:h-[68px] border-b border-[#D8D1BD] bg-[#F4F2EF]/92 backdrop-blur-xl shadow-[0_1px_2px_rgba(23,34,19,0.04)] transition-transform duration-300 ease-out ${
+      className={`fixed top-0 inset-x-0 z-50 h-16 border-b border-[#D8D1BD] bg-[#F4F2EF]/95 backdrop-blur-md transition-transform duration-300 ease-out ${
         isHeaderVisible ? "translate-y-0" : "-translate-y-full"
       }`}
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-1 sm:gap-2 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:px-8">
-        {/* Zone 1 (Left): Brand Logo + Mobile Active Page Indicator */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0 min-w-0 lg:justify-self-start">
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap focus:outline-none"
-          >
-            <AgroNovaLogo size={32} className="h-7 w-7 sm:h-8 sm:w-8 lg:h-[34px] lg:w-[34px] shrink-0" />
-            <div className="flex flex-col leading-none">
-              <span className="text-[11.5px] sm:text-[15px] font-bold tracking-tight text-[#172213] whitespace-nowrap">
-                Agro Nova
-              </span>
-              <span className="hidden xl:inline text-[10px] font-medium uppercase tracking-wider text-[#336021] whitespace-nowrap">
-                Seed to Sale
-              </span>
-            </div>
-          </Link>
-          <Suspense fallback={null}>
-            <MobileActiveBadge />
-          </Suspense>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
+        {/* Left Group: Brand + Divider + 4 Uniform Nav Links */}
+        <div className="flex items-center gap-2 lg:gap-6 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/"
+              className="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap focus:outline-none"
+            >
+              <AgroNovaLogo size={32} className="h-7 w-7 sm:h-8 sm:w-8 shrink-0" />
+              <div className="flex flex-col leading-none">
+                <span className="text-[13.5px] sm:text-[15px] font-bold tracking-tight text-[#172213] whitespace-nowrap">
+                  Agro Nova
+                </span>
+                <span className="hidden min-[400px]:inline text-[9.5px] font-medium uppercase tracking-wider text-[#336021] whitespace-nowrap">
+                  Seed to Sale
+                </span>
+              </div>
+            </Link>
+            <Suspense fallback={null}>
+              <MobileActiveBadge />
+            </Suspense>
+          </div>
+
+          <span aria-hidden="true" className="hidden lg:block h-5 w-px bg-[#D8D1BD] shrink-0" />
+
+          <DesktopLeftNav />
         </div>
 
-        {/* Zone 2 (Center, lg+): 3-Item Active Pill Rail */}
-        <div className="hidden lg:flex lg:justify-self-center">
-          <DesktopCenterNav />
-        </div>
-
-        {/* Zone 3 (Right): Compact Language Dropdown + Auth/Account + Hamburger */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0 lg:justify-self-end">
-          {/* Language Dropdown Pill */}
+        {/* Right Group: Equal h-9 Controls */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Borderless Ghost Language Selector */}
           <div ref={langPopoverRef} className="relative">
             <button
               type="button"
@@ -445,9 +448,9 @@ export function TopBar() {
               aria-label="Language Selector"
               aria-expanded={langOpen}
               aria-haspopup="menu"
-              className="btn-secondary inline-flex min-h-[44px] items-center gap-0.5 sm:gap-1 rounded-full px-2 sm:px-2.5 py-1.5 text-[10.5px] sm:text-xs font-semibold whitespace-nowrap cursor-pointer"
+              className="flex h-9 items-center gap-1 sm:gap-1.5 rounded-lg px-2 sm:px-2.5 text-[12px] sm:text-[13px] font-medium text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Globe className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#336021] shrink-0" />
+              <Globe className="h-3.5 w-3.5 text-[#336021] shrink-0" />
               <span>{currentLangChoice.shortCode}</span>
               <ChevronDown className="hidden sm:inline h-3 w-3 text-[#4A5544] shrink-0" />
             </button>
@@ -489,18 +492,13 @@ export function TopBar() {
             <button
               type="button"
               onClick={() => setIsIdModalOpen(true)}
-              className="flex min-h-[42px] items-center gap-2.5 rounded-full border border-[#D8D1BD] bg-white py-1 pl-1.5 pr-3 shadow-xs transition-colors hover:border-[#336021] hover:bg-[#ECE8DF]/40 cursor-pointer"
+              className="flex h-9 items-center gap-2 rounded-full border border-[#D8D1BD] bg-white pl-1.5 pr-2.5 hover:border-[#336021]/50 transition-colors cursor-pointer"
             >
-              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[#336021] text-[11px] font-bold text-white shrink-0">
+              <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#336021] text-[10px] font-bold text-white shrink-0">
                 {initials}
               </span>
-              <span className="hidden sm:flex flex-col items-start leading-tight text-left">
-                <span className="capitalize text-[13px] font-semibold text-[#172213] max-w-[135px] truncate">
-                  {identity.name}
-                </span>
-                <span className="text-[11px] font-mono text-[#4A5544] tabular-nums whitespace-nowrap">
-                  {roleLabel} · {shortId}
-                </span>
+              <span className="hidden sm:inline text-[13px] font-semibold text-[#172213] max-w-[110px] truncate">
+                {identity.name}
               </span>
               <QrCode className="h-4 w-4 text-[#336021] shrink-0" />
             </button>
@@ -509,21 +507,21 @@ export function TopBar() {
               <button
                 type="button"
                 onClick={() => openAuthModal("login")}
-                className="btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full px-2 sm:px-3.5 text-[10.5px] sm:text-xs font-semibold whitespace-nowrap cursor-pointer"
+                className="flex h-9 items-center justify-center rounded-lg px-2 sm:px-3 text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#ECE8DF] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {tr("Log In", "लॉग इन", "লগ ইন")}
               </button>
               <button
                 type="button"
                 onClick={() => openAuthModal("signup")}
-                className="btn-primary inline-flex min-h-[44px] items-center justify-center rounded-full px-2 sm:px-3.5 text-[10.5px] sm:text-xs font-semibold shadow-xs whitespace-nowrap cursor-pointer"
+                className="flex h-9 items-center justify-center rounded-lg bg-[#336021] px-2.5 sm:px-4 text-[12px] sm:text-[13px] font-medium text-white hover:bg-[#274B18] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {tr("Sign Up", "साइन अप", "সাইন আপ")}
               </button>
             </div>
           )}
 
-          {/* Mobile / Tablet Hamburger Button (< 1024px) */}
+          {/* Mobile / Tablet Hamburger Button (< lg) */}
           <button
             type="button"
             onClick={() => {
@@ -532,7 +530,7 @@ export function TopBar() {
             }}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="btn-secondary lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full cursor-pointer"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg text-[#172213] hover:bg-[#ECE8DF] transition-colors cursor-pointer"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

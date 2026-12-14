@@ -9,8 +9,6 @@ import {
   Volume2,
   X,
   Sparkles,
-  Sprout,
-  Store,
   KeyRound,
 } from "lucide-react";
 import { AppLanguage, useLanguage } from "@/context/LanguageContext";
@@ -30,7 +28,7 @@ interface ChatMessage {
   text: string;
 }
 
-const SATHI_PRESETS = [
+const UNIFIED_PRESETS = [
   {
     en: "My Crop Schedule",
     hi: "मेरी फसल अनुसूची",
@@ -42,32 +40,14 @@ const SATHI_PRESETS = [
     bn: "৩ বিঘা আলু NPK",
   },
   {
-    en: "Blight Remedy",
-    hi: "आलू झुलसा इलाज",
-    bn: "ধসা রোগ প্রতিকার",
-  },
-  {
-    en: "Weather & Spray",
-    hi: "आज का मौसम",
-    bn: "আজকের আবহাওয়া",
-  },
-];
-
-const VAI_PRESETS = [
-  {
     en: "Today Mandi Rates",
     hi: "आज का मंडी भाव",
     bn: "আজকের মান্ডি দর",
   },
   {
-    en: "Krishak Bandhu",
-    hi: "कृषक बंधु योजना",
-    bn: "কৃষক বন্ধু প্রকল্প",
-  },
-  {
-    en: "Profit & Spend",
-    hi: "कुल मुनाफा",
-    bn: "মোট লাভ ও খরচ",
+    en: "Blight Remedy",
+    hi: "आलू झुलसा इलाज",
+    bn: "ধসা রোগ প্রতিকার",
   },
 ];
 
@@ -244,7 +224,10 @@ function generateLocalReply(
   if (
     q.includes("mandi") ||
     q.includes("rate") ||
+    q.includes("sell") ||
     q.includes("price") ||
+    q.includes("buyer") ||
+    q.includes("fpo") ||
     q.includes("मंडी") ||
     q.includes("भाव") ||
     q.includes("दाम") ||
@@ -303,26 +286,14 @@ function generateLocalReply(
     };
   }
 
-  if (agent === "sathi") {
-    return {
-      resolvedAgent: "sathi",
-      reply:
-        lang === "hi"
-          ? "नमस्ते! मैं एग्रो साथी हूँ। 23 जिलों के मौसम, बीघा के हिसाब से खाद (NPK) या फसल रोग के बारे में पूछें।"
-          : lang === "bn"
-            ? "আমি অ্যাগ্রো সাথী। ২৩ জেলার আবহাওয়া, বিঘা অনুযায়ী সার এবং ফসলের রোগ সম্পর্কে জিজ্ঞাসা করুন।"
-            : "I'm Agro Sathi. Ask me about 23-district spray safety, Bigha NPK doses, or crop leaf diseases.",
-    };
-  }
-
   return {
-    resolvedAgent: "vai",
+    resolvedAgent: agent,
     reply:
       lang === "hi"
-        ? "नमस्ते! मैं एग्रो भाई हूँ। मंडी भाव, सीधी FPO बिक्री, कुल मुनाफा और किसान योजनाओं के बारे में पूछें।"
+        ? "मैं मौसम, बीघा NPK और फसल रोग सलाह (साथ ही आज के मंडी भाव व FPO बिक्री) दोनों में मदद कर सकता हूँ। अपनी फसल, बीघा या मंडी का नाम बताएं।"
         : lang === "bn"
-          ? "আমি অ্যাগ্রো ভাই। মান্ডি দর, সরাসরি FPO বিক্রয়, লাভের খাতা এবং কৃষক বন্ধু প্রকল্প নিয়ে জিজ্ঞাসা করুন।"
-          : "I'm Agro Vai. Ask me about live West Bengal mandi prices, zero-commission FPO lots, or Krishak Bandhu.",
+          ? "আমি আবহাওয়া, বিঘা NPK ও ফসলের রোগের পরামর্শের পাশাপাশি আজকের মান্ডি দর ও FPO বিক্রিতেও সাহায্য করতে পারি। আপনার ফসল, বিঘা বা মান্ডি সম্পর্কে জিজ্ঞাসা করুন।"
+          : "I can help with both field advisory (weather spray safety, Bigha NPK doses, leaf disease remedies) and West Bengal mandi rates, direct FPO sales, or Krishak Bandhu. Ask away!",
   };
 }
 
@@ -363,23 +334,13 @@ export function DualAiDock() {
   const { lang, setLang, tr } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const expectedNavRef = useRef<string | null>(null);
-  const [activeAgent, setActiveAgent] = useState<AgentId>("sathi");
-  const [histories, setHistories] = useState<Record<AgentId, ChatMessage[]>>({
-    sathi: [
-      {
-        id: "sathi-init",
-        role: "assistant",
-        text: "Namaskar! I am Agro Sathi — your field advisor for weather, Bigha NPK, and crop disease (EN / हिन्दी / বাংলা).",
-      },
-    ],
-    vai: [
-      {
-        id: "vai-init",
-        role: "assistant",
-        text: "Namaskar! I am Agro Vai — your mandi & finance partner for live rates, FPO lots, and Krishak Bandhu.",
-      },
-    ],
-  });
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: "agro-init",
+      role: "assistant",
+      text: "Namaskar! Ask me anything about weather, Bigha NPK, crop disease, mandi rates, or selling your harvest (EN / हिन्दी / বাংলা).",
+    },
+  ]);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [geminiKey, setGeminiKey] = useState("");
@@ -408,9 +369,6 @@ export function DualAiDock() {
     const onOpenAi = (e: Event) => {
       const custom = e as CustomEvent<{ agent?: AgentId; prompt?: string }>;
       const requestedAgent = custom.detail?.agent;
-      if (requestedAgent) {
-        setActiveAgent(requestedAgent);
-      }
       setIsOpen(true);
       if (custom.detail?.prompt) {
         const promptText = custom.detail.prompt;
@@ -431,7 +389,7 @@ export function DualAiDock() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [histories, isOpen, activeAgent]);
+  }, [messages, isOpen]);
 
   const speechLang =
     lang === "hi" ? "hi-IN" : lang === "bn" ? "bn-IN" : "en-IN";
@@ -450,22 +408,14 @@ export function DualAiDock() {
     if (!text) return;
     if (!customText) setInput("");
 
-    let targetAgent = overrideAgent ?? activeAgent;
-    const localPreview = generateLocalReply(targetAgent, text, lang);
-    if (localPreview.resolvedAgent !== targetAgent) {
-      targetAgent = localPreview.resolvedAgent;
-      setActiveAgent(targetAgent);
-    }
+    const localPreview = generateLocalReply(overrideAgent ?? "sathi", text, lang);
 
     const userMsg: ChatMessage = {
       id: nextId("u"),
       role: "user",
       text,
     };
-    setHistories((prev) => ({
-      ...prev,
-      [targetAgent]: [...prev[targetAgent], userMsg],
-    }));
+    setMessages((prev) => [...prev, userMsg]);
 
     setSending(true);
     let replyText = "";
@@ -476,9 +426,9 @@ export function DualAiDock() {
         const targetLanguage =
           lang === "hi" ? "Hindi" : lang === "bn" ? "Bengali" : "English";
         const systemPrompt =
-          targetAgent === "sathi"
-            ? `You are Agro Sathi, an empathetic Indian agricultural field scientist. Keep answers under 3 short sentences. Language: ${targetLanguage}.`
-            : `You are Agro Vai, an Indian mandi & rural finance advisor. Keep answers under 3 short sentences. Language: ${targetLanguage}.`;
+          localPreview.resolvedAgent === "vai"
+            ? `You are Agro AI, an Indian mandi & rural finance advisor. Keep answers under 3 short sentences. Language: ${targetLanguage}.`
+            : `You are Agro AI, an empathetic Indian agricultural field scientist. Keep answers under 3 short sentences. Language: ${targetLanguage}.`;
 
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
@@ -517,10 +467,7 @@ export function DualAiDock() {
       role: "assistant",
       text: replyText,
     };
-    setHistories((prev) => ({
-      ...prev,
-      [targetAgent]: [...prev[targetAgent], botMsg],
-    }));
+    setMessages((prev) => [...prev, botMsg]);
     setSending(false);
 
     if (navTarget) {
@@ -579,9 +526,6 @@ export function DualAiDock() {
     recognition.start();
   };
 
-  const isSathi = activeAgent === "sathi";
-  const presets = isSathi ? SATHI_PRESETS : VAI_PRESETS;
-
   return (
     <>
       <Suspense fallback={null}>
@@ -614,21 +558,17 @@ export function DualAiDock() {
           className="fixed inset-x-3 bottom-20 z-50 flex max-h-[72dvh] flex-col rounded-3xl border border-[#D8D1BD] bg-white shadow-[0_20px_50px_rgba(23,34,19,0.18)] md:inset-x-auto md:bottom-20 md:right-5 md:w-full md:max-w-sm overflow-hidden"
         >
           {/* Drawer Header */}
-          <div
-            className={`flex items-center justify-between px-4 py-3 text-white transition-colors ${
-              isSathi ? "bg-[#336021]" : "bg-[#9A4A0B]"
-            }`}
-          >
+          <div className="flex items-center justify-between bg-[#336021] px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4" />
               <div>
-                <h3 className="text-sm font-bold">
-                  {isSathi ? "Agro Sathi AI" : "Agro Vai AI"}
-                </h3>
+                <h3 className="text-sm font-bold">Agro AI</h3>
                 <p className="text-[10px] text-white/90">
-                  {isSathi
-                    ? tr("Crop & Weather", "फसल और मौसम", "ফসল ও আবহাওয়া")
-                    : tr("Mandi & Schemes", "मंडी और योजनाएं", "মান্ডি ও প্রকল্প")}
+                  {tr(
+                    "Crop, Weather & Mandi Assistant",
+                    "फसल, मौसम और मंडी सहायक",
+                    "ফসল, আবহাওয়া ও মান্ডি সহায়ক"
+                  )}
                 </p>
               </div>
             </div>
@@ -666,34 +606,6 @@ export function DualAiDock() {
             </div>
           </div>
 
-          {/* Internal Mode Tabs: Agro Sathi | Agro Vai */}
-          <div className="grid grid-cols-2 gap-1.5 border-b border-[#D8D1BD] bg-[#F4F2EF] p-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveAgent("sathi")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
-                isSathi
-                  ? "border-[#336021]/30 bg-[#EBF2E7] text-[#336021] shadow-xs"
-                  : "border-transparent text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
-              }`}
-            >
-              <Sprout className="h-3.5 w-3.5" />
-              <span>Agro Sathi (Crop)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveAgent("vai")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
-                !isSathi
-                  ? "border-[#E68C3A]/50 bg-[#FDF2E6] text-[#9A4A0B] shadow-xs"
-                  : "border-transparent text-[#4A5544] hover:bg-[#ECE8DF] hover:text-[#172213]"
-              }`}
-            >
-              <Store className="h-3.5 w-3.5" />
-              <span>Agro Vai (Mandi)</span>
-            </button>
-          </div>
-
           {showKeyInput && (
             <div className="border-b border-[#D8D1BD] bg-[#F4F2EF] px-4 py-2.5">
               <input
@@ -718,7 +630,7 @@ export function DualAiDock() {
             ref={scrollRef}
             className="flex max-h-60 min-h-[190px] flex-col gap-2.5 overflow-y-auto p-4 bg-[#F4F2EF]"
           >
-            {histories[activeAgent].map((m) => (
+            {messages.map((m) => (
               <div
                 key={m.id}
                 className={`flex flex-col max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
@@ -749,7 +661,7 @@ export function DualAiDock() {
 
           {/* Quick Preset Chips (Wrapped cleanly with zero horizontal clip) */}
           <div className="flex flex-wrap gap-1.5 border-t border-[#D8D1BD] bg-white px-3 py-2.5">
-            {presets.map((p, idx) => {
+            {UNIFIED_PRESETS.map((p, idx) => {
               const label = lang === "hi" ? p.hi : lang === "bn" ? p.bn : p.en;
               return (
                 <button
@@ -798,9 +710,7 @@ export function DualAiDock() {
             <button
               type="submit"
               aria-label="Send message"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl cursor-pointer transition-colors ${
-                isSathi ? "btn-primary" : "btn-harvest"
-              }`}
+              className="btn-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl cursor-pointer transition-colors"
             >
               <Send className="h-4 w-4" />
             </button>

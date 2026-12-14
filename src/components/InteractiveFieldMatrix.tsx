@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, Droplets, ShieldCheck, Store } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { saveActiveDistrictId } from "@/lib/activeDistrict";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 interface DistrictMatrixRow {
   id: string;
@@ -225,12 +226,14 @@ export function InteractiveFieldMatrix() {
       {/* Header & Interactive Factor Toggle Chips */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172213]">
-            {tr("Compare district readiness", "जिलों की तैयारी की तुलना करें", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
-            <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
-            {tr("you sow or sell", "बुवाई या बिक्री से", "বীজ বপন বা বিক্রির")}
-          </h2>
+          <ScrollReveal preset="mask-up">
+            <div className="kicker-mono">02 / LIVE WEST BENGAL FIELD MATRIX</div>
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172213]">
+              {tr("Compare district readiness", "जिलों की तैयारी की तुलना करें", "জেলার প্রস্তুতি তুলনা করুন")}{" "}
+              <span className="font-editorial">{tr("before", "पहले", "আগে")}</span>{" "}
+              {tr("you sow or sell", "बुवाई या बिक्री से", "বীজ বপন বা বিক্রির")}
+            </h2>
+          </ScrollReveal>
         </div>
 
         <div
@@ -292,7 +295,7 @@ export function InteractiveFieldMatrix() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D8D1BD]/60 bg-white">
-            {computedRows.map((row) => {
+            {computedRows.map((row, rowIdx) => {
               const isCaution = row.rainRisk.startsWith("Moderate") || row.score < 85;
               const isHighMandi = row.mandiRate >= 2320;
               const useOchreBar = isCaution || (!factors.spray && factors.mandi && isHighMandi);
@@ -304,11 +307,12 @@ export function InteractiveFieldMatrix() {
                     if (el) rowRefs.current.set(row.id, el);
                     else rowRefs.current.delete(row.id);
                   }}
+                  style={{ transitionDelay: `${rowIdx * 45}ms` }}
                   onClick={() => {
                     saveActiveDistrictId(row.id);
                     router.push(`/workspace?tab=overview&district=${row.id}`);
                   }}
-                  className="group cursor-pointer hover:bg-[#F4F8F2] transition-colors"
+                  className="group cursor-pointer hover:bg-[#F4F8F2] transition-all duration-300"
                 >
                   <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F4F8F2] py-3.5 pl-4 pr-3 font-bold text-[#172213] transition-colors">
                     <span className="inline-flex items-center gap-1.5 group-hover:text-[#336021]">

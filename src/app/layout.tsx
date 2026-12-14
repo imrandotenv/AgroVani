@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
-  Inter_Tight,
+  Inter,
+  Plus_Jakarta_Sans,
   Newsreader,
   IBM_Plex_Mono,
   Noto_Sans_Devanagari,
@@ -19,9 +20,15 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { MobileBottomDock } from "@/components/MobileBottomDock";
 import { ToastProvider } from "@/components/ToastProvider";
 
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
+const inter = Inter({
+  variable: "--font-sans",
   weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-display",
+  weight: ["600", "700", "800"],
   subsets: ["latin"],
 });
 
@@ -86,7 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${interTight.variable} ${newsreader.variable} ${ibmPlexMono.variable} ${notoDevanagari.variable} ${hindSiliguri.variable} h-full antialiased`}
+      className={`${inter.variable} ${plusJakarta.variable} ${newsreader.variable} ${ibmPlexMono.variable} ${notoDevanagari.variable} ${hindSiliguri.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#F4F2EF] text-[#172213]">
         {hasValidClerkKey ? <ClerkProvider>{appShell}</ClerkProvider> : appShell}

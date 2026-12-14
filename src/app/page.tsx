@@ -22,6 +22,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useIdentity } from "@/context/IdentityContext";
 import { InteractiveFieldMatrix } from "@/components/InteractiveFieldMatrix";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import {
   DEFAULT_DISTRICT_ID,
   getHeroParcelForDistrict,
@@ -47,10 +48,9 @@ const WestBengalLiveMap = dynamic(
 
 const QUICK_HUD_DISTRICTS = [
   { id: "birbhum", label: "Birbhum" },
-  { id: "purba-bardhaman", label: "Purba Bardhaman" },
+  { id: "purba-bardhaman", label: "Bardhaman" },
   { id: "hooghly", label: "Hooghly" },
   { id: "darjeeling", label: "Darjeeling" },
-  { id: "murshidabad", label: "Murshidabad" },
 ];
 
 export default function HomePage() {
@@ -66,6 +66,7 @@ export default function HomePage() {
 
   const [explore3d, setExplore3d] = useState(false);
   const [activeDistrictId, setActiveDistrictId] = useState<string>(DEFAULT_DISTRICT_ID);
+  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
 
   const activeDistrictObj = resolveDistrict(activeDistrictId);
   const activeParcel = getHeroParcelForDistrict(activeDistrictId);
@@ -75,6 +76,24 @@ export default function HomePage() {
     saveActiveDistrictId(nextId);
   };
 
+  const handleHeroClick = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (
+      target?.closest("button, a, input") &&
+      !target?.closest(".agro-cta-ripple")
+    ) {
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const id = Date.now() + Math.floor(Math.random() * 1000);
+    setRipples((prev) => [...prev.slice(-4), { id, x, y }]);
+    window.setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== id));
+    }, 900);
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -82,7 +101,23 @@ export default function HomePage() {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+
+    const onScrollParallax = () => {
+      if (window.innerWidth < 1024) {
+        document.documentElement.style.setProperty("--parallax-y", "0px");
+        return;
+      }
+      const progress = Math.min(1, Math.max(0, window.scrollY / 1800));
+      const offset = ((progress - 0.5) * 28).toFixed(1);
+      document.documentElement.style.setProperty("--parallax-y", `${offset}px`);
+    };
+    onScrollParallax();
+    window.addEventListener("scroll", onScrollParallax, { passive: true });
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("scroll", onScrollParallax);
+    };
   }, []);
 
   useEffect(() => {
@@ -151,7 +186,29 @@ export default function HomePage() {
   return (
     <div className="bg-[#F4F2EF] pb-28 md:pb-24">
       {/* HERO SECTION WITH REAL 3D WEST BENGAL MAP + FLOATING TELEMETRY HUD */}
-      <section className="relative flex flex-col justify-between overflow-hidden border-b border-[#D8D1BD] bg-[#F4F2EF] lg:min-h-[86dvh]">
+      <section
+        onClick={handleHeroClick}
+        className="relative flex flex-col justify-between overflow-hidden border-b border-[#D8D1BD] bg-[#F4F2EF] lg:min-h-[86dvh]"
+      >
+        {/* Lightweight Concentric Click-Ripple Layer */}
+        <div
+          aria-hidden="true"
+          data-testid="hero-ripple-layer"
+          className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
+        >
+          {ripples.map((ripple) => (
+            <React.Fragment key={ripple.id}>
+              <span
+                style={{ left: ripple.x, top: ripple.y }}
+                className="agro-click-ring absolute h-14 w-14 rounded-full border-2 border-[#336021]/80 bg-[#336021]/10"
+              />
+              <span
+                style={{ left: ripple.x, top: ripple.y, animationDelay: "120ms" }}
+                className="agro-click-ring absolute h-9 w-9 rounded-full border border-[#E68C3A]/85"
+              />
+            </React.Fragment>
+          ))}
+        </div>
         {/* Real 3D West Bengal Live Map (Mobile rounded frame order-2 | Desktop full-bleed backdrop) */}
         <div
           id="hero-wb-map"
@@ -218,7 +275,10 @@ export default function HomePage() {
         >
           <div className="grid grid-cols-1 items-center lg:grid-cols-12">
             <div className="lg:col-span-6 lg:pointer-events-auto space-y-5 lg:space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#336021]">
+              <div
+                style={{ animationDelay: "0ms" }}
+                className="hero-stagger hero-stagger-rise inline-flex items-center gap-2 rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#336021]"
+              >
                 <span className="h-2 w-2 rounded-full bg-[#E68C3A]" />
                 <span>
                   {tr(
@@ -229,24 +289,35 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h1 className="text-[2.1rem] sm:text-[clamp(2.45rem,1.45rem+3.6vw,4.2rem)] font-bold tracking-[-0.038em] text-[#172213] leading-[1.06] sm:leading-[1.03]">
-                {tr("See your whole field", "अपना पूरा खेत देखें", "আপনার পুরো মাঠ দেখুন")}{" "}
-                <span className="font-editorial underline decoration-[#E68C3A] decoration-2 underline-offset-[5px]">
-                  {tr("before", "पहले", "আগে")}
-                </span>{" "}
-                {tr("you spray or sell", "छिड़काव या बिक्री से", "স্প্রে বা বিক্রির")}
-                <span className="text-[#E68C3A]">.</span>
+              <h1
+                style={{ animationDelay: "90ms" }}
+                className="hero-stagger hero-stagger-mask text-[2.1rem] sm:text-[clamp(2.45rem,1.45rem+3.6vw,4.2rem)] font-bold tracking-[-0.03em] text-[#172213] leading-[1.06] sm:leading-[1.03]"
+              >
+                {tr(
+                  "Plan, protect, and sell every harvest",
+                  "हर फसल की योजना, सुरक्षा और बिक्री",
+                  "প্রতিটি ফসলের পরিকল্পনা, সুরক্ষা ও বিক্রয়"
+                )}{" "}
+                <span className="font-editorial text-[#336021] underline decoration-[#E68C3A] decoration-2 underline-offset-[5px]">
+                  {tr("directly.", "सीधे।", "সরাসরি।")}
+                </span>
               </h1>
 
-              <p className="text-sm sm:text-[17px] text-[#4A5544] leading-relaxed max-w-xl">
+              <p
+                style={{ animationDelay: "180ms" }}
+                className="hero-stagger hero-stagger-rise text-sm sm:text-[17px] text-[#4A5544] leading-relaxed max-w-xl"
+              >
                 {tr(
-                  "Live 23-district weather & rain radar, Bigha-native NPK planning, and instant QR-verified buyer trade with zero middleman fees.",
-                  "23 जिलों का लाइव मौसम और बारिश रडार, बीघा-आधारित खाद योजना, और बिना बिचौलिया शुल्क के QR-सत्यापित मंडी व्यापार।",
-                  "২৩ জেলার লাইভ আবহাওয়া ও রাডার, বিঘা-ভিত্তিক সার হিসাব এবং শূন্য দালাল ফিতে QR-যাচাইকৃত সরাসরি মান্ডি বাণিজ্য।"
+                  "Weather-smart fertilizer plans, instant leaf diagnosis, profit tracking, and zero-commission mandi trade — in English, हिन्दी, and বাংলা.",
+                  "मौसम-स्मार्ट खाद योजना, तुरंत पत्ती रोग जांच, मुनाफा खाता और शून्य कमीशन मंडी व्यापार — English, हिन्दी और বাংলা में।",
+                  "আবহাওয়া-স্মার্ট সার পরিকল্পনা, তাৎক্ষণিক পাতা রোগ নির্ণয়, লাভের খাতা এবং শূন্য কমিশনে মান্ডি বাণিজ্য — English, हिन्दी ও বাংলা-য়।"
                 )}
               </p>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
+              <div
+                style={{ animationDelay: "260ms" }}
+                className="hero-stagger hero-stagger-rise flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1"
+              >
                 <Link
                   href="/workspace"
                   className="btn-primary agro-cta-ripple tap-target inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold shadow-sm"
@@ -307,12 +378,13 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Floating Live District Telemetry HUD Card (Bottom-Right on Desktop | Cleanly below map on Mobile) */}
+        {/* Floating Live District Telemetry HUD Card (Compact bottom-right so South Bengal & arcs shine) */}
         <div
           data-no-ripple="true"
-          className="relative z-20 order-3 mx-4 mb-5 lg:order-none lg:absolute lg:right-8 lg:bottom-14 lg:m-0 lg:w-[396px]"
+          style={{ animationDelay: "340ms" }}
+          className="hero-stagger hero-stagger-rise relative z-20 order-3 mx-4 mb-5 lg:order-none lg:absolute lg:right-8 lg:bottom-14 lg:m-0 lg:w-full lg:max-w-[340px]"
         >
-          <div className="rounded-2xl border border-[#D8D1BD] bg-white/92 p-4 shadow-lg backdrop-blur-xl space-y-3">
+          <div className="rounded-2xl border border-[#D8D1BD] bg-white/92 p-3.5 shadow-lg backdrop-blur-xl space-y-2.5">
             {/* Monospace Telemetry Header */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D1BD] pb-2 font-mono text-[10px] tracking-wider">
               <span className="inline-flex items-center gap-1.5 font-bold text-[#336021]">
@@ -381,8 +453,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Quick District Switcher Chips */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* Quick District Switcher Chips (Single compact 4-col row) */}
+            <div className="grid grid-cols-4 gap-1.5">
               {QUICK_HUD_DISTRICTS.map((d) => {
                 const isSelected = d.id === activeDistrictObj.id;
                 return (
@@ -390,7 +462,7 @@ export default function HomePage() {
                     key={d.id}
                     type="button"
                     onClick={() => handleSelectHeroDistrict(d.id)}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`rounded-full border px-1.5 py-1 text-center text-[10.5px] font-semibold whitespace-nowrap truncate transition-colors cursor-pointer ${
                       isSelected
                         ? "border-[#336021] bg-[#336021] text-white shadow-xs"
                         : "border-[#D8D1BD] bg-[#ECE8DF] text-[#172213] hover:border-[#336021]/60 hover:text-[#336021]"
@@ -444,29 +516,30 @@ export default function HomePage() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12 pt-10">
         {/* 01 / FIVE FARMER TOOLS (12-Column Asymmetric Bento Grid) */}
-        <RevealOnScroll>
-          <section id="tools" className="space-y-6">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <div className="kicker-mono">01 / LIVE TOOLS</div>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172213]">
-                  {tr("Five precision tools,", "पांच सटीक टूल्स,", "পাঁচটি আধুনিক টুল,")}{" "}
-                  <span className="font-editorial">{tr("one", "एक", "একই")}</span>{" "}
-                  {tr("light workspace", "आसान वर्कस्पेस में", "হালকা ওয়ার্কস্পেসে")}
-                </h2>
-              </div>
-              <Link
-                href="/workspace"
-                className="text-xs font-semibold text-[#336021] hover:underline inline-flex items-center gap-1"
-              >
-                <span>{tr("Open full workspace", "पूरा वर्कस्पेस खोलें", "সম্পূর্ণ ওয়ার্কস্পেস খুলুন")}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+        <section id="tools" className="space-y-6">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <ScrollReveal preset="mask-up">
+              <div className="kicker-mono">01 / LIVE TOOLS</div>
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172213]">
+                {tr("Five precision tools,", "पांच सटीक टूल्स,", "পাঁচটি আধুনিক টুল,")}{" "}
+                <span className="font-editorial">{tr("one", "एक", "একই")}</span>{" "}
+                {tr("light workspace", "आसान वर्कस्पेस में", "হালকা ওয়ার্কস্পেসে")}
+              </h2>
+            </ScrollReveal>
+            <Link
+              href="/workspace"
+              className="text-xs font-semibold text-[#336021] hover:underline inline-flex items-center gap-1"
+            >
+              <span>{tr("Open full workspace", "पूरा वर्कस्पेस खोलें", "সম্পূর্ণ ওয়ার্কস্পেস খুলুন")}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              {/* Large Feature Tile (col-span-7): Weather & Satellite Radar */}
-              <div className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 lg:col-span-7 flex flex-col justify-between gap-6">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            {/* Large Feature Tile (col-span-7): Weather & Satellite Radar */}
+            <ScrollReveal preset="card-rise" delayMs={0} className="lg:col-span-7 flex">
+              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-6">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EBF2E7] text-[#336021]">
@@ -576,15 +649,19 @@ export default function HomePage() {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
+            </ScrollReveal>
 
-              {/* Tall Visual Tile (col-span-5): Live Camera Crop Doctor */}
-              <div className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all overflow-hidden lg:col-span-5 flex flex-col justify-between">
+            {/* Tall Visual Tile (col-span-5): Live Camera Crop Doctor */}
+            <ScrollReveal preset="card-rise" delayMs={80} className="lg:col-span-5 flex">
+              <div className="group relative agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all overflow-hidden w-full flex flex-col justify-between">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#ECE8DF]">
                   <Image
                     src="/images/crop-doctor-leaf.jpg"
                     alt="Healthy green rice leaves inspected in daylight"
                     fill
-                    className="object-cover"
+                    style={{ transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
+                    className="object-cover scale-[1.04] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#172213]/55 via-transparent to-transparent" />
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[#D8D1BD] bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#172213] backdrop-blur-xs">
@@ -615,9 +692,12 @@ export default function HomePage() {
                   </Link>
                 </div>
               </div>
+            </ScrollReveal>
 
-              {/* Medium Tile (col-span-4): AI Weather-Smart Crop & NPK Advisor */}
-              <div className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 lg:col-span-4 flex flex-col justify-between gap-5">
+            {/* Medium Tile (col-span-4): AI Weather-Smart Crop & NPK Advisor */}
+            <ScrollReveal preset="card-rise" delayMs={160} className="lg:col-span-4 flex">
+              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-5">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="space-y-2.5">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EBF2E7] text-[#336021]">
                     <Calculator className="h-5 w-5" />
@@ -651,9 +731,12 @@ export default function HomePage() {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
+            </ScrollReveal>
 
-              {/* Medium Tile (col-span-4): Direct Mandi & Profit Spend Tracker */}
-              <div className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 lg:col-span-4 flex flex-col justify-between gap-5">
+            {/* Medium Tile (col-span-4): Direct Mandi & Profit Spend Tracker */}
+            <ScrollReveal preset="card-rise" delayMs={240} className="lg:col-span-4 flex">
+              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-5">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="space-y-2.5">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2E6] text-[#9A4A0B]">
                     <Store className="h-5 w-5" />
@@ -686,9 +769,12 @@ export default function HomePage() {
                   </Link>
                 </div>
               </div>
+            </ScrollReveal>
 
-              {/* Medium Tile (col-span-4): Dual Voice AI Agents */}
-              <div className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 lg:col-span-4 flex flex-col justify-between gap-5">
+            {/* Medium Tile (col-span-4): Dual Voice AI Agents */}
+            <ScrollReveal preset="card-rise" delayMs={320} className="lg:col-span-4 flex">
+              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-5">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="space-y-2.5">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECE8DF] text-[#172213]">
                     <Mic className="h-5 w-5" />
@@ -733,9 +819,9 @@ export default function HomePage() {
                   </button>
                 </div>
               </div>
-            </div>
-          </section>
-        </RevealOnScroll>
+            </ScrollReveal>
+          </div>
+        </section>
 
         {/* 02 / LIVE WEST BENGAL FIELD MATRIX */}
         <RevealOnScroll delayMs={80}>
@@ -745,61 +831,74 @@ export default function HomePage() {
         </RevealOnScroll>
 
         {/* 03 / RURAL WEST BENGAL IMPACT (4-Column Editorial Stats Strip) */}
-        <RevealOnScroll delayMs={90}>
-          <section id="rural-impact" className="border-t border-[#D8D1BD] pt-10 space-y-6">
+        <section id="impact" className="border-t border-[#D8D1BD] pt-10 space-y-6">
+          <span id="rural-impact" className="sr-only" />
+          <ScrollReveal preset="mask-up">
             <div className="kicker-mono">03 / RURAL IMPACT</div>
-            <div className="grid grid-cols-2 border-t border-b border-[#D8D1BD] lg:grid-cols-4">
-              <div className="space-y-2 py-6 pr-4 lg:px-6 lg:first:pl-0">
-                <div className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]">
-                  23<span className="text-[#E68C3A]">.</span>
-                </div>
-                <p className="text-xs leading-relaxed text-[#4A5544]">
-                  {tr(
-                    "West Bengal districts with live Open-Meteo & Windy radar",
-                    "लाइव Open-Meteo और विंडी रडार वाले पश्चिम बंगाल के जिले",
-                    "লাইভ Open-Meteo ও উইন্ডি রাডারসহ পশ্চিমবঙ্গের জেলা"
-                  )}
-                </p>
-              </div>
-              <div className="space-y-2 border-l border-[#D8D1BD] py-6 pl-4 lg:px-6">
-                <div className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]">
-                  7<span className="text-[#E68C3A]">.</span>
-                </div>
-                <p className="text-xs leading-relaxed text-[#4A5544]">
-                  {tr(
-                    "Verified paddy & crop disease remedies with camera leaf guard",
-                    "कैमरा लीफ गार्ड के साथ सत्यापित धान व फसल रोग उपचार",
-                    "ক্যামেরা লিফ গার্ডসহ যাচাইকৃত ধান ও ফসলের রোগের প্রতিকার"
-                  )}
-                </p>
-              </div>
-              <div className="space-y-2 border-t border-[#D8D1BD] py-6 pr-4 lg:border-t-0 lg:border-l lg:px-6">
-                <div className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]">
-                  0<span className="text-[#E68C3A]">%</span>
-                </div>
-                <p className="text-xs leading-relaxed text-[#4A5544]">
-                  {tr(
-                    "Middleman commission on direct FPO harvest listings",
-                    "सीधी FPO फसल बिक्री पर बिचौलिया कमीशन",
-                    "সরাসরি FPO ফসল বিক্রয়ে মধ্যস্থতাকারী কমিশন"
-                  )}
-                </p>
-              </div>
-              <div className="space-y-2 border-t border-l border-[#D8D1BD] py-6 pl-4 lg:border-t-0 lg:px-6 lg:last:pr-0">
-                <div className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]">
-                  3<span className="text-[#E68C3A]">.</span>
-                </div>
-                <p className="text-xs leading-relaxed text-[#4A5544]">
-                  {tr(
-                    "Rural voice languages (English · हिन्दी · বাংলা)",
-                    "ग्रामीण आवाज़ भाषाएं (English · हिन्दी · বাংলা)",
-                    "গ্রামীণ ভয়েস ভাষা (English · हिन्दी · বাংলা)"
-                  )}
-                </p>
-              </div>
+          </ScrollReveal>
+          <div className="grid grid-cols-2 border-t border-b border-[#D8D1BD] lg:grid-cols-4">
+            <div className="space-y-2 py-6 pr-4 lg:px-6 lg:first:pl-0">
+              <ScrollReveal
+                preset="count-up"
+                targetValue={23}
+                suffix="."
+                className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]"
+              />
+              <p className="text-xs leading-relaxed text-[#4A5544]">
+                {tr(
+                  "West Bengal districts with live Open-Meteo & Windy radar",
+                  "लाइव Open-Meteo और विंडी रडार वाले पश्चिम बंगाल के जिले",
+                  "লাইভ Open-Meteo ও উইন্ডি রাডারসহ পশ্চিমবঙ্গের জেলা"
+                )}
+              </p>
             </div>
-          </section>
-        </RevealOnScroll>
+            <div className="space-y-2 border-l border-[#D8D1BD] py-6 pl-4 lg:px-6">
+              <ScrollReveal
+                preset="count-up"
+                targetValue={7}
+                suffix="."
+                className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]"
+              />
+              <p className="text-xs leading-relaxed text-[#4A5544]">
+                {tr(
+                  "Verified paddy & crop disease remedies with camera leaf guard",
+                  "कैमरा लीफ गार्ड के साथ सत्यापित धान व फसल रोग उपचार",
+                  "ক্যামেরা লিফ গার্ডসহ যাচাইকৃত ধান ও ফসলের রোগের প্রতিকার"
+                )}
+              </p>
+            </div>
+            <div className="space-y-2 border-t border-[#D8D1BD] py-6 pr-4 lg:border-t-0 lg:border-l lg:px-6">
+              <ScrollReveal
+                preset="count-up"
+                targetValue={0}
+                suffix="%"
+                className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]"
+              />
+              <p className="text-xs leading-relaxed text-[#4A5544]">
+                {tr(
+                  "Middleman commission on direct FPO harvest listings",
+                  "सीधी FPO फसल बिक्री पर बिचौलिया कमीशन",
+                  "সরাসরি FPO ফসল বিক্রয়ে মধ্যস্থতাকারী কমিশন"
+                )}
+              </p>
+            </div>
+            <div className="space-y-2 border-t border-l border-[#D8D1BD] py-6 pl-4 lg:border-t-0 lg:px-6 lg:last:pr-0">
+              <ScrollReveal
+                preset="count-up"
+                targetValue={3}
+                suffix="."
+                className="num-inr text-4xl sm:text-5xl font-bold tracking-tight text-[#172213]"
+              />
+              <p className="text-xs leading-relaxed text-[#4A5544]">
+                {tr(
+                  "Rural voice languages (English · हिन्दी · বাংলা)",
+                  "ग्रामीण आवाज़ भाषाएं (English · हिन्दी · বাংলা)",
+                  "গ্রামীণ ভয়েস ভাষা (English · हिन्दी · বাংলা)"
+                )}
+              </p>
+            </div>
+          </div>
+        </section>
 
         {/* 04 / DIGITAL TRUST AT MANDIS */}
         <RevealOnScroll delayMs={100}>
@@ -807,28 +906,31 @@ export default function HomePage() {
             <div className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all overflow-hidden p-6 sm:p-8 lg:p-10">
               <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-6 grid grid-cols-2 gap-3">
-                  <div className="relative col-span-2 aspect-[16/9] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF]">
+                  <div className="group relative col-span-2 aspect-[16/9] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF]">
                     <Image
                       src="/images/hero-paddy-field.jpg"
                       alt="Lush emerald green paddy fields in rural West Bengal at sunrise"
                       fill
-                      className="object-cover"
+                      style={{ transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
+                      className="object-cover scale-[1.04] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
                     />
                   </div>
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF]">
+                  <div className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF]">
                     <Image
                       src="/images/harvest-mandi.jpg"
                       alt="Freshly harvested golden paddy rice in jute sacks at West Bengal mandi"
                       fill
-                      className="object-cover"
+                      style={{ transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
+                      className="object-cover scale-[1.04] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
                     />
                   </div>
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF] mt-3">
+                  <div className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF] mt-3">
                     <Image
                       src="/images/rural-farmer-field.jpg"
                       alt="West Bengal farmer standing in lush green paddy field"
                       fill
-                      className="object-cover"
+                      style={{ transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
+                      className="object-cover scale-[1.04] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
                     />
                   </div>
                 </div>
@@ -894,13 +996,13 @@ export default function HomePage() {
         {/* 05 / SEED TO SALE */}
         <RevealOnScroll delayMs={120}>
           <section className="space-y-5">
-            <div>
+            <ScrollReveal preset="mask-up">
               <div className="kicker-mono">05 / SEED TO SALE</div>
               <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#172213]">
                 {tr("Plan → Protect →", "योजना → सुरक्षा →", "পরিকল্পনা → সুরক্ষা →")}{" "}
                 <span className="font-editorial">{tr("Sell", "बिक्री", "বিক্রয়")}</span>
               </h2>
-            </div>
+            </ScrollReveal>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               {[
@@ -953,7 +1055,8 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="rounded-3xl border border-[#D8D1BD]/30 bg-[#336021] px-6 py-8 sm:px-10 sm:py-10 text-[#F4F2EF] flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <ScrollReveal preset="mask-up">
+              <div className="rounded-3xl border border-[#D8D1BD]/30 bg-[#336021] px-6 py-8 sm:px-10 sm:py-10 text-[#F4F2EF] flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-xl font-bold tracking-tight sm:text-2xl text-[#F4F2EF]">
                   {tr(
@@ -987,6 +1090,7 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
+            </ScrollReveal>
           </section>
         </RevealOnScroll>
       </div>

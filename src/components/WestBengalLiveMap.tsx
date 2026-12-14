@@ -29,8 +29,8 @@ export interface WestBengalLiveMapProps {
 }
 
 const DEFAULT_CENTER: [number, number] = [87.85, 23.65];
-const DEFAULT_PITCH = 46;
-const DEFAULT_BEARING = -12;
+const DEFAULT_PITCH = 54;
+const DEFAULT_BEARING = -16;
 const EXPLORE_PITCH = 58;
 const EXPLORE_ZOOM = 7.1;
 const EXPLORE_BEARING = -18;
@@ -58,8 +58,8 @@ const DASH_SEQUENCE: number[][] = [
 ];
 
 function getBaseZoom(): number {
-  if (typeof window === "undefined") return 6.4;
-  return window.innerWidth < 768 ? 5.7 : 6.4;
+  if (typeof window === "undefined") return 6.55;
+  return window.innerWidth < 768 ? 5.8 : 6.55;
 }
 
 function detectWebGLSupport(): boolean {
@@ -812,6 +812,9 @@ export function WestBengalLiveMap({
     bearing: DEFAULT_BEARING,
     pitch: DEFAULT_PITCH,
   });
+  const pointerTargetRef = useRef<{ nx: number; ny: number }>({ nx: 0, ny: 0 });
+  const pointerCurrentRef = useRef<{ nx: number; ny: number }>({ nx: 0, ny: 0 });
+  const scrollLiftRef = useRef(0);
 
   const [useFallback, setUseFallback] = useState(false);
   const [mapReady, setMapReady] = useState(false);
@@ -957,6 +960,7 @@ export function WestBengalLiveMap({
     let resizeObserver: ResizeObserver | null = null;
     let canvasLostHandler: ((e: Event) => void) | null = null;
     let visibilityHandler: (() => void) | null = null;
+    let scrollHandler: (() => void) | null = null;
     let reducedMotionCleanup: (() => void) | null = null;
     const markersMap = markersRef.current;
     const markerButtonsMap = markerButtonsRef.current;
@@ -1214,11 +1218,16 @@ export function WestBengalLiveMap({
             markerButtonsMap.set(district.id, el);
           });
 
-          // 4. Lightweight Animated Dash-Offset & Supply Pulse Loop
+          // 4. 60fps Living Camera Drift, Supply Pulse Packets & Breathing Glow
           const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
           let prefersReduced = mql.matches;
           let lastDashStep = -1;
-          let lastUpdateTs = 0;
+
+          scrollHandler = () => {
+            scrollLiftRef.current = Math.min(1, Math.max(0, window.scrollY / 620));
+          };
+          scrollHandler();
+          window.addEventListener("scroll", scrollHandler, { passive: true });
 
           const animateSupplyArcs = (timestamp: number) => {
             if (cancelled || document.hidden || prefersReduced) {
@@ -1226,39 +1235,74 @@ export function WestBengalLiveMap({
               return;
             }
 
-            // ~30fps throttle for crisp, battery-friendly animation
-            if (timestamp - lastUpdateTs >= 34) {
-              lastUpdateTs = timestamp;
-              const dashStep = Math.floor(timestamp / 85) % DASH_SEQUENCE.length;
-              if (dashStep !== lastDashStep) {
-                lastDashStep = dashStep;
-                const dash = DASH_SEQUENCE[dashStep];
-                if (map.getLayer("wb-supply-arcs-emerald")) {
-                  map.setPaintProperty(
-                    "wb-supply-arcs-emerald",
-                    "line-dasharray",
-                    dash
-                  );
-                }
-                if (map.getLayer("wb-supply-arcs-amber")) {
-                  const reverseStep =
-                    (DASH_SEQUENCE.length - 1 - dashStep) %
-                    DASH_SEQUENCE.length;
-                  map.setPaintProperty(
-                    "wb-supply-arcs-amber",
-                    "line-dasharray",
-                    DASH_SEQUENCE[reverseStep]
-                  );
-                }
+            const dashStep = Math.floor(timestamp / 85) % DASH_SEQUENCE.length;
+            if (dashStep !== lastDashStep) {
+              lastDashStep = dashStep;
+              const dash = DASH_SEQUENCE[dashStep];
+              if (map.getLayer("wb-supply-arcs-emerald")) {
+                map.setPaintProperty(
+                  "wb-supply-arcs-emerald",
+                  "line-dasharray",
+                  dash
+                );
               }
+              if (map.getLayer("wb-supply-arcs-amber")) {
+                const reverseStep =
+                  (DASH_SEQUENCE.length - 1 - dashStep) %
+                  DASH_SEQUENCE.length;
+                map.setPaintProperty(
+                  "wb-supply-arcs-amber",
+                  "line-dasharray",
+                  DASH_SEQUENCE[reverseStep]
+                );
+              }
+            }
 
-              const pulseSource = map.getSource("wb-arc-pulses") as
-                | GeoJSONSource
-                | undefined;
-              if (pulseSource) {
-                const phase = (timestamp * 0.00016) % 1;
-                pulseSource.setData(createPulseFeatureCollection(phase));
-              }
+            if (map.getLayer("wb-supply-arcs-glow")) {
+              map.setPaintProperty(
+                "wb-supply-arcs-glow",
+                "line-opacity",
+                0.16 + 0.12 * Math.sin(timestamp * 0.0024)
+              );
+            }
+            if (map.getLayer("wb-state-halo")) {
+              map.setPaintProperty(
+                "wb-state-halo",
+                "line-opacity",
+                0.38 + 0.14 * Math.sin(timestamp * 0.0018)
+              );
+            }
+
+            const pulseSource = map.getSource("wb-arc-pulses") as
+              | GeoJSONSource
+              | undefined;
+            if (pulseSource) {
+              const phase = (timestamp * 0.00018) % 1;
+              pulseSource.setData(createPulseFeatureCollection(phase));
+            }
+
+            // Smooth 60fps ambient drift + lerped pointer parallax + scroll lift
+            if (!isExploreModeRef.current && !isFlyingRef.current && map.loaded()) {
+              pointerCurrentRef.current.nx +=
+                (pointerTargetRef.current.nx - pointerCurrentRef.current.nx) * 0.06;
+              pointerCurrentRef.current.ny +=
+                (pointerTargetRef.current.ny - pointerCurrentRef.current.ny) * 0.06;
+
+              const driftBearing = Math.sin(timestamp * 0.00035) * 4.5;
+              const lift = scrollLiftRef.current;
+              map.jumpTo({
+                bearing:
+                  restCameraRef.current.bearing +
+                  driftBearing +
+                  pointerCurrentRef.current.nx * 3.0,
+                pitch: Math.min(
+                  66,
+                  restCameraRef.current.pitch +
+                    lift * 8.0 -
+                    pointerCurrentRef.current.ny * 2.5
+                ),
+                zoom: getBaseZoom() + lift * 0.25,
+              });
             }
 
             arcAnimRaf = requestAnimationFrame(animateSupplyArcs);
@@ -1318,6 +1362,9 @@ export function WestBengalLiveMap({
       }
       if (visibilityHandler) {
         document.removeEventListener("visibilitychange", visibilityHandler);
+      }
+      if (scrollHandler) {
+        window.removeEventListener("scroll", scrollHandler);
       }
       reducedMotionCleanup?.();
       resizeObserver?.disconnect();
@@ -1438,36 +1485,22 @@ export function WestBengalLiveMap({
     }
   }, [getDesktopHeroPadding, isExploreMode, mapReady]);
 
-  // Subtle ambient parallax drift when isExploreMode === false
+  // Subtle ambient parallax target when isExploreMode === false
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (isExploreMode || useFallback || isFlyingRef.current) return;
-      const map = mapRef.current;
-      if (!map || !map.loaded()) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
+      if (isExploreMode || useFallback) return;
       const rect = e.currentTarget.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
-      const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-
-      map.jumpTo({
-        bearing: restCameraRef.current.bearing + nx * 3.2,
-        pitch: restCameraRef.current.pitch - ny * 2.6,
-      });
+      pointerTargetRef.current = {
+        nx: ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2,
+        ny: ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2,
+      };
     },
     [isExploreMode, useFallback]
   );
 
   const handlePointerLeave = useCallback(() => {
-    if (isExploreMode || useFallback || isFlyingRef.current) return;
-    const map = mapRef.current;
-    if (!map || !map.loaded()) return;
-    map.easeTo({
-      bearing: restCameraRef.current.bearing,
-      pitch: restCameraRef.current.pitch,
-      duration: 500,
-    });
-  }, [isExploreMode, useFallback]);
+    pointerTargetRef.current = { nx: 0, ny: 0 };
+  }, []);
 
   return (
     <div
