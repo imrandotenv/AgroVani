@@ -12,7 +12,7 @@ import {
   CheckCircle2,
   Gavel,
 } from "lucide-react";
-import { INITIAL_MANDI_RATES, WB_DISTRICTS } from "@/data/wbDistricts";
+import { INITIAL_MANDI_RATES, WB_DISTRICTS, type MandiRateItem } from "@/data/wbDistricts";
 import { useLanguage } from "@/context/LanguageContext";
 import { useIdentity } from "@/context/IdentityContext";
 import { emitToast } from "@/components/ToastProvider";
@@ -31,12 +31,15 @@ export interface FpoLot {
 
 const LOTS_KEY = "agronova_fpo_lots_v1";
 const LEDGER_KEY = "agronova_ledger_v1";
+const MANDI_RATES_CACHE_KEY = "agronova_mandi_rates_v1";
 
 export function MandiDirectSell() {
   const { lang, tr } = useLanguage();
   const { identity } = useIdentity();
 
   const [lots, setLots] = useState<FpoLot[]>([]);
+  const [mandiRates, setMandiRates] = useState<MandiRateItem[]>(INITIAL_MANDI_RATES);
+  const [ratesSource, setRatesSource] = useState<"live-agmarknet" | "wb-benchmark">("wb-benchmark");
   const [crop, setCrop] = useState("Swarna Paddy");
   const [quantityQtl, setQuantityQtl] = useState("25");
   const [askPrice, setAskPrice] = useState("2380");
@@ -72,6 +75,58 @@ export function MandiDirectSell() {
       }
     });
     return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const rafId = requestAnimationFrame(() => {
+      if (!active) return;
+      try {
+        const cached = window.localStorage.getItem(MANDI_RATES_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached) as {
+            rates?: MandiRateItem[];
+            source?: "live-agmarknet" | "wb-benchmark";
+          };
+          if (Array.isArray(parsed.rates) && parsed.rates.length > 0) {
+            setMandiRates(parsed.rates);
+            if (parsed.source) setRatesSource(parsed.source);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    });
+
+    fetch("/api/mandi/rates")
+      .then(async (res) => {
+        if (!active || !res.ok) return;
+        const json = (await res.json()) as {
+          rates?: MandiRateItem[];
+          source?: "live-agmarknet" | "wb-benchmark";
+        };
+        if (Array.isArray(json.rates) && json.rates.length > 0) {
+          setMandiRates(json.rates);
+          const src = json.source === "live-agmarknet" ? "live-agmarknet" : "wb-benchmark";
+          setRatesSource(src);
+          try {
+            window.localStorage.setItem(
+              MANDI_RATES_CACHE_KEY,
+              JSON.stringify({ rates: json.rates, source: src })
+            );
+          } catch {
+            // ignore
+          }
+        }
+      })
+      .catch(() => {
+        // offline: keep cached/benchmark rates
+      });
+
+    return () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
@@ -176,7 +231,7 @@ export function MandiDirectSell() {
     <div className="space-y-6">
       {/* Live Wholesale Mandi Table */}
       <div className="agro-card p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
           <div>
             <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
               <Store className="h-4 w-4 text-[#336021]" />
@@ -196,9 +251,69 @@ export function MandiDirectSell() {
               )}
             </p>
           </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+              ratesSource === "live-agmarknet"
+                ? "border-[#336021]/30 bg-[#EBF2E7] text-[#336021]"
+                : "border-[#D8D1BD] bg-[#ECE8DF] text-[#4A5544]"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                ratesSource === "live-agmarknet" ? "bg-[#336021]" : "bg-[#E68C3A]"
+              }`}
+            />
+            {ratesSource === "live-agmarknet" ? "Live Agmarknet" : "WB Benchmark"}
+          </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Stacked Cards (< sm): Crop, Grade, Rate & 24h directly visible */}
+        <div className="space-y-2.5 sm:hidden">
+          {mandiRates.map((m) => (
+            <div
+              key={m.id}
+              className="rounded-xl border border-[#D8D1BD] bg-[#F4F2EF]/60 p-3 space-y-1.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[#172213] truncate">
+                    {lang === "bn" ? m.bnCrop : m.crop}
+                  </div>
+                  <div className="text-[11px] text-[#4A5544] truncate">
+                    {m.mandi} · <span className="text-[#6C7566]">{m.district}</span>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="num-inr text-sm font-bold text-[#172213] tabular-nums">
+                    ₹{m.pricePerQtl.toLocaleString("en-IN")}
+                  </div>
+                  <div className="text-[10px] text-[#6C7566]">/ Qtl</div>
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-0.5">
+                <span className="rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-2 py-0.5 text-[10px] font-medium text-[#172213]">
+                  {m.grade}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                    m.changePct >= 0 ? "text-[#336021]" : "text-[#9E2A2B]"
+                  }`}
+                >
+                  {m.changePct >= 0 ? (
+                    <TrendingUp className="h-3 w-3" />
+                  ) : (
+                    <TrendingDown className="h-3 w-3" />
+                  )}
+                  {m.changePct >= 0 ? "+" : ""}
+                  {m.changePct}%
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop & Tablet 5-Column Table (sm+) */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full min-w-[540px] text-left text-xs">
             <thead>
               <tr className="border-b border-[#D8D1BD] text-[#6C7566]">
@@ -216,7 +331,7 @@ export function MandiDirectSell() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D8D1BD]/60">
-              {INITIAL_MANDI_RATES.map((m) => (
+              {mandiRates.map((m) => (
                 <tr key={m.id} className="hover:bg-[#F4F2EF]">
                   <td className="py-3 font-semibold text-[#172213]">
                     {lang === "bn" ? m.bnCrop : m.crop}

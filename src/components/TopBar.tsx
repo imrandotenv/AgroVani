@@ -557,14 +557,14 @@ export function TopBar() {
                 <button
                   type="button"
                   onClick={() => openAuthModal("login")}
-                  className="rounded-xl px-1.5 min-[380px]:px-2 sm:px-3 py-1.5 sm:py-2 text-[11.5px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#172213]/[0.04] transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[40px] rounded-xl px-1.5 min-[380px]:px-2 sm:px-3 py-1.5 sm:py-2 text-[11.5px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#172213]/[0.04] transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center"
                 >
                   {tr("Log In", "लॉग इन", "লগ ইন")}
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("signup")}
-                  className="rounded-xl bg-[#336021] px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11.5px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-white hover:bg-[#274B18] transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[40px] rounded-xl bg-[#336021] px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11.5px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-white hover:bg-[#274B18] transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center"
                 >
                   {tr("Sign Up", "साइन अप", "সাইন আপ")}
                 </button>

@@ -83,7 +83,7 @@ function WorkspaceContent() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-7 sm:px-6 lg:px-8 pb-24 md:pb-12">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-7 sm:px-6 lg:px-8 pb-28 md:pb-24">
       {/* Compact Single-Row Workspace Command Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-5 sm:mb-6">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#172213] whitespace-nowrap">

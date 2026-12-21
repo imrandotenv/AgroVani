@@ -9,6 +9,7 @@ export interface AgroUserIdentity {
   verified: boolean;
   joinedAt: string;
   authProvider?: "guest" | "msg91" | "clerk";
+  sig?: string;
 }
 
 interface RegisteredUserRecord {
@@ -117,8 +118,9 @@ export function registerUserInDb(user: AgroUserIdentity, phone10: string): void 
   }
 }
 
-export function encodeUserPayload(identity: AgroUserIdentity): string {
-  const payload = {
+export function encodeUserPayload(identity: AgroUserIdentity, sig?: string): string {
+  const effectiveSig = sig ?? identity.sig;
+  const payload: Record<string, unknown> = {
     uid: identity.uid,
     name: identity.name,
     role: identity.role,
@@ -127,6 +129,9 @@ export function encodeUserPayload(identity: AgroUserIdentity): string {
     verified: identity.verified,
     joinedAt: identity.joinedAt,
   };
+  if (effectiveSig) {
+    payload.sig = effectiveSig;
+  }
   const json = JSON.stringify(payload);
   const bytes = new TextEncoder().encode(json);
   let binary = "";
@@ -165,6 +170,7 @@ export function decodeUserPayload(encoded: string): AgroUserIdentity | null {
       phoneMasked: parsed.phoneMasked || "+91 98••• ••000",
       verified: Boolean(parsed.verified),
       joinedAt: parsed.joinedAt || "2026-03-01",
+      sig: typeof parsed.sig === "string" ? parsed.sig : undefined,
     };
   } catch {
     return null;

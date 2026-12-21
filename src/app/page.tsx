@@ -276,8 +276,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 items-center lg:grid-cols-12">
             <div className="lg:col-span-6 lg:pointer-events-auto space-y-5 lg:space-y-6">
               <div
-                style={{ animationDelay: "0ms" }}
-                className="hero-stagger hero-stagger-rise inline-flex items-center gap-2 rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#336021]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#336021]"
               >
                 <span className="h-2 w-2 rounded-full bg-[#E68C3A]" />
                 <span>
@@ -290,8 +289,7 @@ export default function HomePage() {
               </div>
 
               <h1
-                style={{ animationDelay: "90ms" }}
-                className="hero-stagger hero-stagger-mask text-[2.1rem] sm:text-[clamp(2.45rem,1.45rem+3.6vw,4.2rem)] font-bold tracking-[-0.03em] text-[#172213] leading-[1.06] sm:leading-[1.03]"
+                className="text-[2.1rem] sm:text-[clamp(2.45rem,1.45rem+3.6vw,4.2rem)] font-bold tracking-[-0.03em] text-[#172213] leading-[1.06] sm:leading-[1.03]"
               >
                 {tr(
                   "Plan, protect, and sell every harvest",
@@ -304,8 +302,7 @@ export default function HomePage() {
               </h1>
 
               <p
-                style={{ animationDelay: "180ms" }}
-                className="hero-stagger hero-stagger-rise text-sm sm:text-[17px] text-[#4A5544] leading-relaxed max-w-xl"
+                className="text-sm sm:text-[17px] text-[#4A5544] leading-relaxed max-w-xl"
               >
                 {tr(
                   "Weather-smart fertilizer plans, instant leaf diagnosis, profit tracking, and zero-commission mandi trade — in English, हिन्दी, and বাংলা.",
@@ -381,8 +378,7 @@ export default function HomePage() {
         {/* Floating Live District Telemetry HUD Card (Compact bottom-right so South Bengal & arcs shine) */}
         <div
           data-no-ripple="true"
-          style={{ animationDelay: "340ms" }}
-          className="hero-stagger hero-stagger-rise relative z-20 order-3 mx-4 mb-5 lg:order-none lg:absolute lg:right-8 lg:bottom-14 lg:m-0 lg:w-full lg:max-w-[340px]"
+          className="relative z-20 order-3 mx-4 mb-5 lg:order-none lg:absolute lg:right-8 lg:bottom-14 lg:m-0 lg:w-full lg:max-w-[340px]"
         >
           <div className="rounded-2xl border border-[#D8D1BD] bg-white/92 p-3.5 shadow-lg backdrop-blur-xl space-y-2.5">
             {/* Monospace Telemetry Header */}

@@ -29,18 +29,43 @@ export function RevealOnScroll({
     const el = ref.current;
     if (!el) return;
 
+    const isInOrAboveViewport = () =>
+      el.getBoundingClientRect().top < window.innerHeight * 1.15;
+
+    if (isInOrAboveViewport()) {
+      const id = requestAnimationFrame(() => setRevealed(true));
+      return () => cancelAnimationFrame(id);
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
+        if (entries[0]?.isIntersecting || isInOrAboveViewport()) {
           setRevealed(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.01, rootMargin: "120px 0px 0px 0px" }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    const onScrollOrHash = () => {
+      if (isInOrAboveViewport()) {
+        setRevealed(true);
+        observer.disconnect();
+        window.removeEventListener("scroll", onScrollOrHash);
+        window.removeEventListener("hashchange", onScrollOrHash);
+      }
+    };
+
+    window.addEventListener("scroll", onScrollOrHash, { passive: true });
+    window.addEventListener("hashchange", onScrollOrHash);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScrollOrHash);
+      window.removeEventListener("hashchange", onScrollOrHash);
+    };
   }, []);
 
   return (

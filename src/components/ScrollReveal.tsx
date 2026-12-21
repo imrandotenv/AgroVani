@@ -34,25 +34,47 @@ export function ScrollReveal({
     const el = ref.current;
     if (!el) return;
 
-    if (prefersReducedMotion() || el.getBoundingClientRect().top < window.innerHeight * 0.96) {
-      const raf = requestAnimationFrame(() => {
-        setVisible(true);
-        setCount(targetValue);
-      });
+    const revealNow = () => {
+      setVisible(true);
+      setCount(targetValue);
+    };
+
+    const isInOrAboveViewport = () =>
+      el.getBoundingClientRect().top < window.innerHeight * 1.15;
+
+    if (prefersReducedMotion() || isInOrAboveViewport()) {
+      const raf = requestAnimationFrame(revealNow);
       return () => cancelAnimationFrame(raf);
     }
 
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
+        if (entry.isIntersecting || isInOrAboveViewport()) {
+          revealNow();
           obs.disconnect();
         }
       },
-      { threshold: 0.01, rootMargin: "0px 0px -12px 0px" }
+      { threshold: 0.01, rootMargin: "120px 0px 0px 0px" }
     );
     obs.observe(el);
-    return () => obs.disconnect();
+
+    const onScrollOrHash = () => {
+      if (isInOrAboveViewport()) {
+        revealNow();
+        obs.disconnect();
+        window.removeEventListener("scroll", onScrollOrHash);
+        window.removeEventListener("hashchange", onScrollOrHash);
+      }
+    };
+
+    window.addEventListener("scroll", onScrollOrHash, { passive: true });
+    window.addEventListener("hashchange", onScrollOrHash);
+
+    return () => {
+      obs.disconnect();
+      window.removeEventListener("scroll", onScrollOrHash);
+      window.removeEventListener("hashchange", onScrollOrHash);
+    };
   }, [targetValue]);
 
   useEffect(() => {

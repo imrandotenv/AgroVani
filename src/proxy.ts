@@ -8,7 +8,7 @@ const hasClerkKeys =
   Boolean(process.env.CLERK_SECRET_KEY) &&
   !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.includes("your_clerk");
 
-const handler = hasClerkKeys
+export const proxy = hasClerkKeys
   ? clerkMiddleware(async (auth, req) => {
       if (isAdminRoute(req)) {
         const session = await auth();
@@ -21,11 +21,11 @@ const handler = hasClerkKeys
         }
       }
     })
-  : function fallbackMiddleware() {
+  : function fallbackProxy() {
       return NextResponse.next();
     };
 
-export default handler;
+export default proxy;
 
 export const config = {
   matcher: [

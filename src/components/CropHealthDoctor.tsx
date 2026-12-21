@@ -206,7 +206,7 @@ export function CropHealthDoctor() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         {/* Left Bento Card: Live Camera Leaf Scanner */}
         <div className="lg:col-span-6">
           <LiveCameraCapture onDiagnosisSaved={saveHistoryItem} />

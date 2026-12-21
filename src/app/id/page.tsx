@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -68,6 +68,16 @@ function VerifiedIdContent() {
   const [showScanner, setShowScanner] = useState(false);
   const [pasteValue, setPasteValue] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [signedDemoSigs, setSignedDemoSigs] = useState<{
+    seller?: { sig: string; keyMode: "prod" | "dev" };
+    buyer?: { sig: string; keyMode: "prod" | "dev" };
+  }>({});
+  const resignedDemoRef = useRef<Set<string>>(new Set());
+  const [verifyResult, setVerifyResult] = useState<{
+    token: string;
+    state: "verified" | "tampered" | "offline";
+    keyMode: "prod" | "dev" | null;
+  } | null>(null);
 
   const rawData = searchParams.get("data");
   const decoded = rawData ? decodeUserPayload(rawData) : null;
@@ -75,6 +85,164 @@ function VerifiedIdContent() {
 
   const user = decoded || localIdentity;
   const isSeller = user.role === "seller";
+
+  const verifyState: "idle" | "checking" | "verified" | "tampered" | "offline" =
+    !rawData || !decoded
+      ? "idle"
+      : !decoded.sig
+        ? "tampered"
+        : verifyResult && verifyResult.token === rawData
+          ? verifyResult.state
+          : "checking";
+
+  const verifyKeyMode: "prod" | "dev" | null =
+    rawData && verifyResult && verifyResult.token === rawData
+      ? verifyResult.keyMode
+      : null;
+
+  // Auto-sign demo passes on load via /api/id/sign
+  useEffect(() => {
+    let active = true;
+    const signDemo = async (
+      demo: AgroUserIdentity
+    ): Promise<{ sig: string; keyMode: "prod" | "dev" } | undefined> => {
+      try {
+        const res = await fetch("/api/id/sign", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: demo.uid,
+            name: demo.name,
+            role: demo.role,
+            district: demo.district,
+            phone: demo.phoneMasked,
+          }),
+        });
+        if (!res.ok) return undefined;
+        const json = (await res.json()) as { sig?: string; keyMode?: "prod" | "dev" };
+        if (!json.sig) return undefined;
+        return { sig: json.sig, keyMode: json.keyMode === "prod" ? "prod" : "dev" };
+      } catch {
+        return undefined;
+      }
+    };
+
+    Promise.all([signDemo(DEMO_SELLER), signDemo(DEMO_BUYER)]).then(
+      ([sellerTok, buyerTok]) => {
+        if (!active) return;
+        setSignedDemoSigs({ seller: sellerTok, buyer: buyerTok });
+      }
+    );
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Verify decoded QR token against /api/id/verify
+  useEffect(() => {
+    if (!rawData) return;
+    const tokenPayload = decodeUserPayload(rawData);
+    if (!tokenPayload || !tokenPayload.sig) return;
+
+    let active = true;
+    fetch("/api/id/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: tokenPayload.uid,
+        name: tokenPayload.name,
+        role: tokenPayload.role,
+        district: tokenPayload.district,
+        phone: tokenPayload.phoneMasked,
+        sig: tokenPayload.sig,
+      }),
+    })
+      .then(async (res) => {
+        if (!active) return;
+        if (!res.ok) {
+          setVerifyResult({ token: rawData, state: "offline", keyMode: null });
+          return;
+        }
+        const json = (await res.json()) as { valid?: boolean; keyMode?: "prod" | "dev" };
+        const matchedDemo =
+          tokenPayload.uid === DEMO_SELLER.uid &&
+          tokenPayload.name === DEMO_SELLER.name &&
+          tokenPayload.role === DEMO_SELLER.role &&
+          tokenPayload.district === DEMO_SELLER.district &&
+          tokenPayload.phoneMasked === DEMO_SELLER.phoneMasked
+            ? DEMO_SELLER
+            : tokenPayload.uid === DEMO_BUYER.uid &&
+                tokenPayload.name === DEMO_BUYER.name &&
+                tokenPayload.role === DEMO_BUYER.role &&
+                tokenPayload.district === DEMO_BUYER.district &&
+                tokenPayload.phoneMasked === DEMO_BUYER.phoneMasked
+              ? DEMO_BUYER
+              : null;
+
+        const cachedDemoKeyMode =
+          matchedDemo?.role === "seller"
+            ? signedDemoSigs.seller?.keyMode
+            : matchedDemo?.role === "buyer"
+              ? signedDemoSigs.buyer?.keyMode
+              : undefined;
+
+        const shouldResignDemo =
+          Boolean(matchedDemo) &&
+          !resignedDemoRef.current.has(rawData) &&
+          (!json.valid ||
+            (cachedDemoKeyMode === "dev" && json.keyMode === "prod"));
+
+        if (matchedDemo && shouldResignDemo) {
+          resignedDemoRef.current.add(rawData);
+          try {
+            const resignRes = await fetch("/api/id/sign", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: matchedDemo.uid,
+                name: matchedDemo.name,
+                role: matchedDemo.role,
+                district: matchedDemo.district,
+                phone: matchedDemo.phoneMasked,
+              }),
+            });
+            if (active && resignRes.ok) {
+              const resigned = (await resignRes.json()) as {
+                sig?: string;
+                keyMode?: "prod" | "dev";
+              };
+              if (resigned.sig) {
+                const km = resigned.keyMode === "prod" ? "prod" : "dev";
+                setSignedDemoSigs((prev) => ({
+                  ...prev,
+                  [matchedDemo.role]: { sig: resigned.sig!, keyMode: km },
+                }));
+                const freshToken = encodeUserPayload(matchedDemo, resigned.sig);
+                router.replace(`/id?data=${freshToken}`);
+                return;
+              }
+            }
+          } catch {
+            // fall through to normal verify result
+          }
+        }
+
+        setVerifyResult({
+          token: rawData,
+          state: json.valid ? "verified" : "tampered",
+          keyMode: json.keyMode ?? null,
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setVerifyResult({ token: rawData, state: "offline", keyMode: null });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [rawData, router, signedDemoSigs.buyer?.keyMode, signedDemoSigs.seller?.keyMode]);
 
   const handleVerifyPaste = (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,13 +261,66 @@ function VerifiedIdContent() {
     router.push(`/id?data=${encodeURIComponent(cleanToken)}`);
   };
 
-  const handleLoadDemo = (demoUser: AgroUserIdentity) => {
-    const token = encodeUserPayload(demoUser);
+  const handleLoadDemo = async (demoUser: AgroUserIdentity) => {
+    const cached =
+      demoUser.role === "seller" ? signedDemoSigs.seller : signedDemoSigs.buyer;
+    let sig = cached?.sig;
+    if (!sig) {
+      try {
+        const res = await fetch("/api/id/sign", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: demoUser.uid,
+            name: demoUser.name,
+            role: demoUser.role,
+            district: demoUser.district,
+            phone: demoUser.phoneMasked,
+          }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as { sig?: string; keyMode?: "prod" | "dev" };
+          sig = json.sig;
+          if (sig) {
+            const km = json.keyMode === "prod" ? "prod" : "dev";
+            setSignedDemoSigs((prev) => ({
+              ...prev,
+              [demoUser.role]: { sig: sig!, keyMode: km },
+            }));
+          }
+        }
+      } catch {
+        // offline fallback: load unsigned demo pass
+      }
+    }
+    const token = encodeUserPayload(demoUser, sig);
     router.push(`/id?data=${token}`);
   };
 
   const handleCopyLink = async () => {
-    const token = encodeUserPayload(user);
+    let sig = user.sig;
+    if (!sig) {
+      try {
+        const res = await fetch("/api/id/sign", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: user.uid,
+            name: user.name,
+            role: user.role,
+            district: user.district,
+            phone: user.phoneMasked,
+          }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as { sig?: string };
+          sig = json.sig;
+        }
+      } catch {
+        // offline fallback: copy unsigned link
+      }
+    }
+    const token = encodeUserPayload(user, sig);
     const origin =
       typeof window !== "undefined" ? window.location.origin : "https://agronova.in";
     try {
@@ -207,6 +428,42 @@ function VerifiedIdContent() {
 
                 {/* Identity Details */}
                 <div className="p-6 space-y-4">
+                  {/* HMAC Signature Status Badge */}
+                  {decoded && verifyState === "verified" && (
+                    <div
+                      role="status"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#336021]/30 bg-[#EBF2E7] px-3.5 py-2.5 text-xs font-bold text-[#336021]"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <ShieldCheck className="h-4 w-4 shrink-0" />
+                        <span>VERIFIED TAMPER-EVIDENT PASS</span>
+                      </span>
+                      {verifyKeyMode && (
+                        <span className="rounded-full bg-white/80 px-2 py-0.5 font-mono text-[10px] uppercase text-[#336021]">
+                          HMAC-{verifyKeyMode}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {decoded && verifyState === "tampered" && (
+                    <div
+                      role="alert"
+                      className="flex items-center gap-2 rounded-xl border border-[#9E2A2B]/35 bg-[#FBECEB] px-3.5 py-2.5 text-xs font-bold text-[#9E2A2B]"
+                    >
+                      <AlertTriangle className="h-4 w-4 shrink-0" />
+                      <span>TAMPERED OR UNSIGNED PASS</span>
+                    </div>
+                  )}
+                  {decoded && verifyState === "offline" && (
+                    <div
+                      role="status"
+                      className="flex items-center gap-2 rounded-xl border border-[#E68C3A]/45 bg-[#FDF2E6] px-3.5 py-2.5 text-xs font-bold text-[#9A4A0B]"
+                    >
+                      <AlertTriangle className="h-4 w-4 shrink-0" />
+                      <span>OFFLINE MODE — SIGNATURE CHECK PENDING</span>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] p-3.5">
                       <div className="flex items-center gap-1.5 text-[11px] text-[#6C7566]">
@@ -238,29 +495,29 @@ function VerifiedIdContent() {
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2">
                     <button
                       type="button"
                       onClick={() => setIsIdModalOpen(true)}
-                      className="btn-primary tap-target inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
+                      className="btn-primary tap-target inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
                     >
-                      <QrCode className="h-3.5 w-3.5" />
+                      <QrCode className="h-3.5 w-3.5 shrink-0" />
                       <span>{tr("Show / Download QR", "QR देखें / डाउनलोड", "QR দেখুন / ডাউনলোড")}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleCopyLink}
-                      className="btn-secondary tap-target inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold cursor-pointer"
+                      className="btn-secondary tap-target inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
                     >
                       {copiedLink ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-[#336021]" />
+                          <Check className="h-3.5 w-3.5 text-[#336021] shrink-0" />
                           <span>{tr("Link Copied", "लिंक कॉपी हुआ", "লিংক কপি হয়েছে")}</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5 text-[#6C7566]" />
+                          <Copy className="h-3.5 w-3.5 text-[#6C7566] shrink-0" />
                           <span>{tr("Copy Verification Link", "लिंक कॉपी करें", "লিংক কপি করুন")}</span>
                         </>
                       )}
@@ -268,7 +525,7 @@ function VerifiedIdContent() {
 
                     <Link
                       href="/workspace"
-                      className="btn-secondary tap-target inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors"
+                      className="btn-secondary tap-target inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap transition-colors"
                     >
                       <span>{tr("Open Workspace", "वर्कस्पेस खोलें", "ওয়ার্কস্পেস খুলুন")}</span>
                     </Link>

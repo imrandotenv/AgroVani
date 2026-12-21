@@ -40,6 +40,10 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<LeafAnalysisResult | null>(null);
+  const [visionMode, setVisionMode] = useState<
+    "idle" | "analyzing" | "vision-ai" | "rule-fallback"
+  >("idle");
+  const [safetyWaitText, setSafetyWaitText] = useState<string | null>(null);
 
   const stopAllTracks = () => {
     if (streamRef.current) {
@@ -107,17 +111,86 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
 
   const runLeafGuard = (canvas: HTMLCanvasElement) => {
     const res = analyzeLeafCanvas(canvas);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
     setAnalysis(res);
-    setCapturedUrl(canvas.toDataURL("image/jpeg", 0.85));
+    setCapturedUrl(dataUrl);
+    setSafetyWaitText(null);
 
-    if (res.isLeaf) {
-      onDiagnosisSaved?.({
-        source: "camera",
-        issue: res.condition,
-        chemical: res.chemicalRemedy,
-        organic: res.organicRemedy,
-      });
+    if (!res.isLeaf) {
+      setVisionMode("idle");
+      return;
     }
+
+    setVisionMode("analyzing");
+
+    fetch("/api/doctor/diagnose", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        imageDataUrl: dataUrl,
+        lang,
+        crop: "paddy",
+      }),
+    })
+      .then(async (r) => {
+        if (!r.ok) {
+          setVisionMode("rule-fallback");
+          onDiagnosisSaved?.({
+            source: "camera",
+            issue: res.condition,
+            chemical: res.chemicalRemedy,
+            organic: res.organicRemedy,
+          });
+          return;
+        }
+        const diag = (await r.json()) as {
+          issue?: string;
+          confidence?: number;
+          chemicalRemedy?: string;
+          organicRemedy?: string;
+          safetyWaitPeriod?: string;
+          mode?: "vision-ai" | "rule-fallback";
+        };
+
+        if (diag.mode === "vision-ai" && diag.issue && diag.chemicalRemedy && diag.organicRemedy) {
+          setVisionMode("vision-ai");
+          setSafetyWaitText(diag.safetyWaitPeriod || null);
+          const merged: LeafAnalysisResult = {
+            ...res,
+            condition: diag.issue,
+            confidencePct: diag.confidence ?? res.confidencePct,
+            chemicalRemedy: diag.chemicalRemedy,
+            organicRemedy: diag.organicRemedy,
+          };
+          setAnalysis(merged);
+          onDiagnosisSaved?.({
+            source: "camera",
+            issue: merged.condition,
+            chemical: merged.chemicalRemedy,
+            organic: merged.organicRemedy,
+          });
+        } else {
+          setVisionMode("rule-fallback");
+          if (diag.safetyWaitPeriod) {
+            setSafetyWaitText(diag.safetyWaitPeriod);
+          }
+          onDiagnosisSaved?.({
+            source: "camera",
+            issue: res.condition,
+            chemical: res.chemicalRemedy,
+            organic: res.organicRemedy,
+          });
+        }
+      })
+      .catch(() => {
+        setVisionMode("rule-fallback");
+        onDiagnosisSaved?.({
+          source: "camera",
+          issue: res.condition,
+          chemical: res.chemicalRemedy,
+          organic: res.organicRemedy,
+        });
+      });
   };
 
   const handleCaptureLeaf = () => {
@@ -197,11 +270,20 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
           <span>{tr("Live Camera Leaf Scanner", "लाइव कैमरा पत्ती स्कैनर", "লাইভ ক্যামেরা পাতা স্ক্যানার")}</span>
         </h2>
         <p className="mt-1 text-xs text-[#4A5544]">
-          {tr(
-            "Point your camera at a crop leaf in daylight, upload a photo, or try a sample paddy leaf.",
-            "दिन की रोशनी में फसल की पत्ती पर कैमरा रखें, फोटो अपलोड करें या नमूना पत्ती जांचें।",
-            "দিনের আলোয় ফসলের পাতার দিকে ক্যামেরা ধরুন বা ছবি আপলোড করুন।"
-          )}
+          <span className="sm:hidden">
+            {tr(
+              "Point your camera at a crop leaf in daylight, upload a photo, or tap Sample Leaf.",
+              "दिन की रोशनी में फसल की पत्ती पर कैमरा रखें, फोटो अपलोड करें या नमूना पत्ती चुनें।",
+              "দিনের আলোয় ফসলের পাতার দিকে ক্যামেরা ধরুন বা নমুনা পাতা চাপুন।"
+            )}
+          </span>
+          <span className="hidden sm:inline">
+            {tr(
+              "Point your camera at a crop leaf in daylight, upload a photo, or try a sample paddy leaf.",
+              "दिन की रोशनी में फसल की पत्ती पर कैमरा रखें, फोटो अपलोड करें या नमूना पत्ती जांचें।",
+              "দিনের আলোয় ফসলের পাতার দিকে ক্যামেরা ধরুন বা ছবি আপলোড করুন।"
+            )}
+          </span>
         </p>
       </div>
 
@@ -368,9 +450,26 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
                 {analysis.condition}
               </span>
             </div>
-            <span className="rounded-full bg-[#EBF2E7] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#336021] tabular-nums">
-              {analysis.confidencePct}% {tr("Match", "मिलान", "মিল")}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {visionMode === "analyzing" && (
+                <span className="rounded-full border border-[#D8D1BD] bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#4A5544]">
+                  {tr("Checking Vision AI…", "जांच जारी…", "যাচাই হচ্ছে…")}
+                </span>
+              )}
+              {visionMode === "vision-ai" && (
+                <span className="rounded-full border border-[#336021]/30 bg-[#336021] px-2.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                  Vision AI
+                </span>
+              )}
+              {visionMode === "rule-fallback" && (
+                <span className="rounded-full border border-[#E68C3A]/45 bg-[#FDF2E6] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#9A4A0B]">
+                  Offline Rule Mode
+                </span>
+              )}
+              <span className="rounded-full bg-[#EBF2E7] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#336021] tabular-nums">
+                {analysis.confidencePct}% {tr("Match", "मिलान", "মিল")}
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -393,11 +492,12 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
           <div className="flex items-center gap-2 rounded-xl border border-[#E68C3A]/45 bg-[#FDF2E6] px-3 py-2 text-[11px] text-[#9A4A0B]">
             <ShieldCheck className="h-4 w-4 text-[#9A4A0B] shrink-0" />
             <span>
-              {tr(
-                "Safety Wait Period: Allow 7–10 days pre-harvest wait after chemical spray.",
-                "सुरक्षा प्रतीक्षा अवधि: रासायनिक छिड़काव के बाद कटाई से पहले 7–10 दिन रुकें।",
-                "নিরাপত্তা অপেক্ষা সময়: রাসায়নিক স্প্রের পর ফসল কাটার আগে ৭–১০ দিন অপেক্ষা করুন।"
-              )}
+              {safetyWaitText ||
+                tr(
+                  "Safety Wait Period: Allow 7–10 days pre-harvest wait after chemical spray.",
+                  "सुरक्षा प्रतीक्षा अवधि: रासायनिक छिड़काव के बाद कटाई से पहले 7–10 दिन रुकें।",
+                  "নিরাপত্তা অপেক্ষা সময়: রাসায়নিক স্প্রের পর ফসল কাটার আগে ৭–১০ দিন অপেক্ষা করুন।"
+                )}
             </span>
           </div>
 

@@ -66,49 +66,49 @@ export function CookieConsent() {
 
   return (
     <>
-      {/* Non-Intrusive Bottom-Left Cookie Banner (Sits above MobileBottomDock, avoids right-side DualAiDock FAB) */}
+      {/* Compact Non-Intrusive Bottom Cookie Bar (Sits above MobileBottomDock, clears right-side DualAiDock FAB) */}
       {showBanner && !showModal && (
         <div
           role="region"
           aria-label="Cookie Consent"
-          className="fixed bottom-20 left-3 right-20 z-40 md:bottom-5 md:left-5 md:right-auto md:max-w-md rounded-2xl border border-[#D8D1BD] bg-white/95 p-3.5 sm:p-4 shadow-[0_12px_30px_rgba(23,34,19,0.12)] backdrop-blur-md"
+          className="fixed bottom-20 left-3 right-3 z-40 md:bottom-4 md:left-4 md:right-auto md:max-w-[640px] rounded-2xl border border-[#D8D1BD] bg-white/95 px-3 py-2.5 sm:px-3.5 shadow-[0_8px_24px_rgba(23,34,19,0.10)] backdrop-blur-md"
         >
-          <div className="flex items-start gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#D8D1BD] bg-[#EBF2E7] text-[#336021]">
-              <Cookie className="h-4 w-4" />
-            </span>
-            <div className="space-y-2.5 flex-1">
-              <p className="text-xs leading-relaxed text-[#4A5544]">
-                Agro Nova uses essential local storage for your offline ledger,
-                language, and QR pass, plus optional Windy radar embeds.{" "}
-                <Link href="/cookies" className="font-semibold text-[#336021] hover:text-[#274B18] underline">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#D8D1BD] bg-[#EBF2E7] text-[#336021]">
+                <Cookie className="h-3.5 w-3.5" />
+              </span>
+              <p className="text-[11px] leading-snug text-[#4A5544]">
+                Essential storage for offline ledger & QR pass, plus optional radar embeds.{" "}
+                <Link href="/cookies" className="font-semibold text-[#336021] hover:text-[#274B18] underline whitespace-nowrap">
                   Cookie Policy
                 </Link>
               </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => saveConsent(true)}
-                  className="btn-primary rounded-xl px-3 py-1.5 text-[11px] font-semibold cursor-pointer"
-                >
-                  Accept All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => saveConsent(false)}
-                  className="btn-secondary rounded-xl px-3 py-1.5 text-[11px] font-semibold cursor-pointer"
-                >
-                  Essential Only
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowModal(true)}
-                  className="btn-secondary inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold cursor-pointer"
-                >
-                  <SlidersHorizontal className="h-3 w-3" />
-                  <span>Preferences</span>
-                </button>
-              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => saveConsent(true)}
+                className="btn-primary rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+              >
+                Accept All
+              </button>
+              <button
+                type="button"
+                onClick={() => saveConsent(false)}
+                className="btn-secondary rounded-lg px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+              >
+                Essential Only
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                aria-label="Cookie Preferences"
+                className="btn-secondary inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold whitespace-nowrap cursor-pointer"
+              >
+                <SlidersHorizontal className="h-3 w-3" />
+                <span className="hidden sm:inline">Preferences</span>
+              </button>
             </div>
           </div>
         </div>

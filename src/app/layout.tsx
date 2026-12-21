@@ -19,6 +19,7 @@ import { DualAiDock } from "@/components/DualAiDock";
 import { CookieConsent } from "@/components/CookieConsent";
 import { MobileBottomDock } from "@/components/MobileBottomDock";
 import { ToastProvider } from "@/components/ToastProvider";
+import { SwRegister } from "@/components/SwRegister";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -85,6 +86,7 @@ export default function RootLayout({
           <DualAiDock />
           <MobileBottomDock />
           <CookieConsent />
+          <SwRegister />
         </ToastProvider>
       </IdentityProvider>
     </LanguageProvider>
