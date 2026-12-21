@@ -275,9 +275,9 @@ export function AuthModal() {
       role="dialog"
       aria-modal="true"
       aria-label="Agro Nova Authentication"
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#172213]/45 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#172213]/45 p-4"
     >
-      <div className="w-full max-w-md rounded-3xl border border-[#D8D1BD] bg-white p-6 shadow-[0_20px_50px_rgba(23,34,19,0.18)] max-h-[92vh] overflow-y-auto">
+      <div className="w-full max-w-md rounded-3xl border border-[#D8D1BD] bg-white p-6 shadow-[0_12px_32px_rgba(23,34,19,0.14)] max-h-[92vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#D8D1BD] pb-3.5">
           <div className="flex items-center gap-2.5">
@@ -350,7 +350,7 @@ export function AuthModal() {
                   {t("Select Your Role", "আপনার ভূমিকা নির্বাচন করুন")}
                 </label>
                 <span
-                  className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                  className={`rounded-full border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
                     role === "seller"
                       ? "border-[#336021]/30 bg-[#EBF2E7] text-[#336021]"
                       : "border-[#E68C3A]/50 bg-[#FDF2E6] text-[#9A4A0B]"

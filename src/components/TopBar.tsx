@@ -62,7 +62,7 @@ function useTopNavItems(): NavItem[] {
 }
 
 const BENTO_TILE_CLS =
-  "pointer-events-auto h-12 sm:h-14 rounded-2xl border border-[#D8D1BD] bg-[#FAF9F6]/92 backdrop-blur-md shadow-[0_2px_8px_rgba(23,34,19,0.04)]";
+  "pointer-events-auto h-12 sm:h-14 rounded-2xl border border-[#D8D1BD] bg-[#FAF9F6] shadow-[0_1px_3px_rgba(23,34,19,0.05)]";
 
 function DesktopBentoNav() {
   const items = useTopNavItems();
@@ -451,18 +451,18 @@ export function TopBar() {
           isHeaderVisible ? "translate-y-0" : "-translate-y-full"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-2 min-[380px]:px-3 pt-2.5 pb-1 sm:px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-2.5 lg:px-8">
-          {/* Cell 1: Brand Bento Tile (Left) */}
-          <Link
-            href="/"
-            className={`${BENTO_TILE_CLS} lg:justify-self-start flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3.5 shrink-0 whitespace-nowrap focus:outline-none hover:border-[#336021]/40 transition-colors`}
-          >
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 min-[380px]:gap-1.5 px-1.5 min-[380px]:px-3 pt-2.5 pb-1 sm:px-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-2.5 lg:px-8">
+        {/* Cell 1: Brand Bento Tile (Left) */}
+        <Link
+          href="/"
+          className={`${BENTO_TILE_CLS} lg:justify-self-start flex items-center gap-1.5 sm:gap-2.5 px-2 min-[380px]:px-2.5 sm:px-3.5 shrink-0 whitespace-nowrap focus:outline-none hover:border-[#336021]/40 transition-colors`}
+        >
             <AgroNovaLogo size={32} className="h-[26px] w-[26px] sm:h-8 sm:w-8 shrink-0" />
             <div className="flex flex-col leading-none">
               <span className="font-display text-[13px] sm:text-[15px] font-bold tracking-tight text-[#172213] whitespace-nowrap">
                 Agro Nova
               </span>
-              <span className="hidden min-[400px]:inline text-[9.5px] font-semibold uppercase tracking-wider text-[#336021] whitespace-nowrap">
+              <span className="hidden min-[400px]:inline text-[11px] font-semibold uppercase tracking-wider text-[#336021] whitespace-nowrap">
                 Seed to Sale
               </span>
             </div>
@@ -472,7 +472,7 @@ export function TopBar() {
           <DesktopBentoNav />
 
           {/* Right Group: Cell 3 (Language) + Cell 4 (Account & QR / Auth) + Mobile Menu Tile */}
-          <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0 lg:justify-self-end">
+          <div className="flex items-center gap-1 min-[380px]:gap-1.5 lg:gap-2.5 shrink-0 lg:justify-self-end">
             {/* Cell 3: Language Bento Tile */}
             <div ref={langPopoverRef} className="relative pointer-events-auto">
               <button
@@ -484,7 +484,7 @@ export function TopBar() {
                 aria-label="Language Selector"
                 aria-expanded={langOpen}
                 aria-haspopup="menu"
-                className={`${BENTO_TILE_CLS} flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#172213]/[0.04] transition-colors whitespace-nowrap cursor-pointer`}
+                className={`${BENTO_TILE_CLS} flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 min-[380px]:px-2 sm:px-3 text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#172213]/[0.04] transition-colors whitespace-nowrap cursor-pointer`}
               >
                 <Globe className="h-3.5 w-3.5 text-[#336021] shrink-0" />
                 <span>{currentLangChoice.shortCode}</span>
@@ -535,7 +535,7 @@ export function TopBar() {
                   aria-label="Open Account and Profile"
                   className="flex items-center gap-2 rounded-xl px-1 py-1 hover:bg-[#172213]/[0.04] transition-colors cursor-pointer"
                 >
-                  <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#336021] text-[10.5px] font-bold text-white shrink-0">
+                  <span className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#336021] text-[11px] font-bold text-white shrink-0">
                     {initials}
                   </span>
                   <span className="hidden sm:inline text-[13px] font-medium text-[#172213] max-w-[130px] truncate capitalize">
@@ -553,18 +553,18 @@ export function TopBar() {
                 </button>
               </div>
             ) : (
-              <div className={`${BENTO_TILE_CLS} flex items-center gap-0.5 sm:gap-1 px-1 sm:px-1.5 whitespace-nowrap`}>
+              <div className={`${BENTO_TILE_CLS} flex items-center gap-0.5 sm:gap-1 px-0.5 min-[380px]:px-1 sm:px-1.5 whitespace-nowrap`}>
                 <button
                   type="button"
                   onClick={() => openAuthModal("login")}
-                  className="min-h-[40px] rounded-xl px-1.5 min-[380px]:px-2 sm:px-3 py-1.5 sm:py-2 text-[11.5px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#172213]/[0.04] transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center"
+                  className="min-h-[40px] rounded-xl px-1.5 min-[380px]:px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-[#172213] hover:bg-[#172213]/[0.04] transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center"
                 >
                   {tr("Log In", "लॉग इन", "লগ ইন")}
                 </button>
                 <button
                   type="button"
                   onClick={() => openAuthModal("signup")}
-                  className="min-h-[40px] rounded-xl bg-[#336021] px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11.5px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-white hover:bg-[#274B18] transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center"
+                  className="min-h-[40px] rounded-xl bg-[#336021] px-1.5 min-[380px]:px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] min-[380px]:text-[12px] sm:text-[13px] font-medium text-white hover:bg-[#274B18] transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center"
                 >
                   {tr("Sign Up", "साइन अप", "সাইন আপ")}
                 </button>
@@ -580,7 +580,7 @@ export function TopBar() {
               }}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
-              className={`lg:hidden ${BENTO_TILE_CLS} w-10 sm:w-12 flex items-center justify-center text-[#172213] hover:bg-[#172213]/[0.04] transition-colors cursor-pointer`}
+              className={`lg:hidden ${BENTO_TILE_CLS} w-9 min-[380px]:w-10 sm:w-12 flex items-center justify-center text-[#172213] hover:bg-[#172213]/[0.04] transition-colors cursor-pointer shrink-0`}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>

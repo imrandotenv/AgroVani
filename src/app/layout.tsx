@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Inter,
   Plus_Jakarta_Sans,
@@ -20,6 +20,7 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { MobileBottomDock } from "@/components/MobileBottomDock";
 import { ToastProvider } from "@/components/ToastProvider";
 import { SwRegister } from "@/components/SwRegister";
+import { ScrollToTopOnNav } from "@/components/ScrollToTopOnNav";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -63,6 +64,24 @@ export const metadata: Metadata = {
   description:
     "23-district West Bengal live weather & Windy radar, Bigha-native NPK planner, Live Camera Crop Doctor, Direct Mandi, and QR-verified Buyer/Seller IDs.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/logo.svg",
+  },
+  openGraph: {
+    title: "Agro Nova — Seed to Sale",
+    description:
+      "Field-ready West Bengal agronomy journal, weather-smart NPK planner, crop doctor, and HMAC-verified mandi QR passes.",
+    type: "website",
+    locale: "en_IN",
+    siteName: "Agro Nova",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#336021",
+  width: "device-width",
+  initialScale: 1,
 };
 
 const hasValidClerkKey =
@@ -87,6 +106,7 @@ export default function RootLayout({
           <MobileBottomDock />
           <CookieConsent />
           <SwRegister />
+          <ScrollToTopOnNav />
         </ToastProvider>
       </IdentityProvider>
     </LanguageProvider>

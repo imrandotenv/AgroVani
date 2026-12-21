@@ -276,7 +276,7 @@ export function WeatherRadarPanel() {
               {tr(
                 "Real-time Open-Meteo metrics & Windy satellite rain radar.",
                 "रीयल-टाइम Open-Meteo और विंडी सैटेलाइट बारिश रडार।",
-                "রিয়েল-टाइম Open-Meteo তথ্য ও উইন্ডি স্যাটেলাইট বৃষ্টি রাডার।"
+                "রিয়েল-টাইম Open-Meteo তথ্য ও উইন্ডি স্যাটেলাইট বৃষ্টি রাডার।"
               )}
             </p>
           </div>
@@ -329,7 +329,7 @@ export function WeatherRadarPanel() {
                         >
                           <div>
                             <div>{lang === "bn" ? d.bnName : d.name}</div>
-                            <div className="text-[10px] text-[#6C7566]">
+                            <div className="text-[11px] text-[#6C7566]">
                               {d.region} · pH {d.phRange}
                             </div>
                           </div>
@@ -399,12 +399,12 @@ export function WeatherRadarPanel() {
             Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[78px] animate-pulse rounded-xl border border-[#D8D1BD] bg-[#ECE8DF]"
+                className="h-20 animate-pulse rounded-xl border border-[#D8D1BD] bg-[#ECE8DF]"
               />
             ))
           ) : (
             <>
-              <div className="h-[78px] rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
+              <div className="h-20 rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
                 <div className="text-[11px] font-medium text-[#4A5544]">
                   {tr("Temperature", "तापमान", "তাপমাত্রা")}
                 </div>
@@ -412,7 +412,7 @@ export function WeatherRadarPanel() {
                   {activeWeather.temp}°C
                 </div>
               </div>
-              <div className="h-[78px] rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
+              <div className="h-20 rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-[#4A5544]">
                   <Droplets className="h-3.5 w-3.5 text-[#1E5668]" />
                   <span>{tr("Humidity", "नमी", "আর্দ্রতা")}</span>
@@ -421,7 +421,7 @@ export function WeatherRadarPanel() {
                   {activeWeather.humidity}%
                 </div>
               </div>
-              <div className="h-[78px] rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
+              <div className="h-20 rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-[#4A5544]">
                   <Wind className="h-3.5 w-3.5 text-[#336021]" />
                   <span>{tr("Wind Speed", "हवा की गति", "বাতাসের গতি")}</span>
@@ -431,7 +431,7 @@ export function WeatherRadarPanel() {
                   <span className="text-xs font-normal text-[#6C7566]">km/h</span>
                 </div>
               </div>
-              <div className="h-[78px] rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
+              <div className="h-20 rounded-xl border border-[#D8D1BD] bg-[#FFFFFF] p-3.5">
                 <div className="flex items-center gap-1 text-[11px] font-medium text-[#4A5544]">
                   <CloudRain className="h-3.5 w-3.5 text-[#1E5668]" />
                   <span>{tr("Rain Chance", "बारिश की संभावना", "বৃষ্টির সম্ভাবনা")}</span>
@@ -450,7 +450,7 @@ export function WeatherRadarPanel() {
             Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[62px] animate-pulse rounded-xl border border-[#D8D1BD] bg-[#ECE8DF]"
+                className="h-16 animate-pulse rounded-xl border border-[#D8D1BD] bg-[#ECE8DF]"
               />
             ))
           ) : activeWeather.forecast3d.length > 0 ? (
@@ -482,7 +482,7 @@ export function WeatherRadarPanel() {
                   </div>
                   <div className="text-right">
                     <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${
                         sprayOk
                           ? "bg-[#EBF2E7] text-[#336021]"
                           : "bg-[#FDF2E6] text-[#9A4A0B]"
@@ -504,7 +504,7 @@ export function WeatherRadarPanel() {
               );
             })
           ) : (
-            <div className="h-[62px] sm:col-span-3 flex items-center justify-center rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] text-xs text-[#4A5544]">
+            <div className="h-16 sm:col-span-3 flex items-center justify-center rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] text-xs text-[#4A5544]">
               {tr("3-day forecast ready on live connection", "लाइव कनेक्शन पर 3-दिन का पूर्वानुमान उपलब्ध", "লাইভ সংযোগে ৩ দিনের পূর্বাভাস")}
             </div>
           )}

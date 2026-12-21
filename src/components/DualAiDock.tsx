@@ -8,7 +8,7 @@ import {
   Send,
   Volume2,
   X,
-  Sparkles,
+  MessageSquare,
   KeyRound,
 } from "lucide-react";
 import { AppLanguage, useLanguage } from "@/context/LanguageContext";
@@ -293,7 +293,7 @@ function generateLocalReply(
         ? "मैं मौसम, बीघा NPK और फसल रोग सलाह (साथ ही आज के मंडी भाव व FPO बिक्री) दोनों में मदद कर सकता हूँ। अपनी फसल, बीघा या मंडी का नाम बताएं।"
         : lang === "bn"
           ? "আমি আবহাওয়া, বিঘা NPK ও ফসলের রোগের পরামর্শের পাশাপাশি আজকের মান্ডি দর ও FPO বিক্রিতেও সাহায্য করতে পারি। আপনার ফসল, বিঘা বা মান্ডি সম্পর্কে জিজ্ঞাসা করুন।"
-          : "I can help with both field advisory (weather spray safety, Bigha NPK doses, leaf disease remedies) and West Bengal mandi rates, direct FPO sales, or Krishak Bandhu. Ask away!",
+          : "Ask about field advisory (weather spray safety, Bigha NPK doses, leaf disease remedies) or West Bengal mandi rates, direct FPO sales, and Krishak Bandhu.",
   };
 }
 
@@ -338,7 +338,7 @@ export function DualAiDock() {
     {
       id: "agro-init",
       role: "assistant",
-      text: "Namaskar! Ask me anything about weather, Bigha NPK, crop disease, mandi rates, or selling your harvest (EN / हिन्दी / বাংলা).",
+      text: "Ask about weather, Bigha NPK, crop disease, mandi rates, or selling your harvest (EN / हिन्दी / বাংলা).",
     },
   ]);
   const [input, setInput] = useState("");
@@ -545,12 +545,9 @@ export function DualAiDock() {
         type="button"
         onClick={() => setIsOpen((v) => !v)}
         aria-label="Open Agro AI Assistant"
-        className="hidden md:flex fixed bottom-5 right-5 z-50 items-center justify-center gap-2 rounded-full bg-[#336021] px-4 py-2.5 text-white ring-1 ring-[#172213]/10 shadow-[0_8px_24px_rgba(23,34,19,0.18)] hover:bg-[#274B18] transition-colors cursor-pointer"
+        className="hidden md:flex fixed bottom-5 right-5 z-50 items-center justify-center gap-2 rounded-xl bg-[#336021] px-4 py-2.5 text-white border border-[#274B18] shadow-[0_4px_12px_rgba(23,34,19,0.14)] hover:bg-[#274B18] transition-colors cursor-pointer"
       >
-        <span className="relative flex items-center justify-center">
-          <Sparkles className="h-4 w-4 text-white" />
-          <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#E68C3A] ring-2 ring-[#336021] animate-pulse" />
-        </span>
+        <MessageSquare className="h-4 w-4 text-white" />
         <span className="text-xs font-semibold text-white">
           Agro AI
         </span>
@@ -561,15 +558,15 @@ export function DualAiDock() {
         <div
           role="dialog"
           aria-label="Agro AI Unified Assistant"
-          className="fixed inset-x-2 bottom-20 z-50 flex max-h-[75dvh] flex-col rounded-2xl border border-[#D8D1BD] bg-white shadow-2xl md:inset-x-auto md:bottom-20 md:right-5 md:w-full md:max-w-sm md:rounded-3xl overflow-hidden"
+          className="fixed inset-x-2 bottom-20 z-50 flex max-h-[75dvh] flex-col rounded-2xl border border-[#D8D1BD] bg-white shadow-[0_12px_32px_rgba(23,34,19,0.14)] md:inset-x-auto md:bottom-20 md:right-5 md:w-full md:max-w-sm overflow-hidden"
         >
           {/* Drawer Header */}
           <div className="flex items-center justify-between bg-[#336021] px-4 py-3 text-white">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4" />
+              <MessageSquare className="h-4 w-4" />
               <div>
-                <h3 className="text-sm font-bold">Agro AI</h3>
-                <p className="text-[10px] text-white/90">
+                <h3 className="text-sm font-semibold">Agro AI</h3>
+                <p className="text-[11px] text-white/90">
                   {tr(
                     "Crop, Weather & Mandi Assistant",
                     "फसल, मौसम और मंडी सहायक",
@@ -579,7 +576,7 @@ export function DualAiDock() {
               </div>
             </div>
             <div className="flex items-center gap-1">
-              <div className="flex items-center rounded-full bg-white/15 p-0.5 text-[10px]">
+              <div className="flex items-center rounded-lg bg-white/15 p-0.5 text-[11px]">
                 {(["en", "hi", "bn"] as const).map((l) => (
                   <button
                     key={l}
@@ -650,7 +647,7 @@ export function DualAiDock() {
                   <button
                     type="button"
                     onClick={() => speakText(m.text)}
-                    className="mt-1.5 inline-flex items-center gap-1 self-start text-[10px] font-medium text-[#4A5544] hover:text-[#336021] cursor-pointer"
+                    className="mt-1.5 inline-flex items-center gap-1 self-start text-[11px] font-medium text-[#4A5544] hover:text-[#336021] cursor-pointer"
                   >
                     <Volume2 className="h-3 w-3" />
                     <span>{tr("Listen", "सुनें", "শুনুন")}</span>

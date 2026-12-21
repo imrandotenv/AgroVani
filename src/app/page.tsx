@@ -38,7 +38,7 @@ const WestBengalLiveMap = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-full w-full items-center justify-center bg-[#F4F2EF]">
-        <span className="font-mono text-[11px] font-semibold tracking-wider text-[#336021] animate-pulse">
+        <span className="font-mono text-[11px] font-semibold tracking-wider text-[#336021]">
           LOADING 3D WEST BENGAL MAP...
         </span>
       </div>
@@ -362,12 +362,12 @@ export default function HomePage() {
                     {tr("Commission", "कमीशन", "কমিশন")}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#D8D1BD]/80 bg-white/75 px-2.5 py-2 sm:border-0 sm:bg-transparent sm:p-0">
+                <div className="rounded-xl border border-[#D8D1BD]/80 bg-white/75 px-1.5 py-2 sm:border-0 sm:bg-transparent sm:p-0">
                   <div className="num-inr text-lg sm:text-xl font-bold text-[#9A4A0B]">
                     3
                   </div>
                   <div className="font-mono text-[11px] font-semibold text-[#4A5544] whitespace-nowrap">
-                    EN · हिं · বাং
+                    EN·हिं·বাং
                   </div>
                 </div>
               </div>
@@ -380,11 +380,11 @@ export default function HomePage() {
           data-no-ripple="true"
           className="relative z-20 order-3 mx-4 mb-5 lg:order-none lg:absolute lg:right-8 lg:bottom-14 lg:m-0 lg:w-full lg:max-w-[340px]"
         >
-          <div className="rounded-2xl border border-[#D8D1BD] bg-white/92 p-3.5 shadow-lg backdrop-blur-xl space-y-2.5">
+          <div className="rounded-2xl border border-[#D8D1BD] bg-white p-3.5 shadow-[0_4px_16px_rgba(23,34,19,0.08)] space-y-2.5">
             {/* Monospace Telemetry Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D1BD] pb-2 font-mono text-[10px] tracking-wider">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D1BD] pb-2 font-mono text-[11px] tracking-wider">
               <span className="inline-flex items-center gap-1.5 font-bold text-[#336021]">
-                <span className="h-2 w-2 rounded-full bg-[#E68C3A] animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-[#E68C3A]" />
                 <span>LIVE TELEMETRY · WB DISTRICT</span>
               </span>
               <span className="text-[#6C7566] tabular-nums">
@@ -400,7 +400,7 @@ export default function HomePage() {
                   <h2 className="truncate text-base font-bold text-[#172213]">
                     {activeDistrictObj.name}
                   </h2>
-                  <span className="rounded-md bg-[#EBF2E7] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#336021]">
+                  <span className="rounded-md bg-[#EBF2E7] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#336021] whitespace-nowrap shrink-0">
                     {activeParcel.districtCode}
                   </span>
                 </div>
@@ -414,7 +414,7 @@ export default function HomePage() {
               </div>
 
               <span
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold whitespace-nowrap ${sprayBadge.cls}`}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap ${sprayBadge.cls}`}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${sprayBadge.dot}`} />
                 <span>{sprayBadge.label}</span>
@@ -424,33 +424,33 @@ export default function HomePage() {
             {/* Live Open-Meteo Telemetry Grid + Mandi Rate */}
             <div className="grid grid-cols-4 gap-2 rounded-xl border border-[#D8D1BD] bg-[#F4F2EF]/90 px-2.5 py-2">
               <div>
-                <div className="text-[10px] text-[#6C7566]">{tr("Temp", "तापमान", "তাপমাত্রা")}</div>
+                <div className="text-[11px] text-[#6C7566]">{tr("Temp", "तापमान", "তাপমাত্রা")}</div>
                 <div className="num-inr text-xs font-bold text-[#172213]">
                   {telemetry.temp}°C
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#6C7566]">{tr("Humid", "नमी", "আর্দ্রতা")}</div>
+                <div className="text-[11px] text-[#6C7566]">{tr("Humid", "नमी", "আর্দ্রতা")}</div>
                 <div className="num-inr text-xs font-bold text-[#172213]">
                   {telemetry.humidity}%
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#6C7566]">{tr("24h Rain", "बारिश", "বৃষ্টি")}</div>
+                <div className="text-[11px] text-[#6C7566]">{tr("24h Rain", "बारिश", "বৃষ্টি")}</div>
                 <div className="num-inr text-xs font-bold text-[#172213]">
                   {telemetry.rain24h.toFixed(1)}mm
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#6C7566]">{tr("Mandi", "मंडी", "মান্ডি")}</div>
+                <div className="text-[11px] text-[#6C7566]">{tr("Mandi", "मंडी", "মান্ডি")}</div>
                 <div className="num-inr text-xs font-bold text-[#9A4A0B]">
                   ₹{activeParcel.mandiRate.toLocaleString("en-IN")}/q
                 </div>
               </div>
             </div>
 
-            {/* Quick District Switcher Chips (Single compact 4-col row) */}
-            <div className="grid grid-cols-4 gap-1.5">
+            {/* Quick District Switcher Chips (Single compact 4-col row, zero truncation) */}
+            <div className="grid grid-cols-[1fr_1.35fr_1fr_1.15fr] gap-1">
               {QUICK_HUD_DISTRICTS.map((d) => {
                 const isSelected = d.id === activeDistrictObj.id;
                 return (
@@ -458,7 +458,7 @@ export default function HomePage() {
                     key={d.id}
                     type="button"
                     onClick={() => handleSelectHeroDistrict(d.id)}
-                    className={`rounded-full border px-1.5 py-1 text-center text-[10.5px] font-semibold whitespace-nowrap truncate transition-colors cursor-pointer ${
+                    className={`rounded-full border px-1.5 py-1 text-center text-[11px] font-semibold whitespace-nowrap truncate transition-colors cursor-pointer ${
                       isSelected
                         ? "border-[#336021] bg-[#336021] text-white shadow-xs"
                         : "border-[#D8D1BD] bg-[#ECE8DF] text-[#172213] hover:border-[#336021]/60 hover:text-[#336021]"
@@ -501,7 +501,7 @@ export default function HomePage() {
 
         {/* CONTOUR-style Monospace Hero Footer Strip */}
         <div
-          className={`relative z-[6] pointer-events-none order-4 lg:order-none mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-[#D8D1BD] bg-[#F4F2EF]/85 px-4 py-3 font-mono text-[10px] tracking-wider text-[#6C7566] backdrop-blur-xs transition-opacity duration-300 sm:px-6 lg:px-8 ${
+          className={`relative z-[6] pointer-events-none order-4 lg:order-none mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 border-t border-[#D8D1BD] bg-[#F4F2EF]/85 px-4 py-3 font-mono text-[11px] tracking-wider text-[#6C7566] backdrop-blur-xs transition-opacity duration-300 sm:px-6 lg:px-8 ${
             explore3d ? "lg:opacity-0" : "opacity-100"
           }`}
         >
@@ -534,7 +534,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Large Feature Tile (col-span-7): Weather & Satellite Radar */}
             <ScrollReveal preset="card-rise" delayMs={0} className="lg:col-span-7 flex">
-              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-6">
+              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:border-[#336021]/60 transition-colors p-6 w-full flex flex-col justify-between gap-6">
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -604,7 +604,7 @@ export default function HomePage() {
 
                   {/* Live 24h Rain Progress Bar */}
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[10px] font-mono text-[#6C7566] tabular-nums">
+                    <div className="flex justify-between text-[11px] font-mono text-[#6C7566] tabular-nums">
                       <span>{tr("24h Rain", "24 घंटे बारिश", "২৪ ঘ. বৃষ্টি")}</span>
                       <span>{telemetry.rain24h.toFixed(1)} mm</span>
                     </div>
@@ -649,7 +649,7 @@ export default function HomePage() {
 
             {/* Tall Visual Tile (col-span-5): Live Camera Crop Doctor */}
             <ScrollReveal preset="card-rise" delayMs={80} className="lg:col-span-5 flex">
-              <div className="group relative agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all overflow-hidden w-full flex flex-col justify-between">
+              <div className="group relative agro-card border-[#D8D1BD] bg-white hover:border-[#336021]/60 transition-colors overflow-hidden w-full flex flex-col justify-between">
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#ECE8DF]">
                   <Image
@@ -657,7 +657,7 @@ export default function HomePage() {
                     alt="Healthy green rice leaves inspected in daylight"
                     fill
                     style={{ transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
-                    className="object-cover scale-[1.04] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#172213]/55 via-transparent to-transparent" />
                   <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[#D8D1BD] bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#172213] backdrop-blur-xs">
@@ -692,7 +692,7 @@ export default function HomePage() {
 
             {/* Medium Tile (col-span-4): AI Weather-Smart Crop & NPK Advisor */}
             <ScrollReveal preset="card-rise" delayMs={160} className="lg:col-span-4 flex">
-              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-5">
+              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:border-[#336021]/60 transition-colors p-6 w-full flex flex-col justify-between gap-5">
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="space-y-2.5">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EBF2E7] text-[#336021]">
@@ -731,7 +731,7 @@ export default function HomePage() {
 
             {/* Medium Tile (col-span-4): Direct Mandi & Profit Spend Tracker */}
             <ScrollReveal preset="card-rise" delayMs={240} className="lg:col-span-4 flex">
-              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-5">
+              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:border-[#336021]/60 transition-colors p-6 w-full flex flex-col justify-between gap-5">
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="space-y-2.5">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2E6] text-[#9A4A0B]">
@@ -769,7 +769,7 @@ export default function HomePage() {
 
             {/* Medium Tile (col-span-4): Unified Agro AI */}
             <ScrollReveal preset="card-rise" delayMs={320} className="lg:col-span-4 flex">
-              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-6 w-full flex flex-col justify-between gap-5">
+              <div className="group relative overflow-hidden agro-card border-[#D8D1BD] bg-white hover:border-[#336021]/60 transition-colors p-6 w-full flex flex-col justify-between gap-5">
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[#336021] transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="space-y-2.5">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECE8DF] text-[#172213]">
@@ -879,7 +879,7 @@ export default function HomePage() {
         {/* 04 / DIGITAL TRUST AT MANDIS */}
         <RevealOnScroll delayMs={100}>
           <section id="digital-trust">
-            <div className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all overflow-hidden p-6 sm:p-8 lg:p-10">
+            <div className="agro-card border-[#D8D1BD] bg-white hover:border-[#336021]/60 transition-colors overflow-hidden p-6 sm:p-8 lg:p-10">
               <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                 <div className="lg:col-span-6 grid grid-cols-2 gap-3">
                   <div className="group relative col-span-2 aspect-[16/9] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF]">
@@ -888,7 +888,7 @@ export default function HomePage() {
                       alt="Lush emerald green paddy fields in rural West Bengal at sunrise"
                       fill
                       style={{ transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
-                      className="object-cover scale-[1.04] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
                   </div>
                   <div className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF]">
@@ -897,7 +897,7 @@ export default function HomePage() {
                       alt="Freshly harvested golden paddy rice in jute sacks at West Bengal mandi"
                       fill
                       style={{ transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
-                      className="object-cover scale-[1.04] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
                   </div>
                   <div className="group relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#D8D1BD] bg-[#ECE8DF] mt-3">
@@ -906,7 +906,7 @@ export default function HomePage() {
                       alt="West Bengal farmer standing in lush green paddy field"
                       fill
                       style={{ transform: "translate3d(0, var(--parallax-y, 0px), 0)" }}
-                      className="object-cover scale-[1.04] transition-transform duration-700 ease-out group-hover:scale-[1.07]"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     />
                   </div>
                 </div>
@@ -1015,7 +1015,7 @@ export default function HomePage() {
               ].map((item) => (
                 <div
                   key={item.step}
-                  className="agro-card border-[#D8D1BD] bg-white hover:-translate-y-0.5 hover:border-[#336021]/60 transition-all p-5 space-y-2"
+                  className="agro-card border-[#D8D1BD] bg-white hover:border-[#336021]/60 transition-colors p-5 space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-[#336021]">

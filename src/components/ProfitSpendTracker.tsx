@@ -410,7 +410,7 @@ export function ProfitSpendTracker() {
             <div className="flex items-center justify-between text-[11px] font-semibold text-[#4A5544]">
               <span>{tr("Net Farm Profit", "शुद्ध मुनाफा", "নিট লাভ")}</span>
               <span
-                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
+                className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
                   netProfit >= 0
                     ? "bg-[#EBF2E7] text-[#336021]"
                     : "bg-[#FBECEB] text-[#9E2A2B]"
@@ -449,11 +449,11 @@ export function ProfitSpendTracker() {
           <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#ECE8DF]">
             <div
               style={{ width: `${incomeSharePct}%` }}
-              className="bg-[#336021] transition-all duration-300"
+              className="bg-[#336021] transition-[width] duration-300"
             />
             <div
               style={{ width: `${spendSharePct}%` }}
-              className="bg-[#E68C3A] transition-all duration-300"
+              className="bg-[#E68C3A] transition-[width] duration-300"
             />
           </div>
         </div>
@@ -477,7 +477,7 @@ export function ProfitSpendTracker() {
                   : "text-[#4A5544] hover:text-[#172213]"
               }`}
             >
-              Spend (-)
+              {tr("Spend (-)", "खर्च (-)", "খরচ (-)")}
             </button>
             <button
               type="button"
@@ -488,7 +488,7 @@ export function ProfitSpendTracker() {
                   : "text-[#4A5544] hover:text-[#172213]"
               }`}
             >
-              Income (+)
+              {tr("Income (+)", "आय (+)", "আয় (+)")}
             </button>
             <button
               type="button"
@@ -500,7 +500,7 @@ export function ProfitSpendTracker() {
               }`}
             >
               <Store className="h-3.5 w-3.5" />
-              <span>Sell Harvest (+)</span>
+              <span>{tr("Sell Harvest (+)", "फसल बेचें (+)", "ফসল বিক্রয় (+)")}</span>
             </button>
           </div>
         </div>
@@ -787,7 +787,7 @@ export function ProfitSpendTracker() {
                 key={f}
                 type="button"
                 onClick={() => setFilter(f)}
-                className={`rounded-full px-3 py-1 font-semibold capitalize transition-colors cursor-pointer ${
+                className={`min-h-[36px] inline-flex items-center rounded-lg px-3 py-1.5 font-semibold capitalize transition-colors cursor-pointer ${
                   filter === f
                     ? "bg-white text-[#172213] shadow-xs"
                     : "text-[#4A5544] hover:text-[#172213]"
@@ -831,7 +831,7 @@ export function ProfitSpendTracker() {
                     {item.description}
                   </td>
                   <td className="py-3">
-                    <span className="rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-2.5 py-1 text-[10px] font-medium text-[#172213]">
+                    <span className="rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-2.5 py-1 text-[11px] font-medium text-[#172213]">
                       {item.category}
                     </span>
                   </td>
@@ -870,7 +870,7 @@ export function ProfitSpendTracker() {
                 <div className="font-bold text-[#172213] truncate">
                   {item.description}
                 </div>
-                <div className="flex flex-wrap items-center gap-2 text-[10px] text-[#4A5544]">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#4A5544]">
                   <span className="font-mono">{formatLedgerDate(item.date)}</span>
                   <span className="rounded-full bg-white px-2 py-0.5 border border-[#D8D1BD] text-[#172213]">
                     {item.category}

@@ -326,7 +326,14 @@ function VerifiedIdContent() {
     try {
       await navigator.clipboard.writeText(`${origin}/id?data=${token}`);
       setCopiedLink(true);
-      emitToast("Verification link copied!", "success");
+      emitToast(
+        tr(
+          "Verification link copied",
+          "सत्यापन लिंक कॉपी हुआ",
+          "যাচাই লিংক কপি হয়েছে"
+        ),
+        "success"
+      );
       setTimeout(() => setCopiedLink(false), 1800);
     } catch {
       // ignore
@@ -337,14 +344,20 @@ function VerifiedIdContent() {
     <>
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 pb-28">
         <div className="mb-6">
-          <div className="kicker-mono">AGRO NOVA · MANDI GATE VERIFICATION</div>
+          <div className="kicker-mono">
+            {tr(
+              "Agro Nova · Mandi gate verification",
+              "एग्रो नोवा · मंडी गेट सत्यापन",
+              "অ্যাগ্রো নোভা · মান্ডি গেট যাচাই"
+            )}
+          </div>
           <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#172213]">
             {tr("Verify Buyer & Seller", "खरीदार और विक्रेता जांचें", "ক্রেতা ও বিক্রেতা যাচাই")}{" "}
             <span className="font-editorial">QR Pass</span>
           </h1>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
           {/* Left Column (lg:col-span-7): Active Verified Identity Card or Invalid QR Card */}
           <div className="lg:col-span-7">
             {isInvalid ? (
@@ -385,7 +398,7 @@ function VerifiedIdContent() {
                 </div>
               </div>
             ) : (
-              <div className="agro-card overflow-hidden">
+              <div className="agro-card h-full overflow-hidden flex flex-col">
                 {/* Top Verified Banner */}
                 <div
                   className={`px-6 py-5 ${
@@ -411,7 +424,9 @@ function VerifiedIdContent() {
                       </span>
                     </span>
                     <span className="font-mono text-xs font-bold tracking-wider">
-                      {isSeller ? "SELLER" : "BUYER"}
+                      {isSeller
+                        ? tr("SELLER", "विक्रेता", "বিক্রেতা")
+                        : tr("BUYER", "खरीदार", "ক্রেতা")}
                     </span>
                   </div>
                   <h2 className="mt-4 text-2xl font-bold tracking-tight">
@@ -439,7 +454,7 @@ function VerifiedIdContent() {
                         <span>VERIFIED TAMPER-EVIDENT PASS</span>
                       </span>
                       {verifyKeyMode && (
-                        <span className="rounded-full bg-white/80 px-2 py-0.5 font-mono text-[10px] uppercase text-[#336021]">
+                        <span className="rounded-md bg-white/80 px-2 py-0.5 font-mono text-[11px] uppercase text-[#336021]">
                           HMAC-{verifyKeyMode}
                         </span>
                       )}
@@ -536,7 +551,7 @@ function VerifiedIdContent() {
           </div>
 
           {/* Right Column (lg:col-span-5): Verify Any Buyer or Seller QR Panel */}
-          <div className="agro-card p-6 lg:col-span-5 space-y-5">
+          <div className="agro-card h-full p-6 lg:col-span-5 flex flex-col justify-between space-y-5">
             <div>
               <h2 className="text-base font-bold text-[#172213] flex items-center gap-2">
                 <ScanLine className="h-4 w-4 text-[#336021]" />
@@ -605,9 +620,15 @@ function VerifiedIdContent() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <UserCheck className="h-3.5 w-3.5" />
-                    <span>Load Demo Seller (Birbhum)</span>
+                    <span>
+                      {tr(
+                        "Load Demo Seller (Birbhum)",
+                        "डेमो विक्रेता (बीरभूम)",
+                        "ডেমো বিক্রেতা (বীরভূম)"
+                      )}
+                    </span>
                   </span>
-                  <span className="font-mono text-[10px]">AN-SLR-WB</span>
+                  <span className="font-mono text-[11px]">AN-SLR-WB</span>
                 </button>
                 <button
                   type="button"
@@ -616,9 +637,15 @@ function VerifiedIdContent() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <UserCheck className="h-3.5 w-3.5" />
-                    <span>Load Demo Buyer (Hooghly FPO)</span>
+                    <span>
+                      {tr(
+                        "Load Demo Buyer (Hooghly FPO)",
+                        "डेमो खरीदार (हुगली FPO)",
+                        "ডেমো ক্রেতা (হুগলি FPO)"
+                      )}
+                    </span>
                   </span>
-                  <span className="font-mono text-[10px]">AN-BYR-WB</span>
+                  <span className="font-mono text-[11px]">AN-BYR-WB</span>
                 </button>
               </div>
             </div>

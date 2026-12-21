@@ -23,7 +23,7 @@ export function Footer() {
               <AgroNovaLogo size={34} />
               <div>
                 <div className="text-sm font-bold text-[#172213]">Agro Nova</div>
-                <div className="text-[10px] font-medium uppercase tracking-wider text-[#336021]">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#336021]">
                   Seed to Sale
                 </div>
               </div>

@@ -236,7 +236,7 @@ export function InteractiveFieldMatrix() {
         <div
           role="group"
           aria-label="Field Readiness Scoring Factors"
-          className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0"
+          className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0"
         >
           {chips.map((c) => {
             const pressed = factors[c.key];

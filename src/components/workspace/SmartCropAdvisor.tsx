@@ -553,7 +553,7 @@ export function SmartCropAdvisor() {
               <span className="inline-flex items-center gap-2 truncate">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#336021]" />
                 <span className="truncate">
-                  {activeDistrict.name} ({activeDistrict.bnName})
+                  {lang === "bn" ? activeDistrict.bnName : activeDistrict.name}
                 </span>
               </span>
               <ChevronDown className="h-4 w-4 shrink-0 text-[#6C7566]" />
@@ -809,7 +809,7 @@ export function SmartCropAdvisor() {
                 })}
               </div>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
                   weatherScenario === "live"
                     ? "bg-[#EBF2E7] text-[#336021]"
                     : "bg-[#FDF2E6] text-[#9A4A0B]"
@@ -1033,7 +1033,7 @@ export function SmartCropAdvisor() {
                           : "border-[#D8D1BD] bg-white"
                       }`}
                     >
-                      <div className="font-mono text-[10px] font-semibold text-[#4A5544] truncate">
+                      <div className="font-mono text-[11px] font-semibold text-[#4A5544] truncate">
                         {formatShortDate(day.date)}
                       </div>
                       <div className="my-1.5 flex justify-center">
@@ -1042,10 +1042,10 @@ export function SmartCropAdvisor() {
                           aria-label={statusWord}
                         />
                       </div>
-                      <div className="font-mono text-[10px] font-bold text-[#172213] tabular-nums">
+                      <div className="font-mono text-[11px] font-bold text-[#172213] tabular-nums">
                         {Math.round(day.tempMax)}°
                       </div>
-                      <div className="font-mono text-[9px] text-[#6C7566] tabular-nums">
+                      <div className="font-mono text-[11px] text-[#6C7566] tabular-nums">
                         {day.rainMm.toFixed(0)}mm
                       </div>
                     </div>
@@ -1157,7 +1157,7 @@ export function SmartCropAdvisor() {
                       STAGE {stage.order} · DAY {stage.dayStart}–{stage.dayEnd}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                         isApplied || stage.status === "completed"
                           ? "bg-[#EBF2E7] text-[#336021]"
                           : isActive

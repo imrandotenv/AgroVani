@@ -12,7 +12,6 @@ import {
   Volume2,
   Leaf,
   FlaskConical,
-  Sparkles,
   ShieldCheck,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -346,7 +345,7 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             onClick={handleSampleLeaf}
             className="btn-harvest tap-target inline-flex items-center justify-center gap-1.5 rounded-xl px-3 sm:px-3.5 py-2.5 text-xs font-bold whitespace-nowrap cursor-pointer"
           >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <Leaf className="h-3.5 w-3.5 shrink-0" />
             <span className="sm:hidden">{tr("Sample Leaf", "नमूना पत्ती", "নমুনা পাতা")}</span>
             <span className="hidden sm:inline">{tr("Try Sample Paddy Leaf", "नमूना धान पत्ती जांचें", "নমুনা ধান পাতা")}</span>
           </button>
@@ -452,17 +451,17 @@ export function LiveCameraCapture({ onDiagnosisSaved }: LiveCameraCaptureProps) 
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {visionMode === "analyzing" && (
-                <span className="rounded-full border border-[#D8D1BD] bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#4A5544]">
-                  {tr("Checking Vision AI…", "जांच जारी…", "যাচাই হচ্ছে…")}
+                <span className="rounded-md border border-[#D8D1BD] bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#4A5544]">
+                  {tr("Checking Vision AI", "जांच जारी", "যাচাই হচ্ছে")}
                 </span>
               )}
               {visionMode === "vision-ai" && (
-                <span className="rounded-full border border-[#336021]/30 bg-[#336021] px-2.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                <span className="rounded-md border border-[#336021]/30 bg-[#336021] px-2 py-0.5 font-mono text-[11px] font-medium text-white">
                   Vision AI
                 </span>
               )}
               {visionMode === "rule-fallback" && (
-                <span className="rounded-full border border-[#E68C3A]/45 bg-[#FDF2E6] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#9A4A0B]">
+                <span className="rounded-md border border-[#E68C3A]/45 bg-[#FDF2E6] px-2 py-0.5 font-mono text-[11px] font-medium text-[#9A4A0B]">
                   Offline Rule Mode
                 </span>
               )}

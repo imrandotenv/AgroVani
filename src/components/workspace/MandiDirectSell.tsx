@@ -252,7 +252,7 @@ export function MandiDirectSell() {
             </p>
           </div>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium shrink-0 ${
               ratesSource === "live-agmarknet"
                 ? "border-[#336021]/30 bg-[#EBF2E7] text-[#336021]"
                 : "border-[#D8D1BD] bg-[#ECE8DF] text-[#4A5544]"
@@ -260,7 +260,7 @@ export function MandiDirectSell() {
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                ratesSource === "live-agmarknet" ? "bg-[#336021]" : "bg-[#E68C3A]"
+                ratesSource === "live-agmarknet" ? "bg-[#336021]" : "bg-[#6C7566]"
               }`}
             />
             {ratesSource === "live-agmarknet" ? "Live Agmarknet" : "WB Benchmark"}
@@ -287,11 +287,11 @@ export function MandiDirectSell() {
                   <div className="num-inr text-sm font-bold text-[#172213] tabular-nums">
                     ₹{m.pricePerQtl.toLocaleString("en-IN")}
                   </div>
-                  <div className="text-[10px] text-[#6C7566]">/ Qtl</div>
+                  <div className="text-[11px] text-[#6C7566]">/ Qtl</div>
                 </div>
               </div>
               <div className="flex items-center justify-between pt-0.5">
-                <span className="rounded-full border border-[#D8D1BD] bg-[#ECE8DF] px-2 py-0.5 text-[10px] font-medium text-[#172213]">
+                <span className="rounded-md border border-[#D8D1BD] bg-[#ECE8DF] px-2 py-0.5 text-[11px] font-medium text-[#172213]">
                   {m.grade}
                 </span>
                 <span

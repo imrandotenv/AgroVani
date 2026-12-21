@@ -291,7 +291,7 @@ export function CropHealthDoctor() {
                     setSelectedId(opt.id);
                     triggerDiagnose(opt);
                   }}
-                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-[38px] inline-flex items-center rounded-lg border px-3 py-2 text-[11px] font-semibold transition-colors cursor-pointer ${
                     active
                       ? "border-[#336021] bg-[#EBF2E7] text-[#336021]"
                       : "border-[#D8D1BD] bg-[#ECE8DF] text-[#4A5544] hover:border-[#336021] hover:text-[#172213]"
@@ -316,7 +316,7 @@ export function CropHealthDoctor() {
             <div className="rounded-2xl border border-[#D8D1BD] bg-[#F4F2EF] p-4 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#336021]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#336021]">
                     {tr("Identified Issue", "पहचानी गई समस्या", "শনাক্তকৃত সমস্যা")}
                   </span>
                   <h3 className="text-sm font-bold text-[#172213]">
@@ -392,10 +392,10 @@ export function CropHealthDoctor() {
             <button
               type="button"
               onClick={clearHistory}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#D8D1BD] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4A5544] hover:border-[#9E2A2B]/40 hover:bg-[#FBECEB] hover:text-[#9E2A2B] transition-colors cursor-pointer"
+              className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg border border-[#D8D1BD] bg-white px-3 py-2 text-[11px] font-semibold text-[#4A5544] hover:border-[#9E2A2B]/40 hover:bg-[#FBECEB] hover:text-[#9E2A2B] transition-colors cursor-pointer"
             >
               <Trash2 className="h-3 w-3" />
-              <span>{tr("Clear History", "इतिहास साफ करें", "ইतिহাস মুছুন")}</span>
+              <span>{tr("Clear History", "इतिहास साफ करें", "ইতিহাস মুছুন")}</span>
             </button>
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -405,10 +405,10 @@ export function CropHealthDoctor() {
                 className="rounded-xl border border-[#D8D1BD] bg-[#F4F2EF] p-3 text-xs space-y-1.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase text-[#336021] border border-[#D8D1BD]">
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold uppercase text-[#336021] border border-[#D8D1BD]">
                     {h.source}
                   </span>
-                  <span className="font-mono text-[10px] text-[#6C7566]">
+                  <span className="font-mono text-[11px] text-[#6C7566]">
                     {h.timestamp}
                   </span>
                 </div>
@@ -419,7 +419,7 @@ export function CropHealthDoctor() {
                 <button
                   type="button"
                   onClick={() => speakDiagnostic(h.issue, h.chemical, h.organic)}
-                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#336021] hover:underline cursor-pointer"
+                  className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-[#336021] hover:bg-[#EBF2E7] transition-colors cursor-pointer"
                 >
                   <Volume2 className="h-3 w-3" />
                   <span>{tr("Listen Audio", "सुनें", "শুনুন")}</span>
